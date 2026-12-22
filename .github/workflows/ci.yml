@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+      - name: PHP syntax check (7.4, the minimum we support)
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+      - name: JS syntax check
+        run: node --check assets/vfc.js
+
+  release:
+    needs: lint
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tag matches plugin Version header
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          VER=$(grep -m1 -E '^\s*\*\s*Version:' varsity-free-courses.php | awk '{print $NF}')
+          [ "$TAG" = "$VER" ] || { echo "Tag $TAG != Version $VER"; exit 1; }
+      - name: Build zip (manual-upload fallback)
+        run: git archive --format=zip --prefix=varsity-free-courses/ -o varsity-free-courses.zip HEAD
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: varsity-free-courses.zip
+          generate_release_notes: true

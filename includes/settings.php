@@ -1,0 +1,108 @@
+<?php
+/**
+ * Settings: Courses → Settings.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+function vfc_defaults() {
+	return array(
+		'live'            => 0,
+		'lead_endpoint'   => '',
+		'gate_after'      => 4,
+		'gate_enabled'    => 1,
+		'base_slug'       => 'free-courses',
+		'brand'           => 'Varsity',
+		'provider'        => 'InterviewBit Varsity',
+		'programme_url'   => '',
+		'programme_label' => 'Explore Varsity programmes',
+		'roles'           => "Student\nWorking professional\nFreelancer / Job seeker\nOther",
+		'consent_text'    => 'I agree that Scaler may contact me by email, phone or WhatsApp about its programs.',
+	);
+}
+
+function vfc_opt( $key ) {
+	$opts = wp_parse_args( get_option( 'vfc_settings', array() ), vfc_defaults() );
+	return isset( $opts[ $key ] ) ? $opts[ $key ] : null;
+}
+
+/** True when visitors (not just editors) may see course pages. */
+function vfc_is_live() {
+	return (bool) vfc_opt( 'live' );
+}
+
+add_action( 'admin_init', function () {
+	register_setting(
+		'vfc_settings',
+		'vfc_settings',
+		array( 'sanitize_callback' => 'vfc_sanitize_settings' )
+	);
+} );
+
+function vfc_sanitize_settings( $in ) {
+	$d   = vfc_defaults();
+	$out = array();
+	$out['live']            = empty( $in['live'] ) ? 0 : 1;
+	$out['gate_enabled']    = empty( $in['gate_enabled'] ) ? 0 : 1;
+	$out['lead_endpoint']   = esc_url_raw( trim( $in['lead_endpoint'] ?? '' ) );
+	$out['gate_after']      = max( 0, min( 50, absint( $in['gate_after'] ?? $d['gate_after'] ) ) );
+	$slug                   = sanitize_title( $in['base_slug'] ?? $d['base_slug'] );
+	$out['base_slug']       = $slug ? $slug : $d['base_slug'];
+	$out['brand']           = sanitize_text_field( $in['brand'] ?? $d['brand'] );
+	$out['provider']        = sanitize_text_field( $in['provider'] ?? $d['provider'] );
+	$out['programme_url']   = esc_url_raw( trim( $in['programme_url'] ?? '' ) );
+	$out['programme_label'] = sanitize_text_field( $in['programme_label'] ?? $d['programme_label'] );
+	$out['roles']           = sanitize_textarea_field( $in['roles'] ?? $d['roles'] );
+	$out['consent_text']    = sanitize_text_field( $in['consent_text'] ?? $d['consent_text'] );
+
+	// Slug change needs new rewrite rules.
+	$old = get_option( 'vfc_settings', array() );
+	if ( ( $old['base_slug'] ?? $d['base_slug'] ) !== $out['base_slug'] ) {
+		update_option( 'vfc_flush_rewrite', 1 );
+	}
+	return $out;
+}
+
+add_action( 'admin_menu', function () {
+	add_submenu_page(
+		'edit.php?post_type=vfc_course',
+		'Free Courses settings',
+		'Settings',
+		'manage_options',
+		'vfc-settings',
+		'vfc_render_settings_page'
+	);
+} );
+
+function vfc_render_settings_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$o = wp_parse_args( get_option( 'vfc_settings', array() ), vfc_defaults() );
+	$f = function ( $k ) {
+		return 'vfc_settings[' . $k . ']';
+	};
+	?>
+	<div class="wrap">
+		<h1>Free Courses settings</h1>
+		<?php if ( ! vfc_is_live() ) : ?>
+			<div class="notice notice-warning"><p><strong>Preview mode.</strong> Course pages are visible only to logged-in editors, return 404 to everyone else, and are noindexed and kept out of sitemaps.</p></div>
+		<?php endif; ?>
+		<form method="post" action="options.php">
+			<?php settings_fields( 'vfc_settings' ); ?>
+			<table class="form-table" role="presentation">
+				<tr><th scope="row">Go live</th><td><label><input type="checkbox" name="<?php echo esc_attr( $f( 'live' ) ); ?>" value="1" <?php checked( $o['live'], 1 ); ?>> Show courses to everyone and allow indexing</label></td></tr>
+				<tr><th scope="row"><label for="vfc-ep">Lead form endpoint</label></th><td><input id="vfc-ep" class="regular-text code" type="url" name="<?php echo esc_attr( $f( 'lead_endpoint' ) ); ?>" value="<?php echo esc_attr( $o['lead_endpoint'] ); ?>" placeholder="https://script.google.com/macros/s/.../exec"><p class="description">Apps Script web app URL that writes leads to the Google Sheet.</p></td></tr>
+				<tr><th scope="row">Lead gate</th><td><label><input type="checkbox" name="<?php echo esc_attr( $f( 'gate_enabled' ) ); ?>" value="1" <?php checked( $o['gate_enabled'], 1 ); ?>> Ask for the form before the rest of a lesson</label><br><label>Show the first <input type="number" min="0" max="50" style="width:70px" name="<?php echo esc_attr( $f( 'gate_after' ) ); ?>" value="<?php echo esc_attr( $o['gate_after'] ); ?>"> blocks (paragraphs, headings…) before the form</label></td></tr>
+				<tr><th scope="row"><label for="vfc-slug">URL base</label></th><td><code><?php echo esc_html( home_url( '/' ) ); ?></code><input id="vfc-slug" type="text" name="<?php echo esc_attr( $f( 'base_slug' ) ); ?>" value="<?php echo esc_attr( $o['base_slug'] ); ?>"><code>/</code></td></tr>
+				<tr><th scope="row"><label for="vfc-brand">Brand on certificate card</label></th><td><input id="vfc-brand" type="text" name="<?php echo esc_attr( $f( 'brand' ) ); ?>" value="<?php echo esc_attr( $o['brand'] ); ?>"></td></tr>
+				<tr><th scope="row"><label for="vfc-prov">Course provider (schema)</label></th><td><input id="vfc-prov" type="text" name="<?php echo esc_attr( $f( 'provider' ) ); ?>" value="<?php echo esc_attr( $o['provider'] ); ?>"></td></tr>
+				<tr><th scope="row"><label for="vfc-pu">Default programme link</label></th><td><input id="vfc-pu" class="regular-text" type="url" name="<?php echo esc_attr( $f( 'programme_url' ) ); ?>" value="<?php echo esc_attr( $o['programme_url'] ); ?>"><br><input class="regular-text" type="text" name="<?php echo esc_attr( $f( 'programme_label' ) ); ?>" value="<?php echo esc_attr( $o['programme_label'] ); ?>"><p class="description">Used when a course has no programme link of its own. Add UTMs here.</p></td></tr>
+				<tr><th scope="row"><label for="vfc-roles">"I am a…" options</label></th><td><textarea id="vfc-roles" rows="5" class="regular-text" name="<?php echo esc_attr( $f( 'roles' ) ); ?>"><?php echo esc_textarea( $o['roles'] ); ?></textarea><p class="description">One per line.</p></td></tr>
+				<tr><th scope="row"><label for="vfc-consent">Consent text</label></th><td><input id="vfc-consent" class="large-text" type="text" name="<?php echo esc_attr( $f( 'consent_text' ) ); ?>" value="<?php echo esc_attr( $o['consent_text'] ); ?>"></td></tr>
+			</table>
+			<?php submit_button(); ?>
+		</form>
+	</div>
+	<?php
+}
