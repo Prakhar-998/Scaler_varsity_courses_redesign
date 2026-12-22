@@ -18,6 +18,7 @@ while ( have_posts() ) :
 	$next     = ( false !== $pos && $pos < $total - 1 ) ? $all[ $pos + 1 ] : null;
 	$is_final = (bool) vfc_meta( $lid, 'is_final' );
 	$final    = $cid ? vfc_final_lesson( $cid ) : null;
+	$n_lessons = $total - ( $final ? 1 : 0 );
 	$gate     = (bool) vfc_opt( 'gate_enabled' );
 	$prog     = $cid ? vfc_programme_link( $cid ) : null;
 	$summary  = vfc_meta( $lid, 'summary' );
@@ -28,60 +29,67 @@ while ( have_posts() ) :
 		$media = preg_replace( '/<(iframe|video)([^>]*?)\ssrc=/i', '<$1$2 data-vfc-src=', $media );
 	}
 	$mod_no   = vfc_meta( $lid, 'module_no' );
-	$pct      = ( false !== $pos && $total ) ? round( ( $pos + 1 ) / $total * 100 ) : 0;
 	?>
-	<div class="vfc vfc-lesson" data-course="<?php echo esc_attr( $cid ); ?>" data-lesson="<?php echo esc_attr( $lid ); ?>">
+	<div class="vfc-readbar" aria-hidden="true"><span></span></div>
+	<div class="vfc vfc-lesson" data-course="<?php echo esc_attr( $cid ); ?>" data-lesson="<?php echo esc_attr( $lid ); ?>" data-total="<?php echo esc_attr( $n_lessons ); ?>"<?php echo $prev ? ' data-prev="' . esc_url( get_permalink( $prev ) ) . '"' : ''; ?><?php echo $next ? ' data-next="' . esc_url( get_permalink( $next ) ) . '"' : ''; ?>>
 		<?php vfc_preview_banner(); ?>
 
 		<?php if ( $course ) : ?>
 			<div class="vfc-progress">
-				<a href="<?php echo esc_url( get_permalink( $course ) ); ?>">← <?php echo esc_html( $course->post_title ); ?></a>
-				<span class="vfc-bar" role="progressbar" aria-valuenow="<?php echo esc_attr( $pct ); ?>" aria-valuemin="0" aria-valuemax="100"><span style="width:<?php echo esc_attr( $pct ); ?>%"></span></span>
-				<span><?php echo $is_final ? 'Final assessment' : esc_html( sprintf( 'Lesson %d of %d', $pos + 1, max( 1, $total - ( $final ? 1 : 0 ) ) ) ); ?></span>
+				<a href="<?php echo esc_url( get_permalink( $course ) ); ?>"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><?php echo esc_html( $course->post_title ); ?></a>
+				<span class="vfc-meter vfc-course-meter" title="Lessons done"><span></span></span>
+				<span class="vfc-progress-label"><?php echo $is_final ? 'Final assessment' : esc_html( sprintf( 'Lesson %d of %d', $pos + 1, max( 1, $n_lessons ) ) ); ?></span>
 			</div>
 		<?php endif; ?>
 
 		<div class="vfc-grid">
 			<aside class="vfc-toc" aria-label="Course contents">
-				<button class="vfc-toc-toggle" type="button" aria-expanded="false">Course contents</button>
-				<div class="vfc-toc-inner">
-					<p class="vfc-toc-title">Course contents</p>
+				<button class="vfc-toc-toggle" type="button" aria-expanded="false" aria-controls="vfc-toc-inner">
+					<span>Course contents</span>
+					<svg class="vfc-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+				</button>
+				<div class="vfc-toc-inner" id="vfc-toc-inner">
 					<?php foreach ( $cid ? vfc_course_modules( $cid ) : array() as $m ) : ?>
-						<p class="vfc-toc-mod">Module <?php echo esc_html( str_pad( (string) $m['no'], 2, '0', STR_PAD_LEFT ) ); ?> · <?php echo esc_html( $m['title'] ); ?></p>
+						<p class="vfc-toc-mod">Module <?php echo esc_html( $m['no'] ); ?>: <?php echo esc_html( $m['title'] ); ?></p>
 						<ul>
 							<?php foreach ( $m['lessons'] as $l ) : ?>
-								<li<?php echo $l->ID === $lid ? ' class="is-current"' : ''; ?> data-lesson="<?php echo esc_attr( $l->ID ); ?>"><a href="<?php echo esc_url( get_permalink( $l ) ); ?>"<?php echo $l->ID === $lid ? ' aria-current="page"' : ''; ?>><?php echo esc_html( get_the_title( $l ) ); ?></a></li>
+								<li<?php echo $l->ID === $lid ? ' class="is-current"' : ''; ?> data-lesson="<?php echo esc_attr( $l->ID ); ?>"><a href="<?php echo esc_url( get_permalink( $l ) ); ?>"<?php echo $l->ID === $lid ? ' aria-current="page"' : ''; ?>><span class="vfc-dot" aria-hidden="true"></span><?php echo esc_html( get_the_title( $l ) ); ?></a></li>
 							<?php endforeach; ?>
 						</ul>
 					<?php endforeach; ?>
 					<?php if ( $final ) : ?>
-						<p class="vfc-toc-mod">Final</p>
-						<ul><li<?php echo $final->ID === $lid ? ' class="is-current"' : ''; ?>><a href="<?php echo esc_url( get_permalink( $final ) ); ?>"><?php echo esc_html( get_the_title( $final ) ); ?></a></li></ul>
+						<p class="vfc-toc-mod">Certificate</p>
+						<ul><li class="vfc-toc-final<?php echo $final->ID === $lid ? ' is-current' : ''; ?>"><a href="<?php echo esc_url( get_permalink( $final ) ); ?>"><span class="vfc-dot" aria-hidden="true"></span><?php echo esc_html( get_the_title( $final ) ); ?></a></li></ul>
 					<?php endif; ?>
 				</div>
 			</aside>
 
 			<article class="vfc-main">
 				<p class="vfc-kicker">
-					<?php
-					echo esc_html( implode( ' · ', array_filter( array(
-						$is_final ? 'Final assessment' : ( $mod_no ? 'Module ' . str_pad( $mod_no, 2, '0', STR_PAD_LEFT ) : '' ),
-						( ! $is_final && false !== $pos ) ? 'Lesson ' . ( $pos + 1 ) : '',
-						vfc_meta( $lid, 'read_time' ),
-					) ) ) );
-					?>
+					<?php if ( $is_final ) : ?>
+						<span>Final assessment</span>
+					<?php else : ?>
+						<?php if ( $mod_no ) : ?><span>Module <?php echo esc_html( $mod_no ); ?></span><?php endif; ?>
+						<?php if ( false !== $pos ) : ?><span>Lesson <?php echo esc_html( $pos + 1 ); ?></span><?php endif; ?>
+					<?php endif; ?>
+					<?php $rt = vfc_meta( $lid, 'read_time' ); if ( $rt ) : ?><span><?php echo esc_html( $rt ); ?></span><?php endif; ?>
 				</p>
 				<h1><?php the_title(); ?></h1>
-				<p class="vfc-byline">By <?php the_author(); ?> · Updated <?php echo esc_html( get_the_modified_date( 'F Y' ) ); ?> <span class="vfc-pill"><?php echo $is_final ? 'Free certificate' : 'Free course'; ?></span></p>
+				<p class="vfc-byline">By <?php the_author(); ?>, updated <?php echo esc_html( get_the_modified_date( 'F Y' ) ); ?></p>
 
 				<?php if ( $summary ) : ?>
-					<div class="vfc-summary"><strong><?php echo $is_final ? 'How it works' : 'In this lesson'; ?></strong><p><?php echo esc_html( $summary ); ?></p></div>
+					<div class="vfc-summary"><p class="vfc-summary-h"><?php echo $is_final ? 'How it works' : 'In this lesson'; ?></p><p><?php echo esc_html( $summary ); ?></p></div>
 				<?php endif; ?>
 
 				<?php if ( $media ) : ?>
 					<div class="vfc-media">
 						<?php echo $media; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped URL / core oEmbed. ?>
-						<?php if ( $gate ) : ?><a class="vfc-media-lock" href="#vfc-gate">Fill the short form to watch this lesson</a><?php endif; ?>
+						<?php if ( $gate ) : ?>
+							<a class="vfc-media-lock" href="#vfc-gate">
+								<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="rgba(255,255,255,.12)"/><path d="M19 15l15 9-15 9z" fill="#fff"/></svg>
+								<span>Fill the short form below to watch this lesson</span>
+							</a>
+						<?php endif; ?>
 					</div>
 				<?php endif; ?>
 
@@ -99,46 +107,59 @@ while ( have_posts() ) :
 				?>
 
 				<?php if ( $checks ) : ?>
-					<section class="vfc-quiz vfc-after-gate" aria-label="Quick check">
-						<h2>Quick check</h2>
+					<section class="vfc-quiz vfc-after-gate" aria-labelledby="vfc-quiz-h" data-total="<?php echo esc_attr( count( $checks ) ); ?>">
+						<div class="vfc-quiz-head">
+							<h2 id="vfc-quiz-h">Quick check</h2>
+							<p class="vfc-quiz-count"><span data-vfc-answered>0</span> of <?php echo esc_html( count( $checks ) ); ?> answered</p>
+						</div>
 						<?php foreach ( $checks as $qi => $q ) : ?>
-							<div class="vfc-q" data-q="<?php echo esc_attr( $qi ); ?>">
-								<p class="vfc-q-text"><?php echo esc_html( ( $qi + 1 ) . '. ' . $q['q'] ); ?></p>
+							<fieldset class="vfc-q">
+								<legend class="vfc-q-text"><?php echo esc_html( $q['q'] ); ?></legend>
 								<?php foreach ( $q['opts'] as $o ) : ?>
-									<button type="button" class="vfc-opt" data-ok="<?php echo $o['ok'] ? '1' : '0'; ?>"><?php echo esc_html( $o['t'] ); ?></button>
+									<button type="button" class="vfc-opt" data-ok="<?php echo $o['ok'] ? '1' : '0'; ?>">
+										<span class="vfc-opt-mark" aria-hidden="true"></span><span><?php echo esc_html( $o['t'] ); ?></span>
+									</button>
 								<?php endforeach; ?>
-								<?php if ( $q['why'] ) : ?><p class="vfc-why" hidden><?php echo esc_html( $q['why'] ); ?></p><?php endif; ?>
-							</div>
+								<p class="vfc-why" hidden><?php echo esc_html( $q['why'] ); ?></p>
+							</fieldset>
 						<?php endforeach; ?>
+						<div class="vfc-score" hidden aria-live="polite">
+							<p></p>
+							<button type="button" class="vfc-linkbtn" data-vfc-retry>Try again</button>
+						</div>
 					</section>
 				<?php endif; ?>
 
 				<nav class="vfc-pager vfc-after-gate" aria-label="Lesson navigation">
 					<?php if ( $prev ) : ?>
-						<a class="vfc-prev" href="<?php echo esc_url( get_permalink( $prev ) ); ?>"><small>Previous</small><?php echo esc_html( get_the_title( $prev ) ); ?></a>
+						<a class="vfc-prev" href="<?php echo esc_url( get_permalink( $prev ) ); ?>"><small>Previous</small><span><?php echo esc_html( get_the_title( $prev ) ); ?></span></a>
 					<?php else : ?><span></span><?php endif; ?>
 					<?php if ( $next ) : ?>
-						<a class="vfc-next" href="<?php echo esc_url( get_permalink( $next ) ); ?>"><small>Next</small><?php echo esc_html( get_the_title( $next ) ); ?> →</a>
+						<a class="vfc-next" href="<?php echo esc_url( get_permalink( $next ) ); ?>"><small><?php echo vfc_meta( $next->ID, 'is_final' ) ? 'Up next: your certificate' : 'Next lesson'; ?></small><span><?php echo esc_html( get_the_title( $next ) ); ?></span>
+							<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+						</a>
 					<?php endif; ?>
 				</nav>
+				<p class="vfc-keys vfc-after-gate">Tip: use the <kbd>←</kbd> and <kbd>→</kbd> keys to move between lessons.</p>
 			</article>
 
 			<aside class="vfc-side">
 				<?php if ( $final && ! $is_final ) : ?>
 					<div class="vfc-side-card">
-						<h2 class="vfc-h3">Get a free certificate for this course</h2>
-						<p>Finish the lessons and pass the final assessment. Shareable on LinkedIn.</p>
-						<a class="vfc-btn vfc-btn-block" href="<?php echo esc_url( get_permalink( $final ) ); ?>">Get your certificate →</a>
+						<?php echo vfc_certificate_html( 'Your name', $course->post_title, 'vfc-cert-mini' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
+						<p>Finish the lessons and pass the final assessment to get this certificate.</p>
+						<a class="vfc-btn vfc-btn-block" href="<?php echo esc_url( get_permalink( $final ) ); ?>">Go to the final assessment</a>
 					</div>
 				<?php endif; ?>
 				<?php if ( $prog ) : ?>
 					<div class="vfc-side-card vfc-side-prog">
-						<small>Going further</small>
-						<a href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click"><?php echo esc_html( $prog['label'] ); ?> →</a>
+						<p>Going further</p>
+						<a href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click"><?php echo esc_html( $prog['label'] ); ?></a>
 					</div>
 				<?php endif; ?>
 			</aside>
 		</div>
+		<div class="vfc-toast" role="status" aria-live="polite"></div>
 	</div>
 	<?php
 endwhile;

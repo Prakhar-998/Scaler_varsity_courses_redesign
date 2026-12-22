@@ -95,6 +95,7 @@ add_action( 'wp_head', function () {
 		// Everything after the first N blocks of the lesson body stays in the HTML (indexable) but is hidden until unlocked.
 		echo '<style>html:not(.vfc-unlocked) .vfc-gated > :nth-child(n+' . ( $n + 1 ) . '){display:none}'
 			. ( 0 === $n ? '' : 'html:not(.vfc-unlocked) .vfc-gated > :nth-child(' . $n . '){-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}' )
+			. '.vfc-revealing > :nth-child(n+' . ( $n + 1 ) . '){animation:vfc-reveal .6s cubic-bezier(.2,.7,.2,1) both}'
 			. "</style>\n";
 	}
 }, 1 );
@@ -105,38 +106,63 @@ function vfc_gate_form( $course ) {
 	ob_start();
 	?>
 	<section class="vfc-gate" id="vfc-gate" aria-labelledby="vfc-gate-title">
-		<span class="vfc-tag">Free · 30 seconds</span>
-		<h2 id="vfc-gate-title">Continue reading this lesson</h2>
-		<p>Tell us a little about yourself to unlock every lesson of <?php echo esc_html( $course ? $course->post_title : 'this course' ); ?>.</p>
-		<ul class="vfc-ticks">
-			<li>Full access to every lesson, video and quick check</li>
-			<li>Free certificate after the final assessment</li>
-			<li>One form: you won't be asked again on this device</li>
-		</ul>
-		<form class="vfc-form" novalidate>
-			<div class="vfc-row">
-				<label>First name<input name="first_name" autocomplete="given-name" required></label>
-				<label>Last name<input name="last_name" autocomplete="family-name"></label>
-			</div>
-			<label>Email<input name="email" type="email" autocomplete="email" required></label>
-			<label>WhatsApp number
-				<span class="vfc-phone"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" required></span>
-			</label>
-			<label>I am a…
-				<select name="role" required>
-					<option value="">Select one</option>
-					<?php foreach ( $roles as $r ) : ?>
-						<option><?php echo esc_html( $r ); ?></option>
-					<?php endforeach; ?>
-				</select>
-			</label>
-			<label class="vfc-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-			<label class="vfc-check"><input type="checkbox" name="consent" value="yes" required> <span><?php echo esc_html( vfc_opt( 'consent_text' ) ); ?></span></label>
-			<p class="vfc-note">Use your full name as you want it on your certificate.</p>
-			<button type="submit" class="vfc-btn">Unlock all lessons →</button>
-			<p class="vfc-error" role="alert" hidden></p>
-		</form>
+		<div class="vfc-gate-copy">
+			<p class="vfc-tag">Free, takes 30 seconds</p>
+			<h2 id="vfc-gate-title">Keep reading this lesson</h2>
+			<p>Tell us a little about yourself to unlock every lesson of <?php echo esc_html( $course ? $course->post_title : 'this course' ); ?>. You'll only be asked once on this device.</p>
+			<form class="vfc-form" novalidate>
+				<div class="vfc-row">
+					<label class="vfc-field"><span>First name</span><input name="first_name" autocomplete="given-name" required data-vfc-bind="first"></label>
+					<label class="vfc-field"><span>Last name</span><input name="last_name" autocomplete="family-name" data-vfc-bind="last"></label>
+				</div>
+				<label class="vfc-field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+				<label class="vfc-field"><span>WhatsApp number</span>
+					<span class="vfc-phone"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" required></span>
+				</label>
+				<label class="vfc-field"><span>I am a</span>
+					<select name="role" required>
+						<option value="">Select one</option>
+						<?php foreach ( $roles as $r ) : ?>
+							<option><?php echo esc_html( $r ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</label>
+				<label class="vfc-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+				<label class="vfc-check"><input type="checkbox" name="consent" value="yes" required> <span><?php echo esc_html( vfc_opt( 'consent_text' ) ); ?></span></label>
+				<button type="submit" class="vfc-btn vfc-btn-block"><span class="vfc-btn-label">Unlock all lessons</span></button>
+				<p class="vfc-error" role="alert" hidden></p>
+			</form>
+		</div>
+		<div class="vfc-gate-cert">
+			<?php echo vfc_certificate_html( 'Your name', $course ? $course->post_title : 'this course', 'vfc-cert-live' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
+			<p class="vfc-note">Type your name as you want it to appear on your certificate.</p>
+		</div>
 	</section>
+	<?php
+	return ob_get_clean();
+}
+
+/**
+ * The certificate preview (the page's signature element).
+ * [data-vfc-name] is filled with the learner's name by JS when known.
+ */
+function vfc_certificate_html( $name, $course_title, $class = '' ) {
+	ob_start();
+	?>
+	<figure class="vfc-cert <?php echo esc_attr( $class ); ?>" aria-label="Sample certificate">
+		<div class="vfc-cert-paper">
+			<p class="vfc-cert-brand"><?php echo esc_html( vfc_opt( 'brand' ) ); ?></p>
+			<p class="vfc-cert-title">Certificate of completion</p>
+			<p class="vfc-cert-small">This certifies that</p>
+			<p class="vfc-cert-name" data-vfc-name data-placeholder="<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $name ); ?></p>
+			<p class="vfc-cert-small">has completed <strong><?php echo esc_html( $course_title ); ?></strong> and passed the final assessment.</p>
+			<svg class="vfc-seal" viewBox="0 0 64 64" aria-hidden="true">
+				<circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>
+				<circle cx="32" cy="32" r="23" fill="currentColor"/>
+				<path d="M22 33l7 7 14-15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+			</svg>
+		</div>
+	</figure>
 	<?php
 	return ob_get_clean();
 }

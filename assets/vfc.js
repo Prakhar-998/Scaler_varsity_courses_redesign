@@ -1,8 +1,11 @@
-/* Varsity Free Courses — front end. No dependencies. */
+/* Varsity Free Courses: front end. No dependencies. */
 (function () {
 	'use strict';
 	var cfg = window.VFC || {};
 	var root = document.documentElement;
+	var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var $ = function (s, el) { return (el || document).querySelector(s); };
+	var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
 
 	function track(event, extra) {
 		window.dataLayer = window.dataLayer || [];
@@ -12,8 +15,19 @@
 	}
 	function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
 	function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+	function readJSON(key, dflt) { try { return JSON.parse(read(key)) || dflt; } catch (e) { return dflt; } }
+	function wait(ms) { return new Promise(function (r) { setTimeout(r, calm ? 0 : ms); }); }
 
-	/* Keep first-touch UTMs for the session so they reach the lead row. */
+	var toastEl = $('.vfc-toast'), toastT;
+	function toast(msg) {
+		if (!toastEl) return;
+		toastEl.textContent = msg;
+		toastEl.classList.add('is-shown');
+		clearTimeout(toastT);
+		toastT = setTimeout(function () { toastEl.classList.remove('is-shown'); }, 3200);
+	}
+
+	/* ---------- First-touch UTMs (kept for the lead row) ---------- */
 	(function () {
 		var p = new URLSearchParams(location.search), utm = {};
 		['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { if (p.get(k)) utm[k] = p.get(k); });
@@ -22,129 +36,273 @@
 			if (!sessionStorage.getItem('vfc_ref')) sessionStorage.setItem('vfc_ref', document.referrer || '');
 		} catch (e) {}
 	})();
-
 	function visitorId() {
 		var id = read('vfc_vid');
 		if (!id) { id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); store('vfc_vid', id); }
 		return id;
 	}
 
-	function unlock() {
-		root.classList.add('vfc-unlocked');
-		document.querySelectorAll('[data-vfc-src]').forEach(function (el) {
-			el.setAttribute('src', el.getAttribute('data-vfc-src'));
-			el.removeAttribute('data-vfc-src');
+	/* ---------- Certificate name (personal touch once known) ---------- */
+	function setCertName(name, typing) {
+		$$('[data-vfc-name]').forEach(function (el) {
+			var v = (name || '').trim();
+			el.textContent = v || el.getAttribute('data-placeholder');
+			el.classList.toggle('is-placeholder', !v);
+			if (typing && v) { el.classList.remove('is-typing'); void el.offsetWidth; el.classList.add('is-typing'); }
 		});
 	}
-	if (root.classList.contains('vfc-unlocked')) { unlock(); }
+	var lead = readJSON('vfc_lead', null);
+	setCertName(lead && lead.name);
 
-	/* Lead gate */
+	/* Gentle tilt on the course-page certificate (pointer only). */
+	$$('.vfc-cert-tilt').forEach(function (fig) {
+		if (calm || !window.matchMedia('(pointer: fine)').matches) return;
+		var paper = $('.vfc-cert-paper', fig);
+		fig.addEventListener('pointermove', function (e) {
+			var r = fig.getBoundingClientRect();
+			var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+			paper.style.transform = 'rotateY(' + (x * 8) + 'deg) rotateX(' + (-y * 8) + 'deg)';
+		});
+		fig.addEventListener('pointerleave', function () { paper.style.transform = ''; });
+	});
+
+	/* ---------- Progress (localStorage per course) ---------- */
+	function doneFor(courseId) { return readJSON('vfc_done_' + courseId, []).map(String); }
+	function paintDone(scope, done) {
+		$$('li[data-lesson]', scope).forEach(function (li) { li.classList.toggle('is-done', done.indexOf(li.getAttribute('data-lesson')) > -1); });
+	}
+	function setMeter(el, pct) { var bar = el && $('span', el); if (bar) requestAnimationFrame(function () { bar.style.width = Math.max(0, Math.min(100, pct)) + '%'; }); }
+
+	// Hub cards
+	$$('.vfc-card[data-course]').forEach(function (card) {
+		var total = +card.dataset.total, n = doneFor(card.dataset.course).length;
+		if (!total || !n) return;
+		var box = $('.vfc-card-progress', card);
+		box.hidden = false;
+		$('small', box).textContent = n >= total ? 'All lessons done. Take the final assessment.' : n + ' of ' + total + ' lessons done';
+		setMeter($('.vfc-meter', box), n / total * 100);
+	});
+
+	// Course page: done ticks, "continue where you left off"
+	var coursePage = $('.vfc-course');
+	if (coursePage) {
+		var cdone = doneFor(coursePage.dataset.course), ctotal = +coursePage.dataset.total;
+		paintDone(coursePage, cdone);
+		if (cdone.length) {
+			var next = $$('.vfc-mod-lessons li[data-lesson]', coursePage).filter(function (li) { return !li.classList.contains('is-done'); })[0];
+			var start = $('.vfc-start', coursePage), resume = $('.vfc-resume', coursePage);
+			resume.hidden = false;
+			$('p', resume).textContent = cdone.length + ' of ' + ctotal + ' lessons done';
+			setMeter($('.vfc-meter', resume), cdone.length / ctotal * 100);
+			if (start) {
+				if (next) { var a = $('a', next); start.href = a.href; start.textContent = 'Continue: ' + a.textContent.trim(); }
+				else { var fin = $('.vfc-module-final', coursePage); if (fin) { start.href = fin.href; start.textContent = 'Take the final assessment'; } }
+			}
+			// Open the module the learner is in.
+			if (next) { var mod = next.closest('details'); if (mod) mod.open = true; }
+		}
+		var toggleAll = $('[data-vfc-toggle-all]', coursePage);
+		if (toggleAll) toggleAll.addEventListener('click', function () {
+			var mods = $$('details.vfc-module', coursePage), open = mods.some(function (d) { return !d.open; });
+			mods.forEach(function (d) { d.open = open; });
+			toggleAll.textContent = open ? 'Collapse all' : 'Expand all';
+		});
+	}
+
+	/* ---------- Unlock ---------- */
+	function loadMedia() {
+		$$('[data-vfc-src]').forEach(function (el) { el.setAttribute('src', el.getAttribute('data-vfc-src')); el.removeAttribute('data-vfc-src'); });
+	}
+	function unlock(animate) {
+		root.classList.add('vfc-unlocked');
+		loadMedia();
+		var body = $('.vfc-gated');
+		if (animate && body && !calm) {
+			body.classList.add('vfc-revealing');
+			setTimeout(function () { body.classList.remove('vfc-revealing'); }, 1200);
+		}
+	}
+	if (root.classList.contains('vfc-unlocked')) { loadMedia(); }
+
+	/* ---------- Lead gate ---------- */
 	var gate = document.getElementById('vfc-gate');
 	if (gate && !root.classList.contains('vfc-unlocked')) {
 		if ('IntersectionObserver' in window) {
-			var seen = false;
-			new IntersectionObserver(function (es, ob) {
-				if (!seen && es[0].isIntersecting) { seen = true; track('gate_view'); ob.disconnect(); }
-			}).observe(gate);
+			new IntersectionObserver(function (es, ob) { if (es[0].isIntersecting) { track('gate_view'); ob.disconnect(); } }, { threshold: .3 }).observe(gate);
 		}
-		var form = gate.querySelector('form');
-		var err = gate.querySelector('.vfc-error');
+		var form = $('form', gate), err = $('.vfc-error', gate), f = form.elements;
+		var cert = $('.vfc-cert-live', gate);
+
+		// Live name on the certificate preview.
+		function liveName() { setCertName((f.first_name.value + ' ' + f.last_name.value).replace(/\s+/g, ' '), true); }
+		f.first_name.addEventListener('input', liveName);
+		f.last_name.addEventListener('input', liveName);
+		f.phone.addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 10); });
+		$$('input, select', form).forEach(function (el) {
+			function clear() { el.classList.remove('is-invalid'); if (!$('.is-invalid', form)) err.hidden = true; }
+			el.addEventListener('input', clear); el.addEventListener('change', clear);
+		});
+
 		form.addEventListener('submit', function (e) {
 			e.preventDefault();
-			var f = form.elements, bad = [];
-			function check(el, ok) { el.classList.toggle('is-invalid', !ok); if (!ok) bad.push(el); }
+			var bad = [];
+			function check(el, ok) { el.classList.remove('is-invalid'); if (!ok) { void el.offsetWidth; el.classList.add('is-invalid'); bad.push(el); } }
 			check(f.first_name, f.first_name.value.trim().length > 1);
 			check(f.email, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()));
-			check(f.phone, /^[6-9]\d{9}$/.test(f.phone.value.replace(/\D/g, '')));
+			check(f.phone, /^[6-9]\d{9}$/.test(f.phone.value));
 			check(f.role, !!f.role.value);
 			check(f.consent, f.consent.checked);
 			if (bad.length) {
-				err.textContent = 'Please check the highlighted fields (10-digit mobile number, valid email).';
+				var msg = [];
+				if (bad.indexOf(f.first_name) > -1) msg.push('your first name');
+				if (bad.indexOf(f.email) > -1) msg.push('a valid email');
+				if (bad.indexOf(f.phone) > -1) msg.push('a 10-digit mobile number');
+				if (bad.indexOf(f.role) > -1) msg.push('who you are');
+				if (bad.indexOf(f.consent) > -1) msg.push('your consent');
+				err.textContent = 'Add ' + msg.join(', ').replace(/, ([^,]*)$/, ' and $1') + ' to continue.';
 				err.hidden = false; bad[0].focus(); return;
 			}
-			if (f.website.value) { unlock(); return; } // bot honeypot: pretend success, send nothing
+			if (f.website.value) { unlock(false); return; } // honeypot: pretend success, send nothing
 
 			var utm = {}; try { utm = JSON.parse(sessionStorage.getItem('vfc_utm') || '{}'); } catch (x) {}
-			var lead = {
-				first_name: f.first_name.value.trim(),
-				last_name: f.last_name.value.trim(),
-				email: f.email.value.trim().toLowerCase(),
-				phone: '+91' + f.phone.value.replace(/\D/g, ''),
-				role: f.role.value,
-				consent: 'yes',
-				course: cfg.courseName || '',
+			var data = {
+				first_name: f.first_name.value.trim(), last_name: f.last_name.value.trim(),
+				email: f.email.value.trim().toLowerCase(), phone: '+91' + f.phone.value,
+				role: f.role.value, consent: 'yes', course: cfg.courseName || '',
 				page_url: location.origin + location.pathname,
 				utm_source: utm.utm_source || '', utm_medium: utm.utm_medium || '',
 				utm_campaign: utm.utm_campaign || '', utm_content: utm.utm_content || '',
 				referrer: (function () { try { return sessionStorage.getItem('vfc_ref') || ''; } catch (x) { return ''; } })(),
-				visitor_id: visitorId(),
-				user_agent: navigator.userAgent.slice(0, 200)
+				visitor_id: visitorId(), user_agent: navigator.userAgent.slice(0, 200)
 			};
-			var btn = form.querySelector('button[type=submit]');
-			btn.disabled = true; btn.textContent = 'Unlocking…'; err.hidden = true;
+			var btn = $('button[type=submit]', form), label = $('.vfc-btn-label', btn);
+			btn.disabled = true; btn.classList.add('is-loading'); label.textContent = 'Unlocking'; err.hidden = true;
 
-			function done() {
-				store('vfc_lead', JSON.stringify({ name: (lead.first_name + ' ' + lead.last_name).trim(), email: lead.email, t: Date.now() }));
+			var send = cfg.endpoint
+				? fetch(cfg.endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
+				: Promise.resolve();
+
+			send.then(function () {
+				var name = (data.first_name + ' ' + data.last_name).trim();
+				store('vfc_lead', JSON.stringify({ name: name, email: data.email, t: Date.now() }));
 				document.cookie = 'vfc_unlocked=1; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
-				track('gate_submit', { vfc_role: lead.role });
-				unlock();
-			}
-			if (!cfg.endpoint) { done(); return; }
-			// text/plain avoids a CORS preflight; Apps Script reads e.postData.contents.
-			fetch(cfg.endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(lead) })
-				.then(done)
-				.catch(function () {
-					btn.disabled = false; btn.textContent = 'Unlock all lessons →';
-					err.textContent = 'Could not submit. Check your connection and try again.'; err.hidden = false;
-				});
+				track('gate_submit', { vfc_role: data.role });
+				setCertName(name);
+				btn.classList.remove('is-loading'); label.textContent = 'Unlocked';
+				if (cert) cert.classList.add('is-sealed');
+				return wait(900);
+			}).then(function () {
+				// Collapse the form, then reveal the rest of the lesson where it stood.
+				if (calm) { unlock(false); return; }
+				gate.style.height = gate.offsetHeight + 'px';
+				void gate.offsetHeight;
+				gate.classList.add('is-collapsing');
+				gate.style.height = '0px';
+				return wait(480).then(function () { unlock(true); toast('Every lesson in this course is now unlocked'); });
+			}).catch(function () {
+				btn.disabled = false; btn.classList.remove('is-loading'); label.textContent = 'Unlock all lessons';
+				err.textContent = 'The form could not be sent. Check your connection and try again.'; err.hidden = false;
+			});
 		});
 	}
 
-	/* Quick checks */
-	document.querySelectorAll('.vfc-q').forEach(function (q) {
-		q.addEventListener('click', function (e) {
-			var b = e.target.closest('.vfc-opt');
-			if (!b || q.dataset.answered) return;
-			q.dataset.answered = '1';
-			var ok = b.dataset.ok === '1';
-			b.classList.add(ok ? 'is-right' : 'is-wrong');
-			if (!ok) { var r = q.querySelector('.vfc-opt[data-ok="1"]'); if (r) r.classList.add('is-right'); }
-			var why = q.querySelector('.vfc-why'); if (why) why.hidden = false;
-			track('quick_check', { vfc_correct: ok ? 1 : 0 });
+	/* ---------- Quick checks ---------- */
+	$$('.vfc-quiz').forEach(function (quiz) {
+		var total = +quiz.dataset.total, counter = $('[data-vfc-answered]', quiz), score = $('.vfc-score', quiz);
+		function answered() { return $$('.vfc-q[data-answered]', quiz); }
+		$$('.vfc-q', quiz).forEach(function (q) {
+			q.addEventListener('click', function (e) {
+				var b = e.target.closest('.vfc-opt');
+				if (!b || q.dataset.answered) return;
+				var ok = b.dataset.ok === '1';
+				q.dataset.answered = ok ? 'right' : 'wrong';
+				$$('.vfc-opt', q).forEach(function (o) {
+					o.disabled = true;
+					if (o === b) o.classList.add(ok ? 'is-right' : 'is-wrong');
+					else if (o.dataset.ok === '1') setTimeout(function () { o.classList.add('is-right'); }, calm ? 0 : 350);
+					else o.classList.add('is-muted');
+				});
+				var why = $('.vfc-why', q); if (why && why.textContent.trim()) why.hidden = false;
+				var a = answered();
+				counter.textContent = a.length;
+				track('quick_check', { vfc_correct: ok ? 1 : 0 });
+				if (a.length === total) {
+					var right = a.filter(function (x) { return x.dataset.answered === 'right'; }).length;
+					$('p', score).textContent = right === total ? 'All ' + total + ' right. Nicely done.' : 'You got ' + right + ' of ' + total + ' right.';
+					score.hidden = false;
+					var nx = $('.vfc-next'); if (nx) nx.classList.add('is-ready');
+				}
+			});
+		});
+		var retry = $('[data-vfc-retry]', quiz);
+		if (retry) retry.addEventListener('click', function () {
+			$$('.vfc-q', quiz).forEach(function (q) {
+				delete q.dataset.answered;
+				$$('.vfc-opt', q).forEach(function (o) { o.disabled = false; o.classList.remove('is-right', 'is-wrong', 'is-muted'); });
+				var why = $('.vfc-why', q); if (why) why.hidden = true;
+			});
+			counter.textContent = '0'; score.hidden = true;
+			$('.vfc-opt', quiz).focus();
 		});
 	});
 
-	/* Mobile contents toggle */
-	var toc = document.querySelector('.vfc-toc');
-	if (toc) {
-		var t = toc.querySelector('.vfc-toc-toggle');
-		t.addEventListener('click', function () {
-			var open = toc.classList.toggle('is-open');
-			t.setAttribute('aria-expanded', open ? 'true' : 'false');
-		});
-	}
+	/* ---------- Lesson page ---------- */
+	var lesson = $('.vfc-lesson');
+	if (lesson) {
+		var cid = lesson.dataset.course, lid = String(lesson.dataset.lesson), total = +lesson.dataset.total;
+		var done = doneFor(cid);
+		paintDone(lesson, done);
+		var meter = $('.vfc-course-meter', lesson);
+		setMeter(meter, total ? done.length / total * 100 : 0);
+		track('lesson_view');
 
-	/* Progress: a lesson counts as done once the reader reaches the pager. */
-	var lessonWrap = document.querySelector('.vfc-lesson');
-	if (lessonWrap) {
-		var key = 'vfc_done_' + lessonWrap.dataset.course;
-		var doneIds = []; try { doneIds = JSON.parse(read(key) || '[]'); } catch (e) {}
-		doneIds.forEach(function (id) {
-			var li = document.querySelector('.vfc-toc li[data-lesson="' + id + '"]');
-			if (li) li.classList.add('is-done');
+		// Mobile contents toggle
+		var toc = $('.vfc-toc'), tbtn = toc && $('.vfc-toc-toggle', toc);
+		if (tbtn) tbtn.addEventListener('click', function () {
+			var open = toc.classList.toggle('is-open');
+			tbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
 		});
-		var pager = document.querySelector('.vfc-pager');
-		if (pager && 'IntersectionObserver' in window) {
+		// Keep the current lesson in view inside a long sidebar.
+		var cur = $('.vfc-toc li.is-current');
+		if (cur && toc && toc.scrollHeight > toc.clientHeight) toc.scrollTop = cur.offsetTop - toc.clientHeight / 3;
+
+		// Reading progress bar
+		var bar = $('.vfc-readbar span'), main = $('.vfc-main'), ticking = false;
+		function onScroll() {
+			ticking = false;
+			if (!bar || !main) return;
+			var r = main.getBoundingClientRect(), h = r.height - window.innerHeight * .6;
+			bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, -r.top / Math.max(1, h))) + ')';
+		}
+		window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+		onScroll();
+
+		// Mark done once the learner reaches the end (only after unlock).
+		var pager = $('.vfc-pager');
+		if (pager && 'IntersectionObserver' in window && done.indexOf(lid) === -1) {
 			new IntersectionObserver(function (es, ob) {
 				if (!es[0].isIntersecting || !root.classList.contains('vfc-unlocked')) return;
-				var id = lessonWrap.dataset.lesson;
-				if (doneIds.indexOf(id) === -1) { doneIds.push(id); store(key, JSON.stringify(doneIds)); track('lesson_complete'); }
 				ob.disconnect();
-			}).observe(pager);
+				done.push(lid); store('vfc_done_' + cid, JSON.stringify(done));
+				var li = $('.vfc-toc li[data-lesson="' + lid + '"]');
+				if (li) { li.classList.add('is-done', 'is-just-done'); }
+				setMeter(meter, total ? done.length / total * 100 : 0);
+				toast(done.length >= total ? 'Course complete. You can take the final assessment.' : 'Lesson marked as done: ' + done.length + ' of ' + total);
+				track('lesson_complete', { vfc_done: done.length, vfc_total: total });
+			}, { threshold: .6 }).observe(pager);
 		}
-		track('lesson_view');
+
+		// ← → between lessons (not while typing).
+		document.addEventListener('keydown', function (e) {
+			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
+			if (!root.classList.contains('vfc-unlocked') && $('.vfc-gated')) return;
+			if (e.key === 'ArrowRight' && lesson.dataset.next) location.href = lesson.dataset.next;
+			if (e.key === 'ArrowLeft' && lesson.dataset.prev) location.href = lesson.dataset.prev;
+		});
 	}
 
+	/* ---------- Programme clicks ---------- */
 	document.addEventListener('click', function (e) {
 		var a = e.target.closest('[data-vfc-event]');
 		if (a) track(a.getAttribute('data-vfc-event'), { vfc_link: a.href });
