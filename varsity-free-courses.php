@@ -2,18 +2,18 @@
 /**
  * Plugin Name:       Varsity Free Courses
  * Description:       Free text courses with a one-time lead form, lesson navigation, quick checks and a final assessment, under /free-courses/.
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Prakhar Jaiswal
  * Text Domain:       varsity-free-courses
- * GitHub Plugin URI: Prakhar-998/varsity-free-courses
+ * GitHub Plugin URI: Prakhar-998/Scaler_varsity_courses_redesign
  * Primary Branch:    main
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VFC_VERSION', '0.2.0' );
+define( 'VFC_VERSION', '0.2.1' );
 define( 'VFC_FILE', __FILE__ );
 define( 'VFC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'VFC_URL', plugin_dir_url( __FILE__ ) );
