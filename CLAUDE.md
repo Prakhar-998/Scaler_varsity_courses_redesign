@@ -66,6 +66,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - `templates/hub.php`, `course.php`, `lesson.php`: page templates. A theme can override them in `varsity-free-courses/`.
 - `assets/img/varsity-logo.png` (with name) and `varsity-mark.png` (V only): transparent crops of the brand logos. The certificate preview uses the full logo.
 - `gtm/`: GTM container import and the list of `vfc_*` events (`gtm/README.md`). Every event carries vfc_page_type, vfc_course, vfc_course_id, vfc_lesson; never names or emails.
+- Wide lessons (0.8.1, on trial): body class `vfc-wide` when Settings → Lesson layout is ticked (default on). Above 1100px the lesson grows to 1640px and the text column to 800px; untick to get the 0.8.0 layout back. The CSS is the last block in vfc.css.
 - `assets/vfc.css`, `assets/vfc.js`:
   - Lead gate: the first `gate_after` blocks are visible, the rest unlock with `html.vfc-unlocked` (localStorage `vfc_lead` plus cookie `vfc_unlocked`).
   - Progress: localStorage `vfc_done_<courseId>`.

@@ -520,3 +520,12 @@ html:not(.vfc-unlocked) .vfc-lesson:has(.vfc-gate) .vfc-side .vfc-side-card:has(
 /* Headings set to font size M in the block editor (FAQ questions) use the
    theme's M size, not the plugin's 20px H3. */
 .vfc-prose h3.has-medium-font-size, .vfc-body h3.has-medium-font-size { font-size: var(--wp--preset--font-size--medium, 18px); line-height: 1.35; }
+
+/* 0.8.1 wide lesson layout (body.vfc-wide, toggled in Free Courses -> Settings).
+   On large screens the lesson uses the full width: the contents and the
+   programme card move out to the sides and the text column grows to 800px
+   (about 85 characters a line at 18px), instead of 576px inside 1240px. */
+@media (min-width: 1101px) {
+	.vfc-wide .vfc.vfc-lesson { max-width: 1640px; padding-inline: clamp(24px, 2.5vw, 48px); }
+	.vfc-wide .vfc-lesson .vfc-grid { grid-template-columns: minmax(220px, 280px) minmax(0, 800px) minmax(240px, 320px); gap: clamp(32px, 3.5vw, 64px); justify-content: center; }
+}

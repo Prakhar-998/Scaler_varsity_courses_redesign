@@ -58,6 +58,9 @@ add_action( 'pre_get_posts', function ( $q ) {
 add_filter( 'body_class', function ( $c ) {
 	if ( vfc_is_course_page() ) {
 		$c[] = 'vfc-page';
+		if ( vfc_opt( 'wide_lessons' ) ) {
+			$c[] = 'vfc-wide'; // 0.8.1 wide lesson layout (Settings → Lesson layout)
+		}
 	}
 	return $c;
 } );
