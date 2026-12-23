@@ -78,6 +78,7 @@
 		}, 250);
 	}
 
+
 	/* Gentle tilt on the course-page certificate (pointer only). */
 	$$('.vfc-cert-tilt').forEach(function (fig) {
 		if (calm || !window.matchMedia('(pointer: fine)').matches) return;
@@ -104,6 +105,7 @@
 		var box = $('.vfc-card-progress', card);
 		box.hidden = false;
 		$('small', box).textContent = n >= total ? 'All lessons done. Take the final assessment.' : n + ' of ' + total + ' lessons done';
+		var go = $('.vfc-card-go', card); if (go && go.firstChild) go.firstChild.nodeValue = n >= total ? 'Get your certificate' : 'Continue the course';
 		setMeter($('.vfc-meter', box), n / total * 100);
 	});
 
@@ -114,16 +116,35 @@
 		paintDone(coursePage, cdone);
 		if (cdone.length) {
 			var next = $$('.vfc-mod-lessons li[data-lesson]', coursePage).filter(function (li) { return !li.classList.contains('is-done'); })[0];
-			var start = $('.vfc-start', coursePage), resume = $('.vfc-resume', coursePage);
+			var starts = $$('.vfc-start', coursePage), resume = $('.vfc-resume', coursePage);
 			resume.hidden = false;
 			$('p', resume).textContent = cdone.length + ' of ' + ctotal + ' lessons done';
 			setMeter($('.vfc-meter', resume), cdone.length / ctotal * 100);
-			if (start) {
-				if (next) { var a = $('a', next); start.href = a.href; start.textContent = 'Continue: ' + a.textContent.trim(); }
-				else { var fin = $('.vfc-module-final', coursePage); if (fin) { start.href = fin.href; start.textContent = 'Take the final assessment'; } }
-			}
+			var setStart = function (href, label) {
+				starts.forEach(function (st) { st.href = href; var l = $('.vfc-btn-label', st) || st; l.textContent = label; });
+			};
+			if (next) { var a = $('a', next); setStart(a.href, 'Continue: ' + a.textContent.trim()); }
+			else { var fin = $('.vfc-module-final', coursePage); if (fin) setStart(fin.href, 'Take the final assessment'); }
 			// Open the module the learner is in.
 			if (next) { var mod = next.closest('details'); if (mod) mod.open = true; }
+		}
+		// The route: an ember line that fills to the learner's progress, drawn when it scrolls into view.
+		var route = $('.vfc-route', coursePage);
+		if (route) {
+			$$('details.vfc-module', route).forEach(function (d) {
+				var lis = $$('li[data-lesson]', d), n = lis.filter(function (li) { return li.classList.contains('is-done'); }).length;
+				d.classList.toggle('is-complete', lis.length > 0 && n === lis.length);
+				d.classList.toggle('is-started', n > 0 && n < lis.length);
+			});
+			var fin2 = $('.vfc-module-final', route);
+			if (fin2 && ctotal && cdone.length >= ctotal) fin2.classList.add('is-earned');
+			// Fill to the middle of the furthest module with progress.
+			var mods2 = $$('.vfc-module', route), reach = 0;
+			mods2.forEach(function (m, i) { if (m.classList.contains('is-complete') || m.classList.contains('is-started') || m.classList.contains('is-earned')) reach = i; });
+			var pct = cdone.length ? Math.min(1, (reach + (mods2[reach].classList.contains('is-complete') ? 1 : .5)) / mods2.length) : 0;
+			var draw = function () { route.style.setProperty('--vfc-route', pct.toFixed(3)); route.classList.add('is-drawn'); };
+			if (calm || !('IntersectionObserver' in window)) draw();
+			else new IntersectionObserver(function (es, ob) { if (es[0].isIntersecting) { ob.disconnect(); setTimeout(draw, 150); } }, { threshold: .25 }).observe(route);
 		}
 		var toggleAll = $('[data-vfc-toggle-all]', coursePage);
 		if (toggleAll) toggleAll.addEventListener('click', function () {

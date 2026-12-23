@@ -26,49 +26,43 @@ while ( have_posts() ) :
 		<?php vfc_preview_banner(); ?>
 		<?php vfc_breadcrumbs( array( array( 'Blog', home_url( '/' ) ), array( 'Free courses', vfc_hub_url() ), array( get_the_title(), '' ) ) ); ?>
 
-		<div class="vfc-course-top">
-			<header class="vfc-hero">
-				<div class="vfc-pills"><span class="vfc-pill">Free course</span><span class="vfc-pill">Certificate included</span></div>
-				<h1><?php the_title(); ?></h1>
-				<?php if ( has_excerpt() ) : ?><p class="vfc-lead"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
-
-				<?php if ( $stats ) : ?>
-					<dl class="vfc-stats">
-						<?php foreach ( $stats as $k => $v ) : ?>
-							<div><dt><?php echo esc_html( $k ); ?></dt><dd><?php echo esc_html( $v ); ?></dd></div>
-						<?php endforeach; ?>
-					</dl>
-				<?php endif; ?>
-
-				<?php if ( $skills ) : ?>
-					<h2 class="vfc-h3">What you'll be able to do</h2>
-					<ul class="vfc-skills"><?php foreach ( $skills as $s ) : ?><li><?php echo esc_html( $s ); ?></li><?php endforeach; ?></ul>
-				<?php endif; ?>
-
-				<div class="vfc-resume" hidden>
-					<span class="vfc-meter"><span></span></span>
-					<p></p>
+		<header class="vfc-warm vfc-course-hero">
+			<?php echo vfc_contours(); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?>
+			<div class="vfc-warm-in">
+				<div class="vfc-hero-copy">
+					<p class="vfc-over">Free course<span aria-hidden="true"></span>Certificate included</p>
+					<h1><?php the_title(); ?></h1>
+					<?php if ( has_excerpt() ) : ?><p class="vfc-lead"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
+					<div class="vfc-resume" hidden>
+						<span class="vfc-meter"><span></span></span>
+						<p></p>
+					</div>
+					<div class="vfc-ctas">
+						<?php if ( $first ) : ?><a class="vfc-btn vfc-btn-light vfc-start" href="<?php echo esc_url( get_permalink( $first ) ); ?>"><span class="vfc-btn-label">Start lesson 1 for free</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a><?php endif; ?>
+						<?php if ( $modules ) : ?><a class="vfc-btn vfc-btn-glass" href="#vfc-outline">See the course outline</a><?php endif; ?>
+					</div>
 				</div>
+				<?php echo vfc_certificate_html( 'Your name', get_the_title(), 'vfc-cert-hero vfc-cert-tilt' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
+			</div>
+		</header>
 
-				<div class="vfc-ctas">
-					<?php if ( $first ) : ?><a class="vfc-btn vfc-start" href="<?php echo esc_url( get_permalink( $first ) ); ?>">Start lesson 1 for free</a><?php endif; ?>
-					<?php if ( $modules ) : ?><a class="vfc-btn vfc-btn-ghost" href="#vfc-outline">See the course outline</a><?php endif; ?>
-				</div>
-				<p class="vfc-byline">By <?php the_author(); ?>, updated <?php echo esc_html( get_the_modified_date( 'F Y' ) ); ?></p>
-			</header>
+		<?php if ( $stats ) : ?>
+			<dl class="vfc-stats">
+				<?php foreach ( $stats as $k => $v ) : ?>
+					<div><dt><?php echo esc_html( $k ); ?></dt><dd><?php echo esc_html( $v ); ?></dd></div>
+				<?php endforeach; ?>
+			</dl>
+		<?php endif; ?>
 
-			<aside class="vfc-cert-card">
-				<?php echo vfc_certificate_html( 'Your name', get_the_title(), 'vfc-cert-tilt' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
-				<h2 class="vfc-h3">How the free certificate works</h2>
-				<ol class="vfc-steps">
-					<li><strong>Read the lessons.</strong> Fill one short form before lesson 1, then every lesson opens. No account or password.</li>
-					<li><strong>Pass the final assessment.</strong> Multiple-choice questions across all modules.</li>
-					<li><strong>Get it by email.</strong> With a verification link you can add to LinkedIn.</li>
-				</ol>
-				<p class="vfc-fine">By filling the form, you agree that we may contact you about our programmes.</p>
-			</aside>
-		</div>
-
+		<div class="vfc-course-body">
+			<div class="vfc-course-main">
+				<?php // Skip the skill chips when the editor content already has its own "What you'll be able to do" section.
+				if ( $skills && false === stripos( wp_strip_all_tags( get_the_content() ), 'be able to do' ) ) : ?>
+					<section class="vfc-skillset">
+						<h2>What you'll be able to do</h2>
+						<ul class="vfc-skills"><?php foreach ( $skills as $s ) : ?><li><?php echo esc_html( $s ); ?></li><?php endforeach; ?></ul>
+					</section>
+				<?php endif; ?>
 		<div class="vfc-prose entry-content"><?php the_content(); ?></div>
 
 		<?php if ( $modules ) : ?>
@@ -77,6 +71,8 @@ while ( have_posts() ) :
 					<h2 id="vfc-outline-h">Course outline</h2>
 					<button type="button" class="vfc-linkbtn" data-vfc-toggle-all>Expand all</button>
 				</div>
+				<div class="vfc-route" style="--vfc-route:0">
+				<span class="vfc-route-line" aria-hidden="true"><span></span></span>
 				<?php foreach ( $modules as $i => $m ) : ?>
 					<details class="vfc-module" <?php echo 0 === $i ? 'open' : ''; ?>>
 						<summary>
@@ -98,16 +94,33 @@ while ( have_posts() ) :
 						<svg class="vfc-seal vfc-seal-sm" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="3 3"/><circle cx="32" cy="32" r="23" fill="currentColor"/><path d="M22 33l7 7 14-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
 					</a>
 				<?php endif; ?>
+				</div>
 			</section>
 		<?php endif; ?>
 
+			</div>
+			<aside class="vfc-course-aside">
+				<div class="vfc-howto">
+					<h2>How the free certificate works</h2>
+					<ol class="vfc-steps">
+						<li><strong>Read the lessons.</strong> Fill one short form before lesson 1, then every lesson opens. No account or password.</li>
+						<li><strong>Pass the final assessment.</strong> Multiple-choice questions across all modules, after you finish every lesson.</li>
+						<li><strong>Get it by email.</strong> With a credential ID and a verification link you can add to LinkedIn.</li>
+					</ol>
+					<?php if ( $first ) : ?><a class="vfc-btn vfc-btn-block vfc-start" href="<?php echo esc_url( get_permalink( $first ) ); ?>"><span class="vfc-btn-label">Start lesson 1 for free</span></a><?php endif; ?>
+					<p class="vfc-fine">By <?php the_author(); ?>, updated <?php echo esc_html( get_the_modified_date( 'F Y' ) ); ?></p>
+				</div>
+			</aside>
+		</div>
+
 		<?php if ( $prog ) : ?>
-			<section class="vfc-band">
+			<section class="vfc-warm vfc-band">
+				<?php echo vfc_contours(); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?>
 				<div>
 					<h2>Want to go further than the free course?</h2>
 					<p>Live classes, mentors and projects in a full programme.</p>
 				</div>
-				<a class="vfc-btn vfc-btn-light" href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click"><?php echo esc_html( $prog['label'] ); ?></a>
+				<a class="vfc-btn vfc-btn-light" href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click"><?php echo esc_html( $prog['label'] ); ?><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a>
 			</section>
 		<?php endif; ?>
 	</div>

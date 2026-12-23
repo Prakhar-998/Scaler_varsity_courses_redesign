@@ -55,11 +55,20 @@ add_action( 'pre_get_posts', function ( $q ) {
 	}
 } );
 
+add_filter( 'body_class', function ( $c ) {
+	if ( vfc_is_course_page() ) {
+		$c[] = 'vfc-page';
+	}
+	return $c;
+} );
+
 add_action( 'wp_enqueue_scripts', function () {
 	if ( ! vfc_is_course_page() ) {
 		return;
 	}
-	wp_enqueue_style( 'vfc', VFC_URL . 'assets/vfc.css', array(), VFC_VERSION );
+	// Varsity's own typefaces (same as interviewbit.com/varsity): Space Grotesk headings, DM Sans text.
+	wp_enqueue_style( 'vfc-fonts', 'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Space+Grotesk:wght@500;600&display=swap', array(), null );
+	wp_enqueue_style( 'vfc', VFC_URL . 'assets/vfc.css', array( 'vfc-fonts' ), VFC_VERSION );
 	wp_enqueue_script( 'vfc', VFC_URL . 'assets/vfc.js', array(), VFC_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 
 	$course = null;
@@ -166,6 +175,16 @@ function vfc_certificate_html( $name, $course_title, $class = '' ) {
 	</figure>
 	<?php
 	return ob_get_clean();
+}
+
+/** Slow-drifting contour lines behind the warm bands (decorative). */
+function vfc_contours() {
+	$paths = '';
+	for ( $i = 0; $i < 9; $i++ ) {
+		$r = 120 + $i * 70;
+		$paths .= '<circle cx="1180" cy="520" r="' . $r . '"/>';
+	}
+	return '<svg class="vfc-contours" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1">' . $paths . '</g></svg>';
 }
 
 /** Small reusable bits for templates. */
