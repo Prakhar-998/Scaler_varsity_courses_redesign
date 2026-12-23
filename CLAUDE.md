@@ -7,7 +7,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 ## Rules
 - Commit as **Prakhar Jaiswal <prakhar.jaiswal@interviewbit.com>** only. No Claude co-author or trailer lines.
 - Never edit or publish in Varsity WordPress yourself. Prakhar makes WP changes. You change code, push, and he clicks Update.
-- Keep the public look consistent: navy `#172033`, cool greys, gold `#b8913a` only on the certificate. No new fonts.
+- Look (since v0.6.0, approved by Prakhar 2026-12-23): follows the Varsity brand at interviewbit.com/varsity, not the blog theme. Ember `#ff5a1f` and warm tones, square corners, Space Grotesk headings, DM Sans text (Google Fonts). Variables live at the top of `assets/vfc.css`. Some liberty with colours is fine; keep new work in this palette rather than reverting to the old navy look.
 - In course or blog content, set every FAQ question heading to font size **M** (block editor's right-hand bar), even if it's already H3.
 - `_local/` holds old build zips and test files. It's gitignored, never commit it.
 
