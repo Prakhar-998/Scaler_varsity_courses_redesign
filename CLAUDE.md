@@ -55,6 +55,8 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - Updates the course and lessons in place, sets Yoast fields.
   - Creates the PressPrimer quiz once only. "Replace the quiz questions" builds a new bank and points the quiz's rule at it; the old bank stays for past attempts. Skipped if the questions hash (`_vfc_ppq_questions_hash`) is unchanged.
 - `includes/updater.php`: GitHub release updater and the Free Courses → Updates page.
+  - `vfc_gh_download()` (priority 1 on `upgrader_pre_download`) fetches the private asset, strips any Authorization header from the signed redirect, checks the file starts with `PK`, and records the result in option `vfc_gh_download`, shown on the Updates page.
+  - An update is run by the *installed* version's code, so a fix to the download code only helps from the next update after it's installed. 0.4.0's download failed with PCLZIP_ERR_BAD_FORMAT; 0.5.1 was installed by hand to get past it.
 - `templates/hub.php`, `course.php`, `lesson.php`: page templates. A theme can override them in `varsity-free-courses/`.
 - `assets/vfc.css`, `assets/vfc.js`:
   - Lead gate: the first `gate_after` blocks are visible, the rest unlock with `html.vfc-unlocked` (localStorage `vfc_lead` plus cookie `vfc_unlocked`).

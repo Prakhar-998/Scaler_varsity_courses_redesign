@@ -76,29 +76,93 @@ add_filter( 'update_plugins_github.com', function ( $update, $plugin_data, $plug
 }, 10, 3 );
 
 /**
- * Private release assets need the token, but GitHub redirects to a signed S3 URL that rejects
- * an Authorization header. So resolve the redirect with the token, then download without it.
+ * Download a private release asset ourselves.
+ *
+ * GitHub answers the asset URL (with the token) with a redirect to a signed
+ * storage URL that rejects an Authorization header, so: ask GitHub with the
+ * token, then fetch the redirect target with no Authorization header at all,
+ * even if another plugin (Git Updater is installed on the site) tries to add
+ * one. Priority 1 so we run before other plugins' download hooks. The file is
+ * checked to be a real zip before WordPress unpacks it, and every attempt is
+ * recorded for Free Courses → Updates.
  */
-add_filter( 'upgrader_pre_download', function ( $reply, $package ) {
+function vfc_gh_download( $reply, $package ) {
 	if ( false !== $reply || 0 !== strpos( (string) $package, 'https://api.github.com/repos/' . VFC_GH_REPO . '/releases/assets/' ) ) {
 		return $reply;
 	}
+	$fail = function ( $why ) {
+		update_option( 'vfc_gh_download', array( 'time' => time(), 'ok' => false, 'note' => $why ), false );
+		return new WP_Error( 'vfc_gh_download', 'Update download failed: ' . $why . ' (details under Free Courses → Updates)' );
+	};
+	$token = vfc_gh_token();
+	if ( ! $token ) {
+		return $fail( 'no GitHub token saved.' );
+	}
+
 	$res = wp_remote_get( $package, array(
-		'timeout'     => 15,
+		'timeout'     => 20,
 		'redirection' => 0,
 		'headers'     => array(
-			'Authorization' => 'Bearer ' . vfc_gh_token(),
+			'Authorization' => 'Bearer ' . $token,
 			'Accept'        => 'application/octet-stream',
 			'User-Agent'    => 'varsity-free-courses',
 		),
 	) );
-	$loc = wp_remote_retrieve_header( $res, 'location' );
-	if ( ! $loc ) {
-		return new WP_Error( 'vfc_gh_download', 'Could not download the release from GitHub (HTTP ' . wp_remote_retrieve_response_code( $res ) . '). Check the token under Free Courses → Updates.' );
+	if ( is_wp_error( $res ) ) {
+		return $fail( 'GitHub request failed: ' . $res->get_error_message() );
 	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	$loc  = (string) wp_remote_retrieve_header( $res, 'location' );
+
 	require_once ABSPATH . 'wp-admin/includes/file.php';
-	return download_url( $loc, 120 );
-}, 10, 2 );
+	$tmp = wp_tempnam( 'varsity-free-courses.zip' );
+	if ( ! $tmp ) {
+		return $fail( 'could not create a temporary file.' );
+	}
+
+	if ( $loc ) {
+		$strip = function ( $args, $url ) use ( $loc ) {
+			if ( $url === $loc && ! empty( $args['headers'] ) && is_array( $args['headers'] ) ) {
+				foreach ( array_keys( $args['headers'] ) as $h ) {
+					if ( 'authorization' === strtolower( $h ) ) {
+						unset( $args['headers'][ $h ] );
+					}
+				}
+			}
+			return $args;
+		};
+		add_filter( 'http_request_args', $strip, PHP_INT_MAX, 2 );
+		$dl = wp_remote_get( $loc, array(
+			'timeout'  => 120,
+			'stream'   => true,
+			'filename' => $tmp,
+			'headers'  => array( 'User-Agent' => 'varsity-free-courses' ),
+		) );
+		remove_filter( 'http_request_args', $strip, PHP_INT_MAX );
+		if ( is_wp_error( $dl ) ) {
+			wp_delete_file( $tmp );
+			return $fail( 'file download failed: ' . $dl->get_error_message() );
+		}
+		$code = (int) wp_remote_retrieve_response_code( $dl );
+		$type = (string) wp_remote_retrieve_header( $dl, 'content-type' );
+	} elseif ( 200 === $code ) {
+		file_put_contents( $tmp, wp_remote_retrieve_body( $res ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$type = (string) wp_remote_retrieve_header( $res, 'content-type' );
+	} else {
+		wp_delete_file( $tmp );
+		return $fail( 'GitHub answered HTTP ' . $code . ' without a download link. Check the token has Contents: Read-only on the repo.' );
+	}
+
+	$head = (string) file_get_contents( $tmp, false, null, 0, 200 ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	if ( 200 !== $code || 0 !== strpos( $head, "PK\x03\x04" ) ) {
+		wp_delete_file( $tmp );
+		$peek = trim( preg_replace( '/[^\x20-\x7E]+/', ' ', $head ) );
+		return $fail( 'got HTTP ' . $code . ( $type ? ', ' . $type : '' ) . ' instead of a zip' . ( $peek ? ': "' . mb_substr( $peek, 0, 120 ) . '"' : '' ) . '.' );
+	}
+	update_option( 'vfc_gh_download', array( 'time' => time(), 'ok' => true, 'note' => 'Downloaded ' . size_format( filesize( $tmp ) ) . ' zip.' ), false );
+	return $tmp;
+}
+add_filter( 'upgrader_pre_download', 'vfc_gh_download', 1, 2 );
 
 /** Whatever folder name the zip uses, install into the folder this plugin already lives in. */
 add_filter( 'upgrader_source_selection', function ( $source, $remote_source, $upgrader, $extra ) {
@@ -151,6 +215,10 @@ function vfc_updates_page() {
 		<?php elseif ( $have && ! empty( $st['code'] ) ) : ?>
 			GitHub answered HTTP <?php echo esc_html( $st['code'] ); ?><?php echo 401 === $st['code'] || 404 === $st['code'] ? ' – the token is wrong, expired, or can\'t see the repo' : ''; ?>.
 		<?php endif; ?></p>
+		<?php $dl = get_option( 'vfc_gh_download', array() ); ?>
+		<?php if ( ! empty( $dl['time'] ) ) : ?>
+			<p>Last update download (<?php echo esc_html( wp_date( 'j M Y, H:i', $dl['time'] ) ); ?>): <strong><?php echo $dl['ok'] ? 'worked' : 'failed'; ?></strong> – <?php echo esc_html( $dl['note'] ); ?></p>
+		<?php endif; ?>
 		<form method="post">
 			<?php wp_nonce_field( 'vfc_updates', 'vfc_updates_nonce' ); ?>
 			<table class="form-table" role="presentation">
