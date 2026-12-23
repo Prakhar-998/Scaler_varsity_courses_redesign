@@ -90,6 +90,7 @@ function vfc_gh_download( $reply, $package ) {
 	if ( false !== $reply || 0 !== strpos( (string) $package, 'https://api.github.com/repos/' . VFC_GH_REPO . '/releases/assets/' ) ) {
 		return $reply;
 	}
+	unset( $GLOBALS['vfc_gh_tmp'] );
 	$fail = function ( $why ) {
 		update_option( 'vfc_gh_download', array( 'time' => time(), 'ok' => false, 'note' => $why ), false );
 		return new WP_Error( 'vfc_gh_download', 'Update download failed: ' . $why . ' (details under Free Courses → Updates)' );
@@ -159,10 +160,85 @@ function vfc_gh_download( $reply, $package ) {
 		$peek = trim( preg_replace( '/[^\x20-\x7E]+/', ' ', $head ) );
 		return $fail( 'got HTTP ' . $code . ( $type ? ', ' . $type : '' ) . ' instead of a zip' . ( $peek ? ': "' . mb_substr( $peek, 0, 120 ) . '"' : '' ) . '.' );
 	}
-	update_option( 'vfc_gh_download', array( 'time' => time(), 'ok' => true, 'note' => 'Downloaded ' . size_format( filesize( $tmp ) ) . ' zip.' ), false );
+	clearstatcache( true, $tmp );
+	$bytes = (int) filesize( $tmp );
+	$check = vfc_zip_check( $tmp );
+	if ( true !== $check ) {
+		wp_delete_file( $tmp );
+		return $fail( 'downloaded ' . $bytes . ' bytes starting like a zip, but ' . $check );
+	}
+	$GLOBALS['vfc_gh_tmp'] = array( 'path' => $tmp, 'bytes' => $bytes, 'md5' => md5_file( $tmp ) );
+	update_option( 'vfc_gh_download', array(
+		'time' => time(),
+		'ok'   => true,
+		'note' => 'Downloaded and tested a ' . $bytes . '-byte zip (md5 ' . substr( $GLOBALS['vfc_gh_tmp']['md5'], 0, 8 ) . ', unzip via ' . ( class_exists( 'ZipArchive', false ) ? 'ZipArchive' : 'PclZip' ) . ').',
+	), false );
 	return $tmp;
 }
 add_filter( 'upgrader_pre_download', 'vfc_gh_download', 1, 2 );
+
+/**
+ * True if the file opens as a complete zip, else a short reason.
+ * Uses the same library WordPress will use to unpack it.
+ */
+function vfc_zip_check( $file ) {
+	if ( class_exists( 'ZipArchive', false ) ) {
+		$z = new ZipArchive();
+		$r = $z->open( $file );
+		if ( true !== $r ) {
+			return 'ZipArchive could not open it (code ' . (int) $r . ').';
+		}
+		$n = $z->numFiles;
+		$z->close();
+		return $n > 0 ? true : 'the zip is empty.';
+	}
+	require_once ABSPATH . 'wp-admin/includes/class-pclzip.php';
+	$p    = new PclZip( $file );
+	$list = $p->listContent();
+	return is_array( $list ) && $list ? true : 'PclZip could not read it: ' . $p->errorInfo( true );
+}
+
+/**
+ * Runs last on the same hook: records what WordPress will actually unpack.
+ * If another plugin swapped our file for its own, or changed it, this says so.
+ */
+add_filter( 'upgrader_pre_download', function ( $reply, $package ) {
+	if ( 0 !== strpos( (string) $package, 'https://api.github.com/repos/' . VFC_GH_REPO . '/releases/assets/' ) ) {
+		return $reply;
+	}
+	$ours = $GLOBALS['vfc_gh_tmp'] ?? null;
+	if ( is_wp_error( $reply ) ) {
+		$note = 'final result is an error: ' . $reply->get_error_message();
+	} elseif ( ! is_string( $reply ) ) {
+		$note = 'final result is not a file (' . gettype( $reply ) . '), so WordPress downloaded the package itself.';
+	} elseif ( ! $ours || $reply !== $ours['path'] ) {
+		$note = 'another plugin replaced our download with ' . basename( $reply ) . ( file_exists( $reply ) ? ' (' . filesize( $reply ) . ' bytes, ' . ( true === vfc_zip_check( $reply ) ? 'valid zip' : 'not a valid zip' ) . ')' : ' (missing)' ) . '.';
+	} else {
+		clearstatcache( true, $reply );
+		$same = file_exists( $reply ) && md5_file( $reply ) === $ours['md5'];
+		$note = $same ? 'WordPress gets our tested zip unchanged.' : 'our zip was changed or removed before WordPress got it.';
+	}
+	$dl          = get_option( 'vfc_gh_download', array() );
+	$dl['final'] = $note;
+	update_option( 'vfc_gh_download', $dl, false );
+	return $reply;
+}, PHP_INT_MAX, 2 );
+
+/**
+ * WordPress asks this filter just before it unzips. Check our file once more
+ * at that moment, so we know whether it was still intact.
+ */
+add_filter( 'unzip_file_use_ziparchive', function ( $use ) {
+	$ours = $GLOBALS['vfc_gh_tmp'] ?? null;
+	if ( $ours ) {
+		clearstatcache( true, $ours['path'] );
+		$ok           = file_exists( $ours['path'] ) && md5_file( $ours['path'] ) === $ours['md5'];
+		$dl           = get_option( 'vfc_gh_download', array() );
+		$dl['unzip']  = ( $ok ? 'Intact' : 'Changed or missing' ) . ' when unzip started; WordPress will use ' . ( $use && class_exists( 'ZipArchive', false ) ? 'ZipArchive' : 'PclZip' ) . '.';
+		update_option( 'vfc_gh_download', $dl, false );
+	}
+	return $use;
+}, PHP_INT_MAX );
 
 /** Whatever folder name the zip uses, install into the folder this plugin already lives in. */
 add_filter( 'upgrader_source_selection', function ( $source, $remote_source, $upgrader, $extra ) {
@@ -217,7 +293,10 @@ function vfc_updates_page() {
 		<?php endif; ?></p>
 		<?php $dl = get_option( 'vfc_gh_download', array() ); ?>
 		<?php if ( ! empty( $dl['time'] ) ) : ?>
-			<p>Last update download (<?php echo esc_html( wp_date( 'j M Y, H:i', $dl['time'] ) ); ?>): <strong><?php echo $dl['ok'] ? 'worked' : 'failed'; ?></strong> – <?php echo esc_html( $dl['note'] ); ?></p>
+			<p>Last update download (<?php echo esc_html( wp_date( 'j M Y, H:i', $dl['time'] ) ); ?>): <strong><?php echo $dl['ok'] ? 'worked' : 'failed'; ?></strong> – <?php echo esc_html( $dl['note'] ); ?>
+			<?php foreach ( array( 'final' => 'Handed to WordPress', 'unzip' => 'Before unzip' ) as $k => $label ) : ?>
+				<?php if ( ! empty( $dl[ $k ] ) ) : ?><br><?php echo esc_html( $label . ': ' . $dl[ $k ] ); ?><?php endif; ?>
+			<?php endforeach; ?></p>
 		<?php endif; ?>
 		<form method="post">
 			<?php wp_nonce_field( 'vfc_updates', 'vfc_updates_nonce' ); ?>
