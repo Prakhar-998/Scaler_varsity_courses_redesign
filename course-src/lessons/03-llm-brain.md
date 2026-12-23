@@ -1,109 +1,121 @@
 ---
 title: LLMs as the Agent's Brain
 slug: llms-for-ai-agents
-summary: What an LLM contributes to an agent and what it doesn't: tokens, context windows, temperature, structured output, choosing a model, and writing a system prompt an agent can follow.
+summary: What an LLM brings to an agent and what it doesn't: tokens and the context window, temperature, structured output, choosing a model, and writing a system prompt an agent can actually follow.
 seo_title: LLMs for AI Agents: Context, Prompts and Model Choice
-seo_desc: How large language models power AI agents: tokens, context windows, temperature, structured output, choosing a model and writing agent system prompts.
+seo_desc: How an LLM powers an AI agent: tokens, context windows and cost, temperature, structured output, picking a model, and writing a system prompt it follows.
 keyword: llm for ai agents
 ---
-## What the LLM does in an agent
+## What the model does, and what it doesn't
 
-In an agent, the large language model (LLM) is the decision-maker. On every turn of the loop it reads the situation and produces one of two things: **a tool call** (with the arguments) or **a final answer**. It does not run code, browse or remember anything by itself. Your code does those things and tells the model what happened.
+In an agent, the **large language model** (LLM) makes the decisions. Each time the loop goes round, it reads everything it's been sent and replies with one of two things: a tool call with its arguments, or a final answer. That's its whole job.
 
-Thinking of the LLM this way helps you design better agents. The model is good at reading messy text, choosing between options and writing. It is weaker at exact arithmetic, recalling recent facts and keeping track of long details. Give those jobs to tools.
+It doesn't run code, open websites or save anything. Your code does all of that and reports back. It also doesn't remember. As you saw in lesson 2, the model starts every call from nothing, and only knows what your code puts in front of it that time.
 
-## Tokens and the context window
+So the useful question is which jobs to give the model. LLMs are very good at reading messy text and working out what someone wants, at choosing between a few options, and at writing. A customer email that says "the thing I ordered on Sunday came broken, the box was fine though" is easy for a model and painful for regular code.
 
-LLMs read and write **tokens**, chunks of text that are often a word or part of a word. Every model has a **context window**: the maximum number of tokens it can read in one call, counting the system prompt, the conversation history, the tool results and the answer it writes.
+They're weak at exact arithmetic, at facts that changed after they were trained, and at keeping track of many small details over a long run. Ask a model to add up 40 line items on a GST invoice and it will often be close, sometimes off by a few rupees, and it will sound just as sure either way. A ten-line Python function gets it right every time. So give that job to a tool, and let the model decide when to call it.
 
-For agents this matters more than for chatbots, because the loop resends the whole history on every step. A 15-step task with large tool results can fill a context window quickly. When that happens, the model may lose track of earlier details, or the call fails.
+## Tokens, context and cost
 
-Three habits keep agents inside their budget:
+Models don't read words. They read **tokens**, small chunks of text that are often a whole short word or part of a longer one. Text in Hindi or other Indian languages often takes more tokens than the same message in English, depending on the model, which matters when you estimate costs.
 
-- **Return short tool results.** Send the five relevant rows, not the whole table.
-- **Summarise old steps** once they are no longer needed in full (lesson 5).
-- **Track tokens per run** so you notice when a task is getting expensive.
+Every model has a **context window**: the most tokens it can handle in one call. That includes the system prompt, the tool definitions, the conversation so far, every tool result, and the reply the model writes.
 
-Cost follows tokens too. Most providers charge per input and output token, so a long agent run with many steps costs many times more than a single chat reply.
+This bites agents much harder than chatbots. A chatbot sends one question and gets one answer. An agent resends the whole history on every step, and that history keeps growing. A 15-step task where each tool returns a long JSON blob can fill the window, and well before that point the model starts missing details buried in the middle.
 
-## Temperature and consistency
+Cost follows the same curve. Providers charge per token, for input and output separately, so a 15-step run doesn't cost 15 times a single call. It costs more, because each later call carries all the earlier ones. Three habits keep this under control. Make tools return only the fields the model needs. Summarise old steps once their details stop mattering (lesson 5). And log the token count of every run, so you notice when a task quietly gets expensive.
 
-**Temperature** controls how much randomness the model uses when choosing words. Higher values give more varied writing; lower values give more predictable output.
+## Temperature
 
-Agents usually run at a **low temperature** for decisions and tool calls, because you want the same situation to lead to the same action. If your agent also writes marketing copy at the end, you can use a higher temperature for that one step.
+**Temperature** is a setting that controls how much randomness the model uses when picking each token. At a low value it sticks closely to its most likely choice. At a higher value it takes more chances, which gives more varied writing.
 
-Even at temperature 0, outputs can vary slightly between runs, so never rely on an agent producing exactly the same words twice. Test behaviour, not exact text (lesson 10).
+For an agent's decisions, keep it low. You want the same situation to lead to the same action, because that's what makes the agent possible to test and debug. If one run looks up the order and the next one, with identical input, skips straight to a refund, you can't trust either.
+
+If a single step needs variety, such as writing the promotional email at the end of a campaign task, use a higher temperature for that step only. Decisions stay low; creative writing can go higher.
+
+One caution: even at temperature 0, many models don't give word-for-word identical output every time. Don't build anything that depends on exact wording. Check behaviour instead, which lesson 10 covers.
 
 ## Structured output
 
-An agent's code needs to read the model's decisions reliably. Free text like "I think we should probably look up the order" is hard for code to act on. Instead, ask for **structured output**: JSON that matches a schema.
+Your code has to act on what the model decides. If the model writes "I think we should probably look up the order first", your code has to guess what that means, and you end up writing a regular expression for every new phrasing. That keeps breaking.
 
-```
+The fix is **structured output**: make the model reply in JSON that follows a schema you define.
+
+```json
 {
   "action": "lookup_order",
   "order_id": "A-1093",
-  "reason": "Customer asked about delivery status"
+  "reason": "Customer is asking where their order is"
 }
 ```
 
-Most LLM APIs now support this directly, either through tool calling or a "JSON mode" that forces output to match a schema you provide. Use it. It removes a whole class of parsing bugs.
+Most model APIs support this in two ways. Tool calling (next lesson) is itself structured output: the model returns a tool name and arguments in a fixed shape. Many APIs also offer a JSON or schema mode that makes the reply match a schema you supply. Either one removes a whole class of parsing bugs. Adding "please answer clearly" to the prompt doesn't.
 
-## Choosing a model for an agent
+## Choosing a model
 
-There is no single best model. Choose by testing on your own tasks, using these trade-offs:
+There's no single best model for agents, and the rankings change every few months, so don't pick by reputation. Pick by running your own tasks. These are the trade-offs to weigh:
 
-| Need | What to look for |
+| What your agent needs | What to look for |
 |---|---|
-| Many steps with tools | Strong tool-calling and instruction-following |
-| Long documents or history | A large context window |
-| Low cost at high volume | A smaller, cheaper model for routine steps |
-| Fast responses | Lower latency per call |
-| Data must stay in-house | An open-weight model you can host yourself |
+| Many steps with tools | Reliable tool calling and instruction-following |
+| Long documents or long histories | A large context window that it actually uses well |
+| High volume at low cost | A smaller, cheaper model for routine steps |
+| Fast replies | Low latency per call, since an agent makes many |
+| Data that must stay in-house | An open-weight model you can host yourself |
 
-A common pattern is **mixing models**: a strong model plans and handles hard decisions, and a small, cheap model does simple, repeated steps such as classifying or extracting fields.
+Many teams **mix models**. A strong model handles the hard calls, such as planning or deciding whether a complaint needs a person. A small, cheap model handles simple repeated jobs, such as tagging a ticket's language or pulling a pincode out of an address. Lesson 12 comes back to comparing models on cost per successful task rather than cost per call.
 
-## Writing a system prompt for an agent
+## Writing a system prompt an agent can follow
 
-The system prompt is the agent's job description. A good one is specific and short enough to follow. Include:
+The **system prompt** is the agent's job description. It goes at the start of every call, so the model reads it every turn. Here's one for an order-support agent:
 
-1. **Role and goal**: "You help customers of an online store resolve order problems."
-2. **Tools and when to use them**: "Use lookup_order before answering any question about an order."
-3. **Rules and limits**: "Never issue refunds above ₹5,000. Ask for approval instead."
-4. **When to stop or ask**: "If you cannot find the order after two searches, ask the customer for the order ID."
-5. **Output format**: "End with a short summary of what you did."
+```
+You help customers of an online electronics store with order problems.
 
-Avoid vague instructions like "be helpful and smart". Write rules you could check: if a rule cannot be tested, the model cannot reliably follow it either.
+Tools:
+- Use lookup_order before answering any question about an order.
+- Use search_orders_by_phone if the customer doesn't have an order ID.
 
-## What LLMs get wrong in agents
+Rules:
+- Never promise a delivery date the lookup didn't return.
+- Refunds above ₹5,000 need approval. Use request_approval instead.
+- If you can't find the order after two searches, ask the customer for the order ID.
 
-- **Hallucinated tool arguments**: inventing an order ID that does not exist. Validate arguments before running a tool.
-- **Skipping tools**: answering from memory instead of looking things up. State in the prompt which questions must use a tool.
-- **Overconfidence**: claiming a task succeeded when a tool returned an error. Check results in code where you can.
-- **Instruction drift**: following the rules early in a long run and forgetting them later. Keep the system prompt short and important rules at the top.
+Finish with a two-line summary of what you did.
+```
 
-## Key takeaways
+Every line is something you could check in a log. Did it call `lookup_order` before talking about the order? Did it ask for the ID after two failed searches? That's the test for a good rule: if you can't check whether it was followed, the model can't reliably follow it either. "Be helpful and smart" and "think carefully and never make mistakes" fail that test. They read nicely and change almost nothing.
 
-- The LLM decides; your code acts, remembers and enforces limits.
-- The context window is the agent's working budget, and every step uses some of it.
-- Use low temperature and structured output for reliable decisions.
-- Choose models by testing on your tasks; mixing a strong and a cheap model is common.
-- Write system prompts as checkable rules: goal, tools, limits, when to stop, output format.
+Keep the prompt short and put the rules that matter most near the top. Long prompts full of edge cases get followed early in a run and drift later, when the context is crowded with tool results.
+
+One more thing to keep in mind. A rule in a prompt is a request, not a guarantee. The ₹5,000 rule above helps, but the refund tool should also refuse amounts over the limit in its own code. You'll see why in the next lesson.
+
+## How models go wrong inside agents
+
+Four failures come up again and again. The model invents arguments, passing an order ID that looks right but doesn't exist; validate arguments in code before a tool runs. It skips tools and answers from memory; say in the prompt which questions must use a tool, then check in your logs that it does. It claims success after a tool returned an error, so check results in code where you can instead of trusting the final message. And it drifts from its rules on long runs, which short prompts and trimmed histories help with.
+
+The model decides; your code checks.
+
+## Try this
+
+Write a system prompt for an agent that helps students at your college find and book a slot with the placement cell. Give it two or three tools (for example `list_open_slots`, `book_slot`, `cancel_booking`). Then go through each line and ask, "Could I check this in a log?" Rewrite every line where the answer is no. Finally, pick one job in your agent that a tool should do instead of the model, and say why.
 
 === quick check
-Q: Why do agents use more of the context window than a simple chatbot?
-- Agents use larger fonts
-* The loop resends the growing history, including tool results, on every step
-- Agents cannot use system prompts
-> Each step adds tool calls and results, and the whole history is sent again on the next call.
+Q: An expense agent has to total 60 bills and flag anything over policy. Which job should go to a tool?
+* Adding up the 60 amounts exactly
+- Reading each bill to see what it was for
+- Deciding which bills look like they break policy
+> Exact arithmetic is a weak spot for LLMs. Reading messy text and judging cases is what they're good at.
 
-Q: Which setting is usually best for an agent's tool-calling decisions?
-* Low temperature, so similar situations lead to the same action
-- High temperature, for creativity
-- No system prompt
-> Predictable decisions make agents easier to test and trust.
+Q: An agent picks tools and then writes a cheerful welcome message for new users. How should you set temperature?
+- High for the whole run, so the agent tries more options
+- Low for the whole run, so the message is always the same
+* Low for the tool decisions, higher for the message step
+> Decisions should be repeatable, so they run low. A single writing step can use a higher setting.
 
-Q: An agent invents an order ID that doesn't exist. What is the most robust fix?
-- Tell it to try harder
-* Validate tool arguments in code before running the tool, and return a clear error
-- Increase the temperature
-> Code-level validation catches hallucinated arguments every time; prompts alone cannot guarantee it.
+Q: Which line in a system prompt is written the way this lesson recommends?
+- "Always be careful and do your best for each customer."
+* "If two searches find nothing, ask for the order ID."
+- "Use your own judgement about when to look things up."
+> It's specific and you can check it in a log. Vague rules can't be tested, so they can't be relied on.

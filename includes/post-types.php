@@ -46,12 +46,28 @@ function vfc_register_post_types() {
 	) );
 
 	add_rewrite_tag( '%vfc_course_slug%', '([^/]+)' );
+	add_rewrite_tag( '%vfc_old_url%', '([01])' );
+	// Lessons live under /<base>/<course>/lesson/<lesson>/ (since 0.12.0), so "/lesson/" marks every noindexed lesson URL.
 	add_rewrite_rule(
-		'^' . preg_quote( $base, '#' ) . '/([^/]+)/([^/]+)/?$',
+		'^' . preg_quote( $base, '#' ) . '/([^/]+)/' . VFC_LESSON_SEGMENT . '/([^/]+)/?$',
 		'index.php?vfc_lesson=$matches[2]&vfc_course_slug=$matches[1]',
 		'top'
 	);
+	// The old /<base>/<course>/<lesson>/ address only redirects (301) to the new one.
+	add_rewrite_rule(
+		'^' . preg_quote( $base, '#' ) . '/([^/]+)/([^/]+)/?$',
+		'index.php?vfc_lesson=$matches[2]&vfc_course_slug=$matches[1]&vfc_old_url=1',
+		'top'
+	);
 }
+
+/** Rewrite rules changed in a plugin update: flush once (updates don't run the activation hook). */
+add_action( 'init', function () {
+	if ( (int) get_option( 'vfc_rewrite_ver' ) !== VFC_REWRITE_VER ) {
+		update_option( 'vfc_rewrite_ver', VFC_REWRITE_VER );
+		flush_rewrite_rules( false );
+	}
+}, 99 );
 add_action( 'init', 'vfc_register_post_types' );
 
 add_action( 'init', function () {
@@ -70,7 +86,7 @@ add_filter( 'post_type_link', function ( $link, $post ) {
 	if ( ! $course || ! $post->post_name ) {
 		return $link; // Falls back to ?vfc_lesson=… until assigned/saved.
 	}
-	return home_url( user_trailingslashit( vfc_opt( 'base_slug' ) . '/' . $course->post_name . '/' . $post->post_name ) );
+	return home_url( user_trailingslashit( vfc_opt( 'base_slug' ) . '/' . $course->post_name . '/' . VFC_LESSON_SEGMENT . '/' . $post->post_name ) );
 }, 10, 2 );
 
 /** A lesson opened under the wrong course slug is a 404 (no duplicate URLs). */
@@ -82,6 +98,11 @@ add_action( 'template_redirect', function () {
 	$course = vfc_lesson_course( get_queried_object_id() );
 	if ( ! $course || $course->post_name !== $cslug ) {
 		vfc_force_404();
+		return;
+	}
+	if ( get_query_var( 'vfc_old_url' ) ) {
+		wp_safe_redirect( get_permalink( get_queried_object_id() ), 301 );
+		exit;
 	}
 }, 5 );
 

@@ -18,11 +18,19 @@ function vfc_robots_rule() {
 	if ( ! vfc_is_live() ) {
 		return 'noindex, nofollow';
 	}
-	if ( is_singular( 'vfc_lesson' ) && ( vfc_meta( get_queried_object_id(), 'is_final' ) || ! vfc_opt( 'index_lessons' ) ) ) {
-		return 'noindex, follow';
+	if ( is_singular( 'vfc_lesson' ) ) {
+		return 'noindex, follow'; // every lesson (/<course>/lesson/<slug>/): only the hub and course pages are indexed
 	}
 	return '';
 }
+
+/** Same rule as an HTTP header, so it holds even if a theme or SEO plugin drops the meta tag. */
+add_action( 'template_redirect', function () {
+	$rule = vfc_robots_rule();
+	if ( $rule && ! headers_sent() ) {
+		header( 'X-Robots-Tag: ' . $rule );
+	}
+}, 20 );
 
 add_filter( 'wp_robots', function ( $robots ) {
 	$rule = vfc_robots_rule();
@@ -47,7 +55,7 @@ add_filter( 'wpseo_sitemap_exclude_post_type', function ( $exclude, $post_type )
 	if ( 'vfc_course' === $post_type && ! vfc_is_live() ) {
 		return true;
 	}
-	if ( 'vfc_lesson' === $post_type && ( ! vfc_is_live() || ! vfc_opt( 'index_lessons' ) ) ) {
+	if ( 'vfc_lesson' === $post_type ) {
 		return true;
 	}
 	return $exclude;

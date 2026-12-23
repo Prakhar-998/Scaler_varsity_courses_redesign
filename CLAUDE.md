@@ -23,7 +23,8 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 ## Live site facts
 - Plugin folder on the server is `Scaler_varsity_courses_redesign/`. An older inactive copy in `varsity-free-courses/` (0.3.1) may still need deleting.
 - Course **Agentic AI** is course post ID 4895, at `/free-courses/agentic-ai-course/`.
-  - 12 lessons in 4 modules, plus a final lesson at `/free-courses/agentic-ai-course/final-assessment/`.
+  - 12 lessons in 4 modules, plus a final lesson at `/free-courses/agentic-ai-course/lesson/final-assessment/`.
+  - Since 0.12.0 lessons are at `/free-courses/<course>/lesson/<lesson>/`; the old `/<course>/<lesson>/` URLs 301 to them.
   - Featured image: media ID 4909.
 - PressPrimer Quiz **#1**: 40-question bank, 20 questions per attempt, 30 minutes, 70% to pass, guest access with email required.
 - PressPrimer Certificate template **ID 1**, "Agentic AI Course Certificate". Email From name "Varsity Certificates", from prakhar.jaiswal@interviewbit.com.
@@ -39,7 +40,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - `includes/settings.php`: `vfc_settings` option (live, lead_endpoint, gate_after=4, brand, programme link, consent text, hub_faq); `vfc_opt()`.
   - hub_faq: the FAQ at the bottom of the free courses page, `Q:`/`A:` blocks separated by blank lines (`vfc_hub_faqs()`); empty hides it.
 - `includes/post-types.php`: CPTs `vfc_course` (archive `free-courses`) and `vfc_lesson`.
-  - Rewrite rule: `free-courses/<course>/<lesson>/`.
+  - Rewrite rules: `free-courses/<course>/lesson/<lesson>/` (`VFC_LESSON_SEGMENT`), plus the old `free-courses/<course>/<lesson>/` which only 301s. Bump `VFC_REWRITE_VER` when rules change: rules are flushed once per value on init, because plugin updates don't run the activation hook.
   - Lesson slugs only need to be unique within their course.
 - `includes/meta.php`: meta boxes, with keys `_vfc_<key>`.
   - Course: level, duration, format, skills, badge, programme_url/label/title/org/badge/hook/points, ppq_quiz_id, cert_template_id. Programme title/org/points come from `course-src/course.json` and fill the ember programme card in the lesson sidebar, the end-of-lesson pitch (`vfc_programme_strip`, above the pager) and the course-page band.
@@ -51,7 +52,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - `includes/helpers.php`: lesson ordering and modules, media embeds (YouTube-nocookie, Vimeo, Drive, mp4), quick-check parser.
   - Quick-check format: `Q:` for the question, `- wrong`, `* right`, `> why`, blank line between questions.
 - `includes/frontend.php`: templates, the localized `VFC` JS object, the head unlock script, the gate form, the certificate preview.
-- `includes/seo.php`: `vfc_robots_rule()`. Preview: everything noindex, nofollow. Live: hub and course pages indexable; lessons indexable unless Settings → "Let Google index lesson pages" is off; final-assessment pages always noindex, follow and out of the Yoast sitemap. JSON-LD: Course, ItemList, and Article on lessons with a registration-wall `hasPart` (`.vfc-gated`, isAccessibleForFree false) when the gate is on.
+- `includes/seo.php`: `vfc_robots_rule()`. Preview: everything noindex, nofollow. Live: only the hub and course pages are indexable. Every lesson (incl. final assessment) is noindex, follow (meta and X-Robots-Tag header) and out of the Yoast sitemap. Decided by the team 2026-12-23; don't make lessons indexable again without asking. JSON-LD: Course, ItemList, and Article on lessons with a registration-wall `hasPart` (`.vfc-gated`, isAccessibleForFree false) when the gate is on.
 - `includes/pressprimer.php`: issues the PressPrimer certificate to guests on `pressprimer_quiz_quiz_passed`.
   - Name and email come from cookies `vfc_cert_name` / `vfc_cert_email`.
   - Duplicates are skipped by post meta.
@@ -82,7 +83,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - Also: quick checks, reading bar, toast, dataLayer events `vfc_*`.
 - `course-src/`: source for the Agentic AI course (`lessons/01–12.md`, `questions.json`, `landing.md`).
   - `build.py` writes `courses/agentic-ai-course.json` (for manual upload, kept out of the zip) and `courses/agentic-ai-course.php` (shipped in the zip; prints nothing if opened from the web, so the answer key stays private).
-  - `build.py` refuses to build if the final quiz is guessable: right answer longest in over 30% of questions, unbalanced A–D positions, or one right answer much longer than the rest. Quick checks only warn until all lessons are rewritten.
+  - `build.py` refuses to build if the final quiz or any lesson quick check is guessable: right answer longest in over 30% of questions, unbalanced positions, or one right answer much longer than the rest.
 
 ## How content ships
 1. Edit `course-src/`, run `python3 course-src/build.py`, then release as in "How a change ships".
@@ -91,7 +92,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 ## Open items
 - Step 8: tick "live", and add a "Free Courses" item to the header menu pointing to `/varsity/blog/free-courses/`.
 - Step 9: test in incognito with a real email, then request indexing in GSC.
-- Content rewrite (started 2026-12-23): final quiz rewritten (no longest-answer tell, balanced A–D) and lesson 1 rewritten as the voice sample. Lessons 2–12 and their quick checks still to do, then make quick checks fail the build. Lesson 8 mentions AutoGen (since merged into Microsoft Agent Framework); lessons 2 and 4 use December 2026 dates in examples.
+- Content rewrite done 2026-12-23: all 12 lessons and quick checks rewritten in lesson 1's voice (lesson 7 builds the shopping assistant that lessons 8–12 refer back to). Re-import the course after each content release.
 - Video embeds will come later from the content team (lesson field `media_url`).
 - GTM: import `gtm/varsity-free-courses-gtm.json` into GTM-KL7SJVHZ and set up GA4 custom definitions/key events (steps in `gtm/README.md`).
 - Certificate template ID 1: Prakhar to click Free Courses → Certificate design → Apply Varsity design, then send a test.

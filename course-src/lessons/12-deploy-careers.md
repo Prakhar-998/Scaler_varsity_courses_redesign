@@ -1,102 +1,102 @@
 ---
 title: Deploying AI Agents and Careers in Agentic AI
 slug: deploying-ai-agents-careers
-summary: What it takes to run an agent for real users: a launch checklist, cost control, monitoring and rollout. Then the roles that use these skills and a learning path for what to do next.
+summary: What it takes to run an agent for real users: a launch checklist, cost per successful task, observability and a gradual rollout. Then the roles that use these skills, what to learn and what to build next.
 seo_title: Deploying AI Agents to Production and Agentic AI Careers
-seo_desc: How to deploy AI agents safely: launch checklist, cost control, observability and gradual rollout, plus agentic AI career paths and a learning roadmap.
+seo_desc: How to deploy AI agents safely: a launch checklist, cost control, observability and gradual rollout, plus agentic AI roles, skills and portfolio projects.
 keyword: deploy ai agents
 ---
 ## From demo to production
 
-A demo agent runs once, for you, on a task you picked. A production agent runs thousands of times, for strangers, on tasks you never imagined. Getting from one to the other is mostly about the things covered in lessons 10 and 11, plus some engineering basics.
+A demo agent runs a handful of times, for you, on tasks you picked. A production agent runs thousands of times, for strangers, on tasks you never imagined. Someone will paste a whole email thread into it. Someone will ask it in Tamil. Someone will try to get it to give them a refund they aren't owed.
+
+Most of what it takes to survive that you've already met: a test set and pass rates (lesson 10), and guardrails enforced in code (lesson 11). This lesson covers the rest of the engineering around them, and then what these skills mean for your career.
 
 ## A launch checklist
 
-Before real users touch your agent, check that you have:
+Before real users touch your agent, you should be able to tick every item on this list. Each one is there because skipping it causes a specific, common kind of failure.
 
-1. **A clear scope**: a written list of what the agent does and does not do, with what it should say when asked something out of scope.
-2. **A test set and a passing score** you agreed on in advance (lesson 10).
-3. **Guardrails in code**: argument validation, limits and approval for risky actions (lesson 11).
-4. **Budgets**: maximum steps, time and spend per run.
-5. **Logging and tracing** of every run, with personal data handled according to your privacy rules.
-6. **A fallback**: what happens when the model provider is down or the agent gives up, usually a hand-over to a person or a simpler flow.
-7. **A kill switch** and a person who is on call for problems.
+1. **A written scope.** What the agent does, what it doesn't, and what it says when asked something outside that. Without one, it tries to help with everything.
+2. **A test set and a target score agreed in advance.** If you decide the bar after seeing results, the bar tends to move to wherever the results landed.
+3. **Guardrails in code.** Limits, argument checks and approval for risky actions, as in lesson 11.
+4. **Budgets per run.** Maximum steps, time and spend, so one confused run can't cost what a thousand normal ones do.
+5. **Logging of every run,** with personal data masked or stored according to your privacy rules. You can't fix what you can't see.
+6. **A fallback.** When the model provider is down or the agent gives up, the user should land somewhere useful: a person, a simpler fixed flow, or at least a clear message and a ticket number. Retrying forever or returning nothing are both worse.
+7. **A kill switch and someone on call.** If refunds start going out wrong, you need to stop the agent in one step, and a named person needs to know it's their job.
 
-## Keeping cost under control
+## Cost per successful task
 
-Agents make many model calls per task, so cost needs active management:
+Agents make many model calls per task, and each call resends the growing history, so cost needs watching. The trap is measuring the wrong number.
 
-- **Use the smallest model that passes your tests** for each step. Save strong models for hard decisions.
-- **Trim context**: short tool results and summarised history mean fewer tokens on every call.
-- **Cache** results that don't change, such as the answer to a common policy lookup.
-- **Cap steps** so a confused agent can't run up a bill.
-- **Measure cost per successful task**, not just cost per call. A cheaper model that fails twice as often can cost more overall.
+Cost per call is easy to see on your provider's bill, but it misleads. What you care about is **cost per successful task**: everything you spent, including retries and the cost of handling failures, divided by the number of tasks the agent actually got right.
 
-## Observability: seeing what the agent does
+Here's a made-up example to show why. Model A costs ₹1 per task and succeeds 80% of the time. Model B costs ₹2 per task and succeeds 90% of the time. A looks like the obvious choice at half the price. But every failure gets handed to a support person, and their time costs about ₹30 per ticket. Over 100 tasks, A costs ₹100 plus 20 failures at ₹30, which is ₹700, for 80 successes: about ₹8.75 each. B costs ₹200 plus 10 failures at ₹30, which is ₹500, for 90 successes: about ₹5.56 each. The model that's twice as expensive per call is cheaper where it counts. Your numbers will differ; the point is to do the sum with your own.
 
-**Observability** means you can answer "what did the agent do, and why?" for any run. At minimum, record:
+Once you're measuring the right thing, the usual ways to bring it down are these. Use the smallest model that passes your tests for each step, and save the strong one for the hard decisions. Keep context short by trimming tool results and summarising old steps (lesson 5). Cache answers that don't change, like a lookup of the returns policy. And cap steps, so a stuck agent can't keep spending.
 
-- The input and the final output.
-- Every model call, with tokens and time.
-- Every tool call, with arguments, result and errors.
-- Which prompt and model version was used.
+## Observability: seeing what it did
 
-Many agent frameworks and specialist tools provide **tracing** views that show a run as a timeline of steps. Whatever you use, review a sample of real runs every week; they will show you failures your test set missed.
+**Observability** means that for any run, you can answer "what did the agent do, and why?" without guessing. At minimum, record the input and final output, every model call with its token count and time taken, every tool call with its arguments, result and any error, and which version of the prompt, tools and model was in use.
 
-## Roll out gradually
+That last one is easy to forget. When success drops on a Wednesday, the first question is "what changed?", and you can only answer it if every run is tagged with its versions.
 
-- **Shadow mode**: the agent runs alongside the current process but doesn't act; you compare its decisions with what people did.
-- **Small rollout**: switch it on for a small share of traffic or one team, and watch the metrics.
-- **Expand** when success, cost and escalation rates look healthy.
-- **Version everything**: prompts, tools and model choices, so you can roll back a bad change quickly.
+Most agent frameworks and several specialist tools can show a run as a **trace**, a timeline of each step that you can click into. Whatever you use, set aside time every week to read a sample of real runs. They'll show you failures your test set never thought of.
 
-## Careers that use agentic AI skills
+## Roll out in stages
 
-Agentic AI skills are now part of many technical roles:
+Don't switch an agent on for everyone at once. Go in stages, and only move to the next one when the numbers say so.
 
-| Role | What they do with agents |
+Start in **shadow mode**. The agent runs alongside the current process and makes its decisions, but none of them take effect. Your support team handles tickets as usual, and you compare what the agent would have done with what they actually did. This is the safest way to measure quality on real traffic, because nobody is affected if it's wrong.
+
+Next, a small rollout. The agent now acts for real, but only for a small share of users or for one team. Watch success, cost and escalation rates closely. Then expand step by step while those numbers hold.
+
+Throughout, keep every prompt, tool definition and model choice under version control, so that if a change makes things worse you can go back to the last good version in minutes instead of trying to remember what the prompt used to say.
+
+## Careers that use these skills
+
+You'll see agentic AI skills asked for in several kinds of roles. Titles vary a lot between companies, so read the job description, not the title.
+
+| Role | What the agent work looks like |
 |---|---|
-| AI engineer | Builds LLM features and agents into products: tools, retrieval, evaluation |
-| Forward deployed engineer | Works with customers to take AI from demo to production inside their business |
-| ML engineer | Trains, fine-tunes, evaluates and serves the models agents depend on |
-| AI product manager | Decides where agents fit, what autonomy they get, and how success is measured |
-| Automation and ops engineer | Uses agents to automate workflows across business tools |
+| AI engineer or software engineer working on AI features | Builds agents into products: tools, retrieval, prompts, evaluation, deployment |
+| Forward deployed engineer | Works inside a customer's business to take an AI system from demo to daily use |
+| ML engineer | Trains, fine-tunes, evaluates and serves the models that agents run on |
+| AI product manager | Decides where an agent fits, how much it may do alone and how success is measured |
+| Automation or operations engineer | Uses agents and workflows to automate processes across business tools |
 
-Across these roles, employers look for people who can show **working projects**, explain **trade-offs** (agent or workflow, which model, what guardrails) and talk about **evaluation** with real numbers.
+The skills underneath are mostly ordinary engineering skills, used carefully. Solid Python and comfort with APIs and JSON come first. Then: one LLM SDK well enough to build the lesson 7 loop from memory, writing tool definitions and prompts that are specific and testable, building evaluation sets and reading traces to debug, enough SQL to work with real data, and enough cloud basics to deploy a small service and keep its secrets safe. Clear writing matters more than people expect, because so much of this work is writing instructions, rubrics and explanations of trade-offs.
 
-## A learning path from here
+## What to build for a portfolio
 
-1. **Rebuild the lesson 7 agent** for a task you know: your inbox, a spreadsheet, a code repository.
-2. **Add evaluation**: write 20 test tasks and measure your success rate.
-3. **Add a write action with approval**, and log every run.
-4. **Try a framework** and connect one MCP server, then compare the experience with your hand-written loop.
-5. **Write up what you built**: the problem, design choices, results and what failed. That write-up is a strong portfolio piece.
+A course certificate shows you finished a course. Projects show you can do the work. Interviewers for these roles tend to ask why you made a design choice, what failed and how you know it works, and a good project lets you answer all three.
 
-If you want structured learning with live classes, mentors and projects that go from machine learning foundations to building agentic systems, see the IIT Delhi ML to Agentic AI programme linked on this page.
+Three project ideas, each small enough to finish:
 
-## Key takeaways
+1. **A document assistant with citations.** Answer questions from a set of PDFs you care about, such as your university's academic rules or a company's HR policies, and cite the page for every answer. Build a 30-question test set and report how often the answer and citation are both right.
+2. **An expense sorter with approval.** Read a bank statement exported as CSV, categorise each transaction, flag anything unusual, and ask you to confirm before writing anything to your budget sheet. This shows tool design, guardrails and human-in-the-loop in one project.
+3. **An issue triager for a code repository.** Read new GitHub issues, label them, find likely duplicates and draft a first reply. Compare its labels with a person's labels on 50 past issues.
 
-- Production agents need scope, tests, guardrails, budgets, logging, fallbacks and a kill switch.
-- Manage cost per successful task: right-size models, trim context, cache and cap steps.
-- Observability lets you see every step; review real runs regularly.
-- Roll out gradually and version prompts, tools and models.
-- Show working projects and evaluation results to stand out in agentic AI roles.
+For each one, write a short README that covers the problem, why you chose an agent or a workflow, your guardrails, your evaluation results with real numbers, and what still fails. Most people leave out that last part, and it's often what makes an interviewer take the project seriously.
+
+## Try this
+
+Take the task you listed in lesson 1, or the shopping agent from lesson 7, and write a one-page launch plan for it. Go through the seven checklist items and write one or two lines for each: what the scope is, what score it must hit, which actions need approval, what the budget per run is, what gets logged, what the fallback is, and who would press the kill switch. Then write what you'd watch during shadow mode, and the numbers that would convince you to move to a small rollout.
 
 === quick check
-Q: What is "shadow mode" in an agent rollout?
-- Running the agent only at night
-* The agent runs alongside the current process without acting, so you can compare decisions
-- Hiding the agent's logs
-> Shadow mode lets you measure real-world quality before the agent takes actions.
+Q: Your new refund agent will run in shadow mode for two weeks. What happens to its decisions?
+- They apply to a small share of customers so you can compare
+- They take effect, but a person reviews a sample every day
+* None take effect; you compare them with what people decided
+> In shadow mode the agent decides but never acts, so nobody is affected while you measure its quality on real traffic.
 
-Q: Which metric best captures an agent's true cost?
-- Cost per model call
-* Cost per successfully completed task
-- Number of tools
-> A cheap model that fails often can cost more per successful task than a stronger one.
+Q: Model X is cheaper per call than Model Y, but fails more often on your tasks. What should you compare?
+- The price per call that each provider lists on its website
+* Total cost per successful task, including handling failures
+- How each model scores on the provider's public benchmarks
+> Failures cost money too, in retries and in people's time. A cheaper model can cost more per task it gets right.
 
-Q: What should a production agent do when the model provider is down?
-- Keep retrying forever
-* Fall back to a person or a simpler flow
-- Return an empty answer
-> A planned fallback keeps users served when the agent can't run.
+Q: The model provider has an outage and your support agent can't run. What should users get?
+* A hand-over to a person or a simpler fixed flow
+- A loop that keeps retrying the model until it works
+- An empty reply, so nothing wrong is said to the user
+> A planned fallback keeps users served. Endless retries waste money and time, and an empty reply leaves them stuck.

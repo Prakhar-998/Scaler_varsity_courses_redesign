@@ -1,112 +1,150 @@
 ---
 title: How AI Agents Work: The Agent Loop
 slug: how-ai-agents-work
-summary: The loop at the heart of every agent: observe, think, act, check. You'll trace the ReAct pattern step by step and learn how and when an agent should stop.
+summary: The loop at the heart of every agent: observe, think, act, check. You'll trace a ReAct run step by step, see why errors are just more information, and learn how an agent should stop.
 seo_title: How AI Agents Work: The Agent Loop and ReAct Explained
-seo_desc: Learn how AI agents work step by step: the observe-think-act loop, the ReAct pattern, tool results, and the stopping rules every agent needs.
+seo_desc: How AI agents work, step by step: the observe, think, act loop, a ReAct trace you can follow, handling tool errors, and the stopping rules agents need.
 keyword: how ai agents work
 ---
 ## The loop in plain words
 
-Every agent runs the same loop:
+Lesson 1 said an agent picks the next step, carries it out, looks at what happened and keeps going. That sentence is the whole design. In code, it is a loop with four parts:
 
 1. **Observe**: read the goal, the instructions and everything that has happened so far.
-2. **Think**: decide what to do next.
-3. **Act**: either call a tool or give a final answer.
-4. **Check**: read the tool's result and add it to what the agent knows.
+2. **Think**: decide on one next step.
+3. **Act**: call a tool, or give the final answer.
+4. **Check**: read what the tool returned and add it to the record.
 
-Then it goes back to step 1. The loop ends when the model gives a final answer, when it asks a person for help, or when a limit is reached.
+Then it goes round again. It ends when the model gives a final answer, when it asks a person for help, or when your code says "that's enough".
 
-That is the whole idea. Everything else in agent engineering (tools, memory, planning, guardrails) is about making this loop reliable.
+Everything else in this course (tools, memory, planning, guardrails) exists to make this loop behave. Understand the loop and you can find your way around any agent's code.
 
-## The ReAct pattern
+## Watching it run: a ReAct trace
 
-In 2022, researchers described a simple and influential way to run the loop called **ReAct**, short for *Reasoning and Acting*. The model alternates between a short piece of reasoning and an action, then reads the observation the action returned.
+In 2022, researchers described a simple way to run the loop and called it **ReAct**, short for *Reasoning and Acting*. The model writes a short thought, takes one action, then reads the observation that action produced. Thought, action, observation, again and again.
 
-Here is a ReAct trace for the goal "How many days until the next public holiday in India, and what is it?"
+Here's a ReAct trace for a support agent at a food delivery app. The customer's message: "I was charged twice for order A-1093. Please fix this."
 
 ```
-Thought: I need today's date and the list of upcoming holidays.
-Action: get_today()
-Observation: 2026-12-23
+Thought: I should see what payments exist for this order.
+Action: get_payments(order_id="A-1093")
+Observation: [{"id": "PAY-71", "amount": 649, "method": "UPI", "status": "success"},
+              {"id": "PAY-72", "amount": 649, "method": "UPI", "status": "failed"}]
 
-Thought: Now I need holidays after 23 December 2026.
-Action: list_holidays(country="IN", after="2026-12-23")
-Observation: [{"date": "2026-12-25", "name": "Christmas Day"}, ...]
+Thought: The second payment failed, so the money should go back automatically.
+         I'll check whether that has started.
+Action: get_reversal_status(payment_id="PAY-72")
+Observation: {"status": "reversal initiated", "expected_within_days": 5}
 
-Thought: The next one is 25 December, which is 2 days away.
-Final answer: The next public holiday is Christmas Day on 25 December, in 2 days.
+Thought: There's nothing for me to refund. The customer needs to know the
+         money is already on its way back.
+Final answer: You were charged once for this order. The second ₹649 debit was a
+failed UPI attempt, and its reversal has already started. It should be back in
+your account within 5 days.
 ```
 
-Three things to notice:
+Look at what the agent did not do. It didn't apologise and issue a ₹649 refund, which is what a polite but blind chatbot might have done. That would have paid the customer twice: once from the refund, once from the bank's reversal.
 
-- **Each thought is short and about the next step only.** The model does not plan everything up front.
-- **Observations come from the real world**, not from the model. That is what keeps an agent grounded; it reads the actual date instead of guessing it.
-- **The final answer is just another possible action.** The model decides when it has enough information.
+Three things in this trace matter.
 
-Modern LLM APIs have built-in **tool calling** (lesson 4), so you rarely parse "Action:" lines from text any more. The pattern is the same: reason, call a tool, read the result, repeat.
+Each thought is short and only about the next step. The agent didn't plan the whole conversation in advance. It decided to check the reversal only after it saw that one payment had failed.
 
-## What the model actually sees
+The observations come from your systems, not from the model. The model can't know what happened to PAY-72; it can only find out. This is what keeps an agent honest. Ask a model without tools about today's date, a train's delay or a payment's status and it will guess, often confidently. Give it a tool and it reads the real answer.
 
-The model has no memory between calls. On every turn of the loop, your code sends the whole conversation again: the system prompt, the user's goal, every earlier tool call and every result. The model reads all of it and returns one next step.
+The final answer is just one more action the model can choose. Nobody told it "you're done after two steps". It stopped because it had enough to answer.
 
-This has two important consequences:
+Real agents rarely write "Action:" lines as text now. Model APIs have built-in tool calling (lesson 4), where the model returns a structured request instead. The pattern underneath is still ReAct.
 
-- **The conversation grows with every step.** Long tasks fill the model's context window and cost more per call. Lesson 5 covers how to keep it under control.
-- **Whatever is in the conversation shapes the next decision.** Clear tool results produce good next steps; noisy, huge results confuse the model. Keep tool outputs short and relevant.
+## What the model sees on each turn
 
-## Stopping: the part beginners forget
+Here's the part that surprises most people. The model remembers nothing between calls. Every time the loop goes round, your code sends it the whole story again: the system prompt, the customer's message, the first tool call, its result, the second tool call, its result. The model reads all of it and returns one next step.
 
-An agent that never stops is the most common failure. Every loop needs explicit stopping rules:
+That has two effects you'll feel quickly.
 
-- **Done**: the model returns a final answer instead of a tool call.
-- **Step limit**: stop after, say, 10 or 20 steps and report what was found so far.
-- **Time or cost limit**: stop if the task runs longer, or costs more, than you allow.
-- **Repeated action**: if the agent calls the same tool with the same input twice in a row, it is probably stuck. Stop or change strategy.
-- **Needs a human**: the model asks a question it cannot answer alone, or wants to take a risky action that needs approval.
+The input grows with every step. The fifth call in a run carries everything from the first four, so it costs more and takes longer than the first, even if the customer's message was one line. On a long task this is the biggest cost in the whole agent. Lesson 5 covers how to keep it in check.
 
-When a limit is hit, the agent should not fail silently. It should return what it learned and why it stopped, so a person can pick up from there.
+Whatever sits in that history shapes the next decision. If a tool returns three clean fields, the model's next step is usually sensible. If it returns a 400-line dump, the model has to find the one useful line, and sometimes it doesn't. Short, relevant tool results make for a better agent.
 
 ## Errors are observations too
 
-Tools fail: an API times out, a file is missing, a search returns nothing. A beginner's agent crashes. A good agent treats the error as one more observation:
+Tools fail. An API times out, an order ID has a typo, a search finds nothing. A badly built agent crashes at the first failure. A good one treats the error as one more thing it has learned:
 
 ```
-Action: get_order(order_id="A-1093")
-Observation: ERROR: order not found
-Thought: The ID may be wrong. I'll search by the customer's email instead.
-Action: find_orders(email="riya@example.com")
+Action: get_order(order_id="A-1039")
+Observation: Error: no order with ID A-1039.
+Thought: The customer may have swapped two digits. I'll look up their
+         recent orders by phone number instead.
+Action: find_orders(phone="98XXXXXX21")
 ```
 
-To make this work, your tool code should **return** clear error messages to the model instead of raising exceptions that end the loop. "Order not found" is useful. A 40-line stack trace is not.
+For this to work, your tool code has to return the error as a short message, not raise an exception that ends the loop. "No order with ID A-1039" gives the model something to work with. A 40-line Python stack trace mostly gives it noise, and an exception that kills the run gives it nothing at all.
 
-## Why loops beat one big prompt
+## Knowing when to stop
 
-You could try to solve the holiday question with one prompt, but the model would have to guess today's date and recall holidays from its training data, which may be out of date. The loop lets the model **fetch facts when it needs them** and **correct course** when something surprises it. That ability to adapt is what makes agents useful for open-ended tasks.
+An agent that doesn't know when to stop is the most common beginner bug. The model will usually stop on its own when it's done, but "usually" isn't good enough when every extra step costs money. So the loop needs stopping rules written in code:
 
-## Key takeaways
+| Rule | Why you need it |
+|---|---|
+| Final answer | The normal finish: the model answers instead of calling a tool |
+| Step limit | Caps the damage when the model wanders, say at 10 or 15 steps |
+| Time or cost limit | Long tasks can get expensive without ever looking stuck |
+| Same call twice in a row | Repeating an identical call means it's stuck, not making progress |
+| Needs a person | It's missing information, or wants to do something that needs approval |
 
-- Every agent runs a loop: observe, think, act, check, repeat.
-- ReAct alternates short reasoning with actions and real observations.
-- The model is stateless; your code resends the full history every turn.
-- Always add stopping rules: done, step limit, cost limit, stuck detection, human handoff.
-- Return tool errors to the model as observations so it can recover.
+When a limit hits, don't fail silently. Return what the agent found so far and why it stopped. "Stopped after 15 steps. I found two matching orders but couldn't confirm which one was delivered" lets a support person carry on in seconds. A blank screen throws all that work away.
+
+Here is a short sketch of the loop with these rules in place. `call_model` is a helper you write for your model provider; here it returns either `{"answer": "..."}` or `{"tool": "name", "args": {...}}`.
+
+```python
+import json
+
+def run_agent(goal, call_model, tools, max_steps=15):
+    history = [{"role": "user", "content": goal}]
+    last_call, result = None, None
+    for step in range(max_steps):
+        reply = call_model(history)
+        if "answer" in reply:
+            return reply["answer"]
+        this_call = (reply["tool"], json.dumps(reply["args"], sort_keys=True))
+        if this_call == last_call:
+            return f"Stopped: called {reply['tool']} twice with the same input. Last result: {result}"
+        last_call = this_call
+        try:
+            result = tools[reply["tool"]](**reply["args"])
+        except Exception as e:
+            result = f"Error: {e}"
+        history.append({"role": "assistant", "content": json.dumps(reply)})
+        history.append({"role": "user", "content": f"Result of {reply['tool']}: {result}"})
+    return f"Stopped after {max_steps} steps. Last result: {result}"
+```
+
+That's an agent. The model makes the choices; the code keeps the history, runs the tools, turns errors into text and decides when enough is enough. You'll build a full version against a real model API in lesson 7.
+
+## Why a loop instead of one big prompt
+
+You could paste the customer's message into a single prompt and ask for a reply. The model would have to guess whether a payment failed, and it might guess wrong in either direction. The loop lets it fetch facts at the moment it needs them, and change course when something surprises it, like a failed payment it didn't expect.
+
+That flexibility has a price. Every step is another model call, so agents are slower and cost more than a single prompt, and the same request can take a different path on two different days. Use the loop when the next step really does depend on what the agent finds.
+
+## Try this
+
+Take the double-charge example and change one observation: make both payments show "success". Write out, as Thought, Action and Observation lines, what the agent should do next. Which tool would it need that isn't in the trace? Where in your trace should it stop and ask a person before acting? Then write the stopping rules you'd set for this agent: a step limit, a cost limit and one situation where it must hand over to a human.
 
 === quick check
-Q: In the ReAct pattern, where does an "observation" come from?
-- The model's own reasoning
-* The result of the action, returned by a tool
-- The system prompt
-> Observations come from tools acting in the real world. That is what keeps the agent grounded in facts.
+Q: In a ReAct trace, the agent writes "Observation: status failed". Where did that text come from?
+- The model, predicting what the tool would most likely say
+* The tool your code ran, which read your payment system
+- The system prompt, which lists the possible payment states
+> Observations are real results from tools. That's what stops the agent guessing about things it can't know.
 
-Q: Your agent keeps calling the same search tool with the same query. What is the best fix?
-- Increase the step limit
-* Detect repeated identical actions and stop or change strategy
-- Remove the search tool
-> Repeating the same action is a classic sign of a stuck agent. Detect it and stop or try something else.
+Q: An agent's tenth model call costs much more than its first, though the user asked one short question. Why?
+- Providers charge a higher rate for later calls in a run
+- The model spends longer thinking as the task gets harder
+* Each call resends the whole history, tool results included
+> The model is stateless, so every turn carries all earlier steps. The input grows each time round the loop.
 
-Q: A tool call fails because an order ID is wrong. What should the tool return?
-- Nothing, so the agent continues
-- A full stack trace
-* A short error message the model can read and act on
-> Clear error messages let the model recover, for example by searching another way.
+Q: An agent hits its step limit before finishing. What should it return?
+* What it found so far, and the reason it stopped
+- Nothing, so a half-finished answer isn't shown
+- Its best guess, written up as a complete answer
+> Reporting progress and the reason lets a person pick up where the agent left off instead of starting again.

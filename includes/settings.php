@@ -12,18 +12,44 @@ function vfc_defaults() {
 		'gate_after'      => 4,
 		'gate_enabled'    => 1,
 		'wide_lessons'    => 1,
-		'index_lessons'   => 1,
 		'hub_faq'         => "Q: Are these courses really free?\nA: Yes. Every lesson, the final assessment and the certificate are free. There is no card, trial or subscription. You share your name and email once to unlock the full lessons, and that is where your certificate is sent.\n\nQ: Is the certificate free too?\nA: Yes. Pass the final assessment with 70% or more and your certificate arrives by email, with your name, a credential ID and a verification link you can add to LinkedIn. Many platforms make the course free and charge for the certificate; here both are free.\n\nQ: How long does a course take?\nA: Most take about two hours. Lessons are short and self-paced, and your progress is saved in your browser, so you can stop and pick up where you left off.\n\nQ: Do I need any experience?\nA: No. The courses are written for students, working professionals and anyone curious about the topic. If a course needs something first, such as basic Python, its page says so.",
 		'base_slug'       => 'free-courses',
 		'brand'           => 'Varsity',
-		'provider'        => 'InterviewBit Varsity',
+		'provider'        => 'Varsity by InterviewBit',
 		'issuer'          => 'Varsity by InterviewBit',
 		'programme_url'   => '',
 		'programme_label' => 'Explore Varsity programmes',
 		'roles'           => "Student\nWorking professional\nFreelancer / Job seeker\nOther",
-		'consent_text'    => 'I agree that Scaler and InterviewBit Varsity may contact me by email, phone or WhatsApp about their programs.',
+		'consent_text'    => 'I agree that Varsity by InterviewBit and Scaler may contact me by email, phone or WhatsApp about their programmes.',
 	);
 }
+
+/**
+ * One-time update of saved settings that still hold an old default (0.12.0):
+ * provider "InterviewBit Varsity" and consent texts that did not name Varsity
+ * by InterviewBit. Values someone typed themselves are left alone.
+ */
+add_action( 'init', function () {
+	if ( (int) get_option( 'vfc_settings_rev' ) >= 2 ) {
+		return;
+	}
+	$o = get_option( 'vfc_settings' );
+	if ( is_array( $o ) ) {
+		$d = vfc_defaults();
+		if ( isset( $o['provider'] ) && 'InterviewBit Varsity' === $o['provider'] ) {
+			$o['provider'] = $d['provider'];
+		}
+		$old_consent = array(
+			'I agree that Scaler may contact me by email, phone or WhatsApp about its programs.',
+			'I agree that Scaler and InterviewBit Varsity may contact me by email, phone or WhatsApp about their programs.',
+		);
+		if ( isset( $o['consent_text'] ) && in_array( $o['consent_text'], $old_consent, true ) ) {
+			$o['consent_text'] = $d['consent_text'];
+		}
+		update_option( 'vfc_settings', $o );
+	}
+	update_option( 'vfc_settings_rev', 2 );
+}, 1 );
 
 function vfc_opt( $key ) {
 	$opts = wp_parse_args( get_option( 'vfc_settings', array() ), vfc_defaults() );
@@ -52,7 +78,6 @@ function vfc_sanitize_settings( $in ) {
 	$out['live']            = empty( $in['live'] ) ? 0 : 1;
 	$out['gate_enabled']    = empty( $in['gate_enabled'] ) ? 0 : 1;
 	$out['wide_lessons']    = empty( $in['wide_lessons'] ) ? 0 : 1;
-	$out['index_lessons']   = empty( $in['index_lessons'] ) ? 0 : 1;
 	$out['hub_faq']         = sanitize_textarea_field( $in['hub_faq'] ?? $d['hub_faq'] );
 	$out['lead_endpoint']   = esc_url_raw( trim( $in['lead_endpoint'] ?? '' ) );
 	$out['gate_after']      = max( 0, min( 50, absint( $in['gate_after'] ?? $d['gate_after'] ) ) );
@@ -105,7 +130,7 @@ function vfc_render_settings_page() {
 				<tr><th scope="row">Go live</th><td><label><input type="checkbox" name="<?php echo esc_attr( $f( 'live' ) ); ?>" value="1" <?php checked( $o['live'], 1 ); ?>> Show courses to everyone and allow indexing</label></td></tr>
 				<tr><th scope="row"><label for="vfc-ep">Lead form endpoint</label></th><td><input id="vfc-ep" class="regular-text code" type="url" name="<?php echo esc_attr( $f( 'lead_endpoint' ) ); ?>" value="<?php echo esc_attr( $o['lead_endpoint'] ); ?>" placeholder="https://script.google.com/macros/s/.../exec"><p class="description">Apps Script web app URL that writes leads to the Google Sheet.</p></td></tr>
 				<tr><th scope="row">Lead gate</th><td><label><input type="checkbox" name="<?php echo esc_attr( $f( 'gate_enabled' ) ); ?>" value="1" <?php checked( $o['gate_enabled'], 1 ); ?>> Ask for the form before the rest of a lesson</label><br><label>Show the first <input type="number" min="0" max="50" style="width:70px" name="<?php echo esc_attr( $f( 'gate_after' ) ); ?>" value="<?php echo esc_attr( $o['gate_after'] ); ?>"> blocks (paragraphs, headings…) before the form</label></td></tr>
-				<tr><th scope="row">Search engines</th><td><label><input type="checkbox" name="<?php echo esc_attr( $f( 'index_lessons' ) ); ?>" value="1" <?php checked( $o['index_lessons'], 1 ); ?>> Let Google index lesson pages</label><p class="description">The hub and course pages are always indexable once live. The final-assessment page is always noindex. Untick to noindex every lesson too (they stay crawlable and leave the sitemap).</p></td></tr>
+				<tr><th scope="row">Search engines</th><td><p class="description">Once live, the free courses page and each course page are indexable. Lesson pages (<code>/&lt;course&gt;/lesson/&lt;lesson&gt;/</code>) are always noindex, follow and stay out of the sitemap.</p></td></tr>
 				<tr><th scope="row">Lesson layout</th><td><label><input type="checkbox" name="<?php echo esc_attr( $f( 'wide_lessons' ) ); ?>" value="1" <?php checked( $o['wide_lessons'], 1 ); ?>> Wide lessons: use the full screen width on large screens (text column up to 800px)</label><p class="description">Untick to go back to the 1240px layout from 0.8.0.</p></td></tr>
 				<tr><th scope="row"><label for="vfc-slug">URL base</label></th><td><code><?php echo esc_html( home_url( '/' ) ); ?></code><input id="vfc-slug" type="text" name="<?php echo esc_attr( $f( 'base_slug' ) ); ?>" value="<?php echo esc_attr( $o['base_slug'] ); ?>"><code>/</code></td></tr>
 				<tr><th scope="row"><label for="vfc-brand">Brand on certificate card</label></th><td><input id="vfc-brand" type="text" name="<?php echo esc_attr( $f( 'brand' ) ); ?>" value="<?php echo esc_attr( $o['brand'] ); ?>"></td></tr>

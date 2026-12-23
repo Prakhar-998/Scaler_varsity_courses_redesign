@@ -154,12 +154,9 @@ def main():
     f['content'] = blocks(f['content_md']); del f['content_md']
     f['quiz']['questions'] = json.load(open(os.path.join(HERE, 'questions.json'), encoding='utf-8'))
 
-    # The final assessment must pass the audit. Quick checks only warn until
-    # every lesson has been rewritten; then move them into `errors` too.
+    # The final assessment and the lesson quick checks must both pass the audit.
     errors = audit([(x['q'], x['options'], x['correct']) for x in f['quiz']['questions']], 'questions.json')
-    warnings = audit(qc_all, 'quick checks')
-    for w in warnings:
-        print('WARNING ' + w, file=sys.stderr)
+    errors += audit(qc_all, 'quick checks')
     if errors:
         print('\n'.join('ERROR ' + e for e in errors), file=sys.stderr)
         sys.exit('Build stopped: fix the answer options above.')
