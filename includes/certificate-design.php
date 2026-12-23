@@ -126,6 +126,19 @@ function vfc_cert_layout( $course_id ) {
 	);
 }
 
+/** True when a template's layout is the Varsity design (it carries our element IDs). */
+function vfc_cert_is_varsity( $tpl ) {
+	if ( ! $tpl || empty( $tpl->layout['elements'] ) ) {
+		return false;
+	}
+	foreach ( $tpl->layout['elements'] as $e ) {
+		if ( isset( $e['id'] ) && 'el_vtitle01' === $e['id'] ) {
+			return true;
+		}
+	}
+	return false;
+}
+
 /** Courses that have a certificate template. */
 function vfc_cert_courses() {
 	$out = array();
@@ -157,7 +170,13 @@ function vfc_cert_design_page() {
 	if ( isset( $_POST['vfc_cert_action'], $_POST['vfc_course'] ) && check_admin_referer( 'vfc_cert_design' ) ) {
 		$cid = absint( $_POST['vfc_course'] );
 		if ( isset( $courses[ $cid ] ) ) {
-			$notice = vfc_cert_design_action( sanitize_key( wp_unslash( $_POST['vfc_cert_action'] ) ), $cid, $courses[ $cid ]['template'] );
+			try {
+				$notice = vfc_cert_design_action( sanitize_key( wp_unslash( $_POST['vfc_cert_action'] ) ), $cid, $courses[ $cid ]['template'] );
+			} catch ( Throwable $e ) {
+				$notice = '<div class="notice notice-error"><p>' . esc_html( 'Error: ' . $e->getMessage() . ' (' . basename( $e->getFile() ) . ':' . $e->getLine() . ')' ) . '</p></div>';
+			}
+		} else {
+			$notice = '<div class="notice notice-error"><p>That course has no certificate template.</p></div>';
 		}
 	}
 	if ( $notice ) {
@@ -172,15 +191,26 @@ function vfc_cert_design_page() {
 		echo '<h2 style="margin-top:0">' . esc_html( get_the_title( $row['course'] ) ) . '</h2>';
 		echo '<p>PressPrimer template <strong>#' . esc_html( $row['template'] ) . '</strong>' . ( $tpl ? ': ' . esc_html( $tpl->title ) : ' (not found)' ) . '<br>Course name on the certificate: <strong>' . esc_html( vfc_cert_title( $cid ) ) . '</strong> (course field "Course name on the certificate")<br>Issuer: <strong>' . esc_html( vfc_cert_issuer_name( get_bloginfo( 'name' ) ) ) . '</strong> (Settings → Certificate issuer)</p>';
 		echo '<p class="description">Apply writes the Varsity layout into this template: logo top left, ember accents, Playfair Display and Source Sans 3, credential ID, issuer, date and QR code. The current layout is saved first so you can restore it. Certificates issued before keep their old design; new ones (and the test below) use the new one.</p>';
-		echo '<form method="post" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">';
-		wp_nonce_field( 'vfc_cert_design' );
-		echo '<input type="hidden" name="vfc_course" value="' . esc_attr( $cid ) . '">';
-		echo '<button class="button button-primary" name="vfc_cert_action" value="apply">Apply Varsity design</button>';
-		echo '<button class="button" name="vfc_cert_action" value="test">Email me a test certificate</button>';
+		$is_varsity = vfc_cert_is_varsity( $tpl );
+		$applied    = get_option( 'vfc_cert_applied_' . $row['template'] );
+		echo '<p><strong>Current design: </strong>' . ( $is_varsity ? '<span style="color:#008a20">Varsity design</span>' . ( $applied ? ' (applied ' . esc_html( wp_date( 'j M Y, H:i', (int) $applied ) ) . ')' : '' ) : '<span style="color:#b32d2e">old design, not yet applied</span>' ) . '</p>';
+		echo '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">';
+		$buttons = array(
+			'apply'   => array( $is_varsity ? 'Re-apply Varsity design' : 'Apply Varsity design', 'button button-primary', '' ),
+			'test'    => array( 'Email me a test certificate', 'button', $is_varsity ? '' : ' disabled title="Apply the design first"' ),
+		);
 		if ( $backup ) {
-			echo '<button class="button" name="vfc_cert_action" value="restore" onclick="return confirm(\'Put the previous design back?\')">Restore previous design</button>';
+			$buttons['restore'] = array( 'Restore previous design', 'button', ' onclick="return confirm(\'Put the previous design back?\')"' );
 		}
-		echo '</form>';
+		foreach ( $buttons as $act => $b ) {
+			echo '<form method="post" style="margin:0">';
+			wp_nonce_field( 'vfc_cert_design' );
+			echo '<input type="hidden" name="vfc_course" value="' . esc_attr( $cid ) . '">';
+			echo '<input type="hidden" name="vfc_cert_action" value="' . esc_attr( $act ) . '">';
+			echo '<button type="submit" class="' . esc_attr( $b[1] ) . '"' . $b[2] . '>' . esc_html( $b[0] ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput -- fixed attributes
+			echo '</form>';
+		}
+		echo '</div>';
 		echo '<p class="description">The test certificate goes to ' . esc_html( $user->user_email ) . ' as ' . esc_html( $user->display_name ) . '. It is a real certificate in Certificates → Certificates; revoke or delete it there after checking.</p>';
 		echo '</div>';
 	}
@@ -227,13 +257,22 @@ function vfc_cert_design_action( $action, $course_id, $template_id ) {
 			return $bad( $res->get_error_message() );
 		}
 		if ( 'restore' === $action ) {
+			delete_option( 'vfc_cert_applied_' . $template_id );
 			delete_option( 'vfc_cert_backup_' . $template_id );
 			return $ok( 'Previous design restored on template #' . $template_id . '.' );
 		}
+		$after = PressPrimer_Certificate_Template::get( $template_id );
+		if ( ! vfc_cert_is_varsity( $after ) ) {
+			return $bad( 'PressPrimer accepted the save but the template still has the old layout. Nothing was changed.' );
+		}
+		update_option( 'vfc_cert_applied_' . $template_id, time(), false );
 		return $ok( 'Varsity design applied to template #' . $template_id . ' ("' . $title . '"). Use "Email me a test certificate" to see it.' );
 	}
 
 	if ( 'test' === $action ) {
+		if ( ! vfc_cert_is_varsity( $tpl ) ) {
+			return $bad( 'The template still has the old design, so a test would look the same as before. Click "Apply Varsity design" first.' );
+		}
 		$user = wp_get_current_user();
 		add_filter( 'option_blogname', 'vfc_cert_issuer_name' );
 		$res = ppcert_issue_certificate( array(
