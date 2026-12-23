@@ -90,19 +90,19 @@ function vfc_cert_layout( $course_id ) {
 		$shape( 'el_vframe01', 22, 30, 798, 543, 'rect', '#ecdcd0', 0.75 ),
 		$text( 'el_vcidlbl1', 546, 58, 240, 12, 'CREDENTIAL ID', 'source-sans-3', 8, $faint, true, 'right' ),
 		$merge( 'el_vcidval1', 546, 72, 240, 16, '{{certificate.credential_id}}', 'source-sans-3', 11, $ink, false, 'right' ),
-		$text( 'el_vtitle01', 56, 156, 500, 16, 'CERTIFICATE OF COMPLETION', 'source-sans-3', 12, $deep, true ),
-		$text( 'el_vcertfy1', 56, 186, 500, 18, 'This is to certify that', 'source-sans-3', 13, $muted ),
-		$merge( 'el_vname001', 56, 210, 620, 54, '{{recipient.full_name}}', 'playfair-display', 40, $ink, true ),
-		$shape( 'el_vrule001', 56, 274, 360, 1, 'line', $ember, 1.5 ),
-		$text( 'el_vcompl01', 56, 290, 560, 18, 'has successfully completed the course', 'source-sans-3', 13, $muted ),
-		$text( 'el_vcourse1', 56, 312, 620, 36, $title, 'playfair-display', 26, $ink, true ),
-		$text( 'el_vdesc001', 56, 356, 470, 34, $desc, 'source-sans-3', 11.5, $muted, false, 'left', 1.4 ),
-		$merge( 'el_vissuer1', 56, 468, 230, 22, '{{certificate.issuer_name}}', 'playfair-display', 15, $ink, true ),
-		$shape( 'el_vsigln01', 56, 494, 230, 1, 'line', '#cbb8aa', 0.75 ),
-		$text( 'el_vsigcap1', 56, 500, 230, 14, 'Issued by', 'source-sans-3', 9.5, $faint ),
-		$merge( 'el_vdate001', 320, 468, 200, 22, '{{certificate.issue_date}}', 'playfair-display', 15, $ink, true ),
-		$shape( 'el_vdtline1', 320, 494, 190, 1, 'line', '#cbb8aa', 0.75 ),
-		$text( 'el_vdtcap01', 320, 500, 190, 14, 'Date of issue', 'source-sans-3', 9.5, $faint ),
+		$text( 'el_vtitle01', 121, 156, 600, 16, 'CERTIFICATE OF COMPLETION', 'source-sans-3', 12, $deep, true, 'center' ),
+		$text( 'el_vcertfy1', 121, 186, 600, 18, 'This is to certify that', 'source-sans-3', 13, $muted, false, 'center' ),
+		$merge( 'el_vname001', 71, 210, 700, 54, '{{recipient.full_name}}', 'playfair-display', 40, $ink, true, 'center' ),
+		$shape( 'el_vrule001', 271, 274, 300, 1, 'line', $ember, 1.5 ),
+		$text( 'el_vcompl01', 121, 290, 600, 18, 'has successfully completed the course', 'source-sans-3', 13, $muted, false, 'center' ),
+		$text( 'el_vcourse1', 71, 312, 700, 36, $title, 'playfair-display', 26, $ink, true, 'center' ),
+		$text( 'el_vdesc001', 131, 356, 580, 34, $desc, 'source-sans-3', 11.5, $muted, false, 'center', 1.4 ),
+		$merge( 'el_vissuer1', 166, 468, 230, 22, '{{certificate.issuer_name}}', 'playfair-display', 15, $ink, true, 'center' ),
+		$shape( 'el_vsigln01', 166, 494, 230, 1, 'line', '#cbb8aa', 0.75 ),
+		$text( 'el_vsigcap1', 166, 500, 230, 14, 'Issued by', 'source-sans-3', 9.5, $faint, false, 'center' ),
+		$merge( 'el_vdate001', 446, 468, 230, 22, '{{certificate.issue_date}}', 'playfair-display', 15, $ink, true, 'center' ),
+		$shape( 'el_vdtline1', 446, 494, 230, 1, 'line', '#cbb8aa', 0.75 ),
+		$text( 'el_vdtcap01', 446, 500, 230, 14, 'Date of issue', 'source-sans-3', 9.5, $faint, false, 'center' ),
 		array( 'id' => 'el_vqrcode1', 'type' => 'qr', 'x' => 716, 'y' => 436, 'w' => 70, 'h' => 70, 'z' => 10, 'props' => array( 'dark_color' => $ink, 'light_color' => '' ) ),
 		$text( 'el_vqrcap01', 691, 510, 120, 12, 'Scan to verify', 'source-sans-3', 8.5, $faint, false, 'center' ),
 	);
@@ -112,10 +112,6 @@ function vfc_cert_layout( $course_id ) {
 		$el[] = array( 'id' => 'el_vlogo001', 'type' => 'image', 'x' => 56, 'y' => 54, 'w' => 162, 'h' => 40, 'z' => 10, 'props' => array( 'attachment_id' => $logo, 'fit' => 'contain', 'opacity' => 1 ) );
 	} else {
 		$el[] = $text( 'el_vlogotx1', 56, 62, 300, 24, 'Varsity by InterviewBit', 'playfair-display', 18, $ink, true );
-	}
-	$mark = vfc_brand_attachment( 'mark' );
-	if ( $mark ) {
-		$el[] = array( 'id' => 'el_vwmark01', 'type' => 'image', 'x' => 560, 'y' => 140, 'w' => 250, 'h' => 206, 'z' => 1, 'props' => array( 'attachment_id' => $mark, 'fit' => 'contain', 'opacity' => 0.07 ) );
 	}
 
 	return array(

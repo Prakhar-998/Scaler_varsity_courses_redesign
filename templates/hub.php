@@ -61,6 +61,20 @@ global $wp_query;
 	<?php else : ?>
 		<p class="vfc-empty">New free courses are being written. Check back soon, or explore the blog in the meantime.</p>
 	<?php endif; ?>
+
+	<?php $faqs = vfc_hub_faqs(); if ( $faqs ) : ?>
+		<section class="vfc-hub-faq" aria-labelledby="vfc-hub-faq-h">
+			<h2 id="vfc-hub-faq-h">Frequently asked questions</h2>
+			<div class="vfc-hub-faq-list">
+				<?php foreach ( $faqs as $f ) : ?>
+					<div class="vfc-hub-faq-item">
+						<h3 class="has-medium-font-size"><?php echo esc_html( $f['q'] ); ?></h3>
+						<p><?php echo esc_html( $f['a'] ); ?></p>
+					</div>
+				<?php endforeach; ?>
+			</div>
+		</section>
+	<?php endif; ?>
 </div>
 <?php
 get_footer();

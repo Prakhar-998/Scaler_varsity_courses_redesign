@@ -5,6 +5,31 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Hub FAQ from Settings: "Q: ..." / "A: ..." blocks separated by blank lines.
+ *
+ * @return array[] Each array( 'q' => string, 'a' => string ).
+ */
+function vfc_hub_faqs() {
+	$out = array();
+	foreach ( preg_split( '/\R\s*\R/', trim( (string) vfc_opt( 'hub_faq' ) ) ) as $block ) {
+		$q = '';
+		$a = array();
+		foreach ( preg_split( '/\R/', trim( $block ) ) as $line ) {
+			$line = trim( $line );
+			if ( '' === $q && preg_match( '/^Q:\s*(.+)$/i', $line, $m ) ) {
+				$q = $m[1];
+			} elseif ( '' !== $q && '' !== $line ) {
+				$a[] = preg_replace( '/^A:\s*/i', '', $line );
+			}
+		}
+		if ( '' !== $q && $a ) {
+			$out[] = array( 'q' => $q, 'a' => implode( ' ', $a ) );
+		}
+	}
+	return $out;
+}
+
 /** Course post a lesson belongs to, or null. */
 function vfc_lesson_course( $lesson_id ) {
 	$cid = (int) vfc_meta( $lesson_id, 'course' );

@@ -36,7 +36,8 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 
 ## Code map
 - `varsity-free-courses.php`: header, constants, requires.
-- `includes/settings.php`: `vfc_settings` option (live, lead_endpoint, gate_after=4, brand, programme link, consent text); `vfc_opt()`.
+- `includes/settings.php`: `vfc_settings` option (live, lead_endpoint, gate_after=4, brand, programme link, consent text, hub_faq); `vfc_opt()`.
+  - hub_faq: the FAQ at the bottom of the free courses page, `Q:`/`A:` blocks separated by blank lines (`vfc_hub_faqs()`); empty hides it.
 - `includes/post-types.php`: CPTs `vfc_course` (archive `free-courses`) and `vfc_lesson`.
   - Rewrite rule: `free-courses/<course>/<lesson>/`.
   - Lesson slugs only need to be unique within their course.
@@ -59,7 +60,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - `ppcert_issuer_name` filter sets the issuer on new certificates (PressPrimer source: plugins.svn.wordpress.org/pressprimer-certificate).
   - Issuer name: PressPrimer shows the site name ("Varsity Blog"). `option_blogname` is swapped for the `issuer` setting (default "Varsity by InterviewBit") only on `/ppcert/` REST routes, the verify-certificate page and while issuing. Sets cookie `vfc_cert_issued` so JS can push `vfc_certificate_issued`.
   - PressPrimer grades selected answers by **index**, not by ID.
-- `includes/certificate-design.php`: Free Courses → Certificate design. "Apply Varsity design" writes `vfc_cert_layout()` (A4 landscape: logo top left, ember bar, Playfair Display + Source Sans 3, name, cert_title, lesson count, issuer and date lines, credential ID, QR) into the course's PressPrimer template through PressPrimer's own validator; the old layout is kept in option `vfc_cert_backup_<id>` for "Restore". Logos are imported once into Media (option `vfc_brand_media`). "Email me a test certificate" issues a forced manual certificate to the admin.
+- `includes/certificate-design.php`: Free Courses → Certificate design. "Apply Varsity design" writes `vfc_cert_layout()` (A4 landscape, centred: logo top left, no watermark, ember bar, Playfair Display + Source Sans 3, name, cert_title, lesson count, issuer and date lines, credential ID, QR) into the course's PressPrimer template through PressPrimer's own validator; the old layout is kept in option `vfc_cert_backup_<id>` for "Restore". Logos are imported once into Media (option `vfc_brand_media`). "Email me a test certificate" issues a forced manual certificate to the admin.
   - Every issued certificate keeps a snapshot of its layout, so a new design (or resend) never changes certificates already issued.
 - `includes/importer.php`: Free Courses → Import course.
   - Source: a course bundled in the plugin (`courses/*.php`) or an uploaded JSON file.
