@@ -172,13 +172,16 @@ function vfc_import_course( array $d, array $opts ) {
 		return $cid;
 	}
 	$log[] = ( $new ? 'Created' : 'Updated' ) . ' course: ' . $c['title'];
-	foreach ( array( 'level', 'duration', 'format', 'badge', 'programme_label' ) as $k ) {
+	foreach ( array( 'level', 'duration', 'format', 'badge', 'programme_label', 'programme_title', 'programme_org' ) as $k ) {
 		if ( isset( $c[ $k ] ) ) {
 			update_post_meta( $cid, '_vfc_' . $k, sanitize_text_field( $c[ $k ] ) );
 		}
 	}
 	if ( isset( $c['programme_url'] ) ) {
 		update_post_meta( $cid, '_vfc_programme_url', esc_url_raw( $c['programme_url'] ) );
+	}
+	if ( isset( $c['programme_points'] ) ) {
+		update_post_meta( $cid, '_vfc_programme_points', sanitize_textarea_field( implode( "\n", (array) $c['programme_points'] ) ) );
 	}
 	if ( isset( $c['skills'] ) ) {
 		update_post_meta( $cid, '_vfc_skills', sanitize_textarea_field( implode( "\n", (array) $c['skills'] ) ) );

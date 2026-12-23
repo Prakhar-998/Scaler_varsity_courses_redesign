@@ -9,7 +9,15 @@
 
 	function track(event, extra) {
 		window.dataLayer = window.dataLayer || [];
-		var o = { event: 'vfc_' + event, vfc_course: cfg.courseName || '', vfc_lesson: cfg.lessonName || '' };
+		var o = {
+			event: 'vfc_' + event,
+			vfc_page_type: cfg.pageType || '',
+			vfc_course: cfg.courseName || '',
+			vfc_course_id: cfg.courseId ? String(cfg.courseId) : '',
+			vfc_lesson: cfg.lessonName || '',
+			vfc_module: cfg.module || '',
+			vfc_order: cfg.order || ''
+		};
 		for (var k in extra || {}) { o[k] = extra[k]; }
 		window.dataLayer.push(o);
 	}
@@ -387,9 +395,55 @@
 		});
 	}
 
-	/* ---------- Programme clicks ---------- */
+	/* ---------- Analytics: page views, clicks, scroll, quiz (dataLayer vfc_*) ---------- */
+	var ptype = cfg.pageType || '';
+	if (ptype === 'hub') track('hub_view');
+	if (ptype === 'course') track('course_view');
+	if (ptype === 'final') track('final_view');
+
+	function path(href) { try { var u = new URL(href, location.href); return u.host === location.host ? u.pathname : u.host + u.pathname; } catch (err) { return ''; } }
 	document.addEventListener('click', function (e) {
-		var a = e.target.closest('[data-vfc-event]');
-		if (a) track(a.getAttribute('data-vfc-event'), { vfc_link: a.href });
-	});
+		var el = e.target.closest ? e.target.closest('a, button, summary') : null;
+		if (!el) return;
+		var tagged = el.closest('[data-vfc-event]');
+		if (tagged) { track(tagged.getAttribute('data-vfc-event'), { vfc_link: path(tagged.href), vfc_where: tagged.getAttribute('data-vfc-where') || ptype }); return; }
+		var card = el.closest('.vfc-card');
+		if (card) { track('course_card_click', { vfc_link: path(card.href), vfc_target: (($('.vfc-card-body h2, .vfc-card-body h3', card) || {}).textContent || '').trim() }); return; }
+		if (el.matches('.vfc-start')) { track('start_click', { vfc_link: path(el.href), vfc_target: (el.textContent || '').trim(), vfc_where: el.closest('aside') ? 'course_aside' : 'course_hero' }); return; }
+		if (el.closest('.vfc-pager')) { track('lesson_nav', { vfc_target: el.classList.contains('vfc-prev') ? 'previous' : 'next', vfc_link: path(el.href) }); return; }
+		if (el.closest('.vfc-toc') && el.tagName === 'A') { track('toc_click', { vfc_link: path(el.href) }); return; }
+		if (el.closest('.vfc-mod-lessons') && el.tagName === 'A') { track('outline_click', { vfc_link: path(el.href) }); return; }
+		if (el.tagName === 'SUMMARY' && el.closest('.vfc-module')) { var d = el.closest('details'); track('module_toggle', { vfc_target: (($('strong', el) || el).textContent || '').trim(), vfc_open: d && !d.open ? 1 : 0 }); return; }
+		if (el.matches('.ppq-start-quiz-button')) { track('quiz_start'); return; }
+		if (el.matches('#ppq-submit-button, .ppq-submit-quiz-button')) { track('quiz_submit'); return; }
+		if (el.tagName === 'A' && el.closest('.vfc') && el.host && el.host !== location.host) track('outbound_click', { vfc_link: path(el.href) });
+	}, true);
+
+	// Scroll depth on the course page and lessons: 25, 50, 75, 100 % of the main content.
+	var depthEl = $('.vfc-lesson article, .vfc-course-main, .vfc-course');
+	if (depthEl && (ptype === 'lesson' || ptype === 'course')) {
+		var marks = [25, 50, 75, 100], hit = {}, ticking = false;
+		var onScroll = function () {
+			if (ticking) return; ticking = true;
+			requestAnimationFrame(function () {
+				ticking = false;
+				var r = depthEl.getBoundingClientRect(), seen = (innerHeight - r.top) / Math.max(1, r.height) * 100;
+				marks.forEach(function (m) { if (!hit[m] && seen >= m) { hit[m] = 1; track('scroll', { vfc_percent: m }); } });
+				if (hit[100]) removeEventListener('scroll', onScroll);
+			});
+		};
+		addEventListener('scroll', onScroll, { passive: true });
+	}
+
+	// PressPrimer results screen (after the quiz submits it reloads with ?attempt=…).
+	var summary = $('.ppq-score-summary');
+	if (summary && ptype === 'final') {
+		var pct = parseFloat((($('.ppq-score-percentage', summary) || {}).textContent || '').replace(/[^0-9.]/g, ''));
+		track('quiz_result', { vfc_passed: summary.classList.contains('ppq-passed') ? 1 : 0, vfc_score: isNaN(pct) ? '' : pct });
+	}
+	var issued = document.cookie.match(/(?:^|; )vfc_cert_issued=([^;]*)/);
+	if (issued) {
+		track('certificate_issued');
+		document.cookie = 'vfc_cert_issued=; Max-Age=0; path=/';
+	}
 })();

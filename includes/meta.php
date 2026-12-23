@@ -14,6 +14,9 @@ function vfc_course_fields() {
 		'badge'           => array( 'Card badge', 'text', 'e.g. NEW (optional)' ),
 		'programme_url'   => array( 'Programme link', 'url', 'Paid programme this course leads to (with UTMs)' ),
 		'programme_label' => array( 'Programme link text', 'text', 'e.g. Explore the IIT Delhi FDE programme' ),
+		'programme_title' => array( 'Programme name', 'text', 'Shown on the programme card, e.g. Advanced Certification in AI' ),
+		'programme_org'   => array( 'Programme by', 'text', 'e.g. CEP, IIT Delhi' ),
+		'programme_points'=> array( 'Programme highlights', 'textarea', 'One per line, 3–5 short facts from the programme page' ),
 		'ppq_quiz_id'     => array( 'PressPrimer quiz ID', 'number', 'Final assessment quiz (PressPrimer Quiz → Quizzes, ID column). Filled automatically by the importer.' ),
 		'cert_template_id'=> array( 'Certificate template ID', 'number', 'Published template in Certificates → Templates. Passing the quiz issues this certificate by email, no login needed.' ),
 	);

@@ -90,7 +90,45 @@ function vfc_programme_link( $course_id ) {
 		$url   = vfc_opt( 'programme_url' );
 		$label = $label ? $label : vfc_opt( 'programme_label' );
 	}
-	return $url ? array( 'url' => $url, 'label' => $label ? $label : 'Explore the programme' ) : null;
+	if ( ! $url ) {
+		return null;
+	}
+	$points = array_filter( array_map( 'trim', explode( "\n", (string) vfc_meta( $course_id, 'programme_points' ) ) ) );
+	return array(
+		'url'    => $url,
+		'label'  => $label ? $label : 'Explore the programme',
+		'title'  => (string) vfc_meta( $course_id, 'programme_title' ),
+		'org'    => (string) vfc_meta( $course_id, 'programme_org' ),
+		'points' => array_slice( array_values( $points ), 0, 5 ),
+	);
+}
+
+/**
+ * The paid-programme card (lesson sidebar). Falls back to a plain link when
+ * the course has no programme name or highlights yet.
+ */
+function vfc_programme_card( $prog, $where ) {
+	if ( ! $prog ) {
+		return '';
+	}
+	$arrow = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>';
+	$attrs = ' data-vfc-event="programme_click" data-vfc-where="' . esc_attr( $where ) . '"';
+	ob_start();
+	?>
+	<div class="vfc-side-card vfc-side-prog<?php echo $prog['points'] ? ' has-details' : ''; ?>">
+		<p class="vfc-prog-over">Going further<?php if ( $prog['org'] ) : ?> · <?php echo esc_html( $prog['org'] ); ?><?php endif; ?></p>
+		<?php if ( $prog['title'] ) : ?><p class="vfc-prog-title"><?php echo esc_html( $prog['title'] ); ?></p><?php endif; ?>
+		<?php if ( $prog['points'] ) : ?>
+			<ul class="vfc-prog-points">
+				<?php foreach ( $prog['points'] as $pt ) : ?><li><?php echo esc_html( $pt ); ?></li><?php endforeach; ?>
+			</ul>
+			<a class="vfc-btn vfc-btn-block vfc-btn-ghost" href="<?php echo esc_url( $prog['url'] ); ?>"<?php echo $attrs; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?>>See the programme<?php echo $arrow; // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?></a>
+		<?php else : ?>
+			<a href="<?php echo esc_url( $prog['url'] ); ?>"<?php echo $attrs; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?>><?php echo esc_html( $prog['label'] ); ?></a>
+		<?php endif; ?>
+	</div>
+	<?php
+	return ob_get_clean();
 }
 
 function vfc_lines( $text ) {

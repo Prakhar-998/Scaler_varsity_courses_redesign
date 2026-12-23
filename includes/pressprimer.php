@@ -81,12 +81,18 @@ function vfc_issue_certificate_on_pass( $attempt, $quiz ) {
 			'context'      => array( 'recipient' => array( 'name' => $name, 'email' => $email ) ),
 		);
 
+	add_filter( 'option_blogname', 'vfc_cert_issuer_name' ); // issuer name in the certificate and its email
 	$result = ppcert_issue_certificate( $args );
+	remove_filter( 'option_blogname', 'vfc_cert_issuer_name' );
 	if ( is_wp_error( $result ) ) {
 		error_log( 'VFC certificate: ' . $result->get_error_code() . ' ' . $result->get_error_message() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
 		return;
 	}
 	update_post_meta( $course_id, $key, (int) $result );
+	// Tells the results page's JS to push vfc_certificate_issued once (no personal data in it).
+	if ( ! headers_sent() ) {
+		setcookie( 'vfc_cert_issued', (string) $course_id, array( 'expires' => time() + 900, 'path' => '/', 'secure' => is_ssl(), 'samesite' => 'Lax' ) );
+	}
 
 	if ( function_exists( 'vfc_log_event' ) ) {
 		vfc_log_event( 'certificate_issued', $course_id );
@@ -283,3 +289,33 @@ function vfc_fresh_nonces() {
 }
 add_action( 'wp_ajax_vfc_fresh_nonces', 'vfc_fresh_nonces' );
 add_action( 'wp_ajax_nopriv_vfc_fresh_nonces', 'vfc_fresh_nonces' );
+
+/**
+ * PressPrimer Certificate shows the WordPress site name ("Varsity Blog") as
+ * the issuer. Swap in the issuer from Free Courses -> Settings, but only where
+ * certificates are shown: the verification page, the plugin's REST routes
+ * (PDF, verify) and while a certificate is issued (above). The site name
+ * stays as it is everywhere else.
+ */
+function vfc_cert_issuer_name( $name = '' ) {
+	$issuer = function_exists( 'vfc_opt' ) ? (string) vfc_opt( 'issuer' ) : '';
+	return '' !== $issuer ? $issuer : $name;
+}
+
+add_filter( 'rest_pre_dispatch', function ( $result, $server, $request ) {
+	if ( 0 === strpos( (string) $request->get_route(), '/ppcert/' ) ) {
+		add_filter( 'option_blogname', 'vfc_cert_issuer_name' );
+	}
+	return $result;
+}, 10, 3 );
+
+add_action( 'template_redirect', function () {
+	$post = get_queried_object();
+	if ( ! ( $post instanceof WP_Post ) || 'page' !== $post->post_type ) {
+		return;
+	}
+	// The verify block's name isn't documented, so match the shortcode, any ppcert / pressprimer-certificate block, or the page slug.
+	if ( has_shortcode( $post->post_content, 'ppcert_verify' ) || preg_match( '#wp:(ppcert|pressprimer-certificate)/#', $post->post_content ) || 'verify-certificate' === $post->post_name ) {
+		add_filter( 'option_blogname', 'vfc_cert_issuer_name' );
+	}
+} );

@@ -41,7 +41,8 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - Rewrite rule: `free-courses/<course>/<lesson>/`.
   - Lesson slugs only need to be unique within their course.
 - `includes/meta.php`: meta boxes, with keys `_vfc_<key>`.
-  - Course: level, duration, format, skills, badge, programme_url/label, ppq_quiz_id, cert_template_id.
+  - Course: level, duration, format, skills, badge, programme_url/label/title/org/points, ppq_quiz_id, cert_template_id. Programme title/org/points come from `course-src/course.json` and fill the lesson-sidebar programme card and the course-page band.
+  - Bylines say "By <brand>" (Settings → brand, "Varsity"), not the WP author.
   - Lesson: course, module_no/title, order, read_time, summary, media_url, is_final, quick_check.
 - `includes/helpers.php`: lesson ordering and modules, media embeds (YouTube-nocookie, Vimeo, Drive, mp4), quick-check parser.
   - Quick-check format: `Q:` for the question, `- wrong`, `* right`, `> why`, blank line between questions.
@@ -51,6 +52,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - Name and email come from cookies `vfc_cert_name` / `vfc_cert_email`.
   - Duplicates are skipped by post meta.
   - Also contains `vfc_pp_create_assessment()` and `vfc_fresh_nonces`.
+  - Issuer name: PressPrimer shows the site name ("Varsity Blog"). `option_blogname` is swapped for the `issuer` setting (default "Varsity by InterviewBit") only on `/ppcert/` REST routes, the verify-certificate page and while issuing. Sets cookie `vfc_cert_issued` so JS can push `vfc_certificate_issued`.
   - PressPrimer grades selected answers by **index**, not by ID.
 - `includes/importer.php`: Free Courses → Import course.
   - Source: a course bundled in the plugin (`courses/*.php`) or an uploaded JSON file.
@@ -62,6 +64,8 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - An update is run by the *installed* version's code, so updater fixes only take effect from the update after they're installed.
   - `tests/updater/run.sh` installs this checkout in a throwaway WordPress (SQLite) and updates it to a fake next release through the real upgrader, with GitHub mocked, with and without Git Updater, using ZipArchive and PclZip. CI runs it; no release is built unless it passes. Locally: `PHP=/path/to/php tests/updater/run.sh` (needs PHP with zip and pdo_sqlite).
 - `templates/hub.php`, `course.php`, `lesson.php`: page templates. A theme can override them in `varsity-free-courses/`.
+- `assets/img/varsity-logo.png` (with name) and `varsity-mark.png` (V only): transparent crops of the brand logos. The certificate preview uses the full logo.
+- `gtm/`: GTM container import and the list of `vfc_*` events (`gtm/README.md`). Every event carries vfc_page_type, vfc_course, vfc_course_id, vfc_lesson; never names or emails.
 - `assets/vfc.css`, `assets/vfc.js`:
   - Lead gate: the first `gate_after` blocks are visible, the rest unlock with `html.vfc-unlocked` (localStorage `vfc_lead` plus cookie `vfc_unlocked`).
   - Progress: localStorage `vfc_done_<courseId>`.
@@ -80,5 +84,6 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - Step 9: test in incognito with a real email, then request indexing in GSC.
 - Content rewrite (started 2026-12-23): final quiz rewritten (no longest-answer tell, balanced A–D) and lesson 1 rewritten as the voice sample. Lessons 2–12 and their quick checks still to do, then make quick checks fail the build. Lesson 8 mentions AutoGen (since merged into Microsoft Agent Framework); lessons 2 and 4 use December 2026 dates in examples.
 - Video embeds will come later from the content team (lesson field `media_url`).
-- GTM tags for the `vfc_*` dataLayer events.
+- GTM: import `gtm/varsity-free-courses-gtm.json` into GTM-KL7SJVHZ and set up GA4 custom definitions/key events (steps in `gtm/README.md`).
+- PressPrimer certificate template ID 1: add the Varsity logo (`assets/img/varsity-logo.png`) and change the signature text to "Varsity by InterviewBit" in the template designer (Prakhar's WP step).
 - More courses later. Copy `course-src/`, build the JSON, and import it.

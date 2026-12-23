@@ -130,6 +130,10 @@ add_action( 'wp_enqueue_scripts', function () {
 		'courseName' => $course ? $course->post_title : '',
 		'lessonId'   => $lesson ? $lesson->ID : 0,
 		'lessonName' => $lesson ? $lesson->post_title : '',
+		// For analytics (dataLayer vfc_* events): hub, course, lesson or final.
+		'pageType'   => $lesson ? ( vfc_meta( $lesson->ID, 'is_final' ) ? 'final' : 'lesson' ) : ( $course ? 'course' : 'hub' ),
+		'module'     => $lesson ? (string) vfc_meta( $lesson->ID, 'module_no' ) : '',
+		'order'      => $lesson ? (string) vfc_meta( $lesson->ID, 'order' ) : '',
 		'preview'    => vfc_is_live() ? 0 : 1,
 		'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
 	) );
@@ -206,7 +210,7 @@ function vfc_certificate_html( $name, $course_title, $class = '' ) {
 	?>
 	<figure class="vfc-cert <?php echo esc_attr( $class ); ?>" aria-label="Sample certificate">
 		<div class="vfc-cert-paper">
-			<p class="vfc-cert-brand"><?php echo esc_html( vfc_opt( 'brand' ) ); ?></p>
+			<p class="vfc-cert-brand"><img src="<?php echo esc_url( VFC_URL . 'assets/img/varsity-logo.png' ); ?>" width="578" height="143" alt="<?php echo esc_attr( vfc_opt( 'issuer' ) ); ?>" loading="lazy" decoding="async"></p>
 			<p class="vfc-cert-title">Certificate of completion</p>
 			<p class="vfc-cert-small">This certifies that</p>
 			<p class="vfc-cert-name" data-vfc-name data-placeholder="<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $name ); ?></p>

@@ -108,7 +108,7 @@ while ( have_posts() ) :
 						<li><strong>Get it by email.</strong> With a credential ID and a verification link you can add to LinkedIn.</li>
 					</ol>
 					<?php if ( $first ) : ?><a class="vfc-btn vfc-btn-block vfc-start" href="<?php echo esc_url( get_permalink( $first ) ); ?>"><span class="vfc-btn-label">Start lesson 1 for free</span></a><?php endif; ?>
-					<p class="vfc-fine">By <?php the_author(); ?>, updated <?php echo esc_html( get_the_modified_date( 'F Y' ) ); ?></p>
+					<p class="vfc-fine">By <?php echo esc_html( vfc_opt( 'brand' ) ); ?>, updated <?php echo esc_html( get_the_modified_date( 'F Y' ) ); ?></p>
 				</div>
 			</aside>
 		</div>
@@ -117,10 +117,15 @@ while ( have_posts() ) :
 			<section class="vfc-warm vfc-band">
 				<?php echo vfc_contours(); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?>
 				<div>
-					<h2>Want to go further than the free course?</h2>
-					<p>Live classes, mentors and projects in a full programme.</p>
+					<?php if ( $prog['org'] ) : ?><p class="vfc-over"><?php echo esc_html( $prog['org'] ); ?></p><?php endif; ?>
+					<h2><?php echo esc_html( $prog['title'] ? $prog['title'] : 'Want to go further than the free course?' ); ?></h2>
+					<?php if ( $prog['points'] ) : ?>
+						<ul class="vfc-band-points"><?php foreach ( array_slice( $prog['points'], 0, 4 ) as $pt ) : ?><li><?php echo esc_html( $pt ); ?></li><?php endforeach; ?></ul>
+					<?php else : ?>
+						<p>Live classes, mentors and projects in a full programme.</p>
+					<?php endif; ?>
 				</div>
-				<a class="vfc-btn vfc-btn-light" href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click"><?php echo esc_html( $prog['label'] ); ?><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a>
+				<a class="vfc-btn vfc-btn-light" href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click" data-vfc-where="course_band"><?php echo esc_html( $prog['label'] ); ?><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a>
 			</section>
 		<?php endif; ?>
 	</div>

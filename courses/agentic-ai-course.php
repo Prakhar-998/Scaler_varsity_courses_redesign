@@ -26,6 +26,15 @@ return <<<'VFC_COURSE_JSON'
   ],
   "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ml-to-agentic-ai/?utm_source=varsity_blog&utm_medium=free_course&utm_content=agentic-ai-course",
   "programme_label": "Explore the IIT Delhi ML to Agentic AI programme",
+  "programme_title": "Advanced Certification in AI: From ML Foundations to Agentic AI",
+  "programme_org": "CEP, IIT Delhi",
+  "programme_points": [
+   "Live classes with IIT Delhi AI faculty",
+   "6 months online, 100+ live hours plus labs",
+   "Maths and ML through LLMs, RAG and multi-agent systems",
+   "Capstone project, optional 2-day IIT Delhi campus immersion",
+   "Certificate from CEP, IIT Delhi"
+  ],
   "seo": {
    "title": "Free Agentic AI Course with Certificate (2026) | Varsity",
    "description": "Free agentic AI course: learn the agent loop, tool calling, memory, planning, MCP, multi-agent systems and evaluation, then earn a free certificate.",

@@ -14,6 +14,7 @@ function vfc_defaults() {
 		'base_slug'       => 'free-courses',
 		'brand'           => 'Varsity',
 		'provider'        => 'InterviewBit Varsity',
+		'issuer'          => 'Varsity by InterviewBit',
 		'programme_url'   => '',
 		'programme_label' => 'Explore Varsity programmes',
 		'roles'           => "Student\nWorking professional\nFreelancer / Job seeker\nOther",
@@ -53,6 +54,7 @@ function vfc_sanitize_settings( $in ) {
 	$out['base_slug']       = $slug ? $slug : $d['base_slug'];
 	$out['brand']           = sanitize_text_field( $in['brand'] ?? $d['brand'] );
 	$out['provider']        = sanitize_text_field( $in['provider'] ?? $d['provider'] );
+	$out['issuer']          = sanitize_text_field( $in['issuer'] ?? $d['issuer'] );
 	$out['programme_url']   = esc_url_raw( trim( $in['programme_url'] ?? '' ) );
 	$out['programme_label'] = sanitize_text_field( $in['programme_label'] ?? $d['programme_label'] );
 	$out['roles']           = sanitize_textarea_field( $in['roles'] ?? $d['roles'] );
@@ -99,6 +101,7 @@ function vfc_render_settings_page() {
 				<tr><th scope="row">Lead gate</th><td><label><input type="checkbox" name="<?php echo esc_attr( $f( 'gate_enabled' ) ); ?>" value="1" <?php checked( $o['gate_enabled'], 1 ); ?>> Ask for the form before the rest of a lesson</label><br><label>Show the first <input type="number" min="0" max="50" style="width:70px" name="<?php echo esc_attr( $f( 'gate_after' ) ); ?>" value="<?php echo esc_attr( $o['gate_after'] ); ?>"> blocks (paragraphs, headings…) before the form</label></td></tr>
 				<tr><th scope="row"><label for="vfc-slug">URL base</label></th><td><code><?php echo esc_html( home_url( '/' ) ); ?></code><input id="vfc-slug" type="text" name="<?php echo esc_attr( $f( 'base_slug' ) ); ?>" value="<?php echo esc_attr( $o['base_slug'] ); ?>"><code>/</code></td></tr>
 				<tr><th scope="row"><label for="vfc-brand">Brand on certificate card</label></th><td><input id="vfc-brand" type="text" name="<?php echo esc_attr( $f( 'brand' ) ); ?>" value="<?php echo esc_attr( $o['brand'] ); ?>"></td></tr>
+				<tr><th scope="row"><label for="vfc-issuer">Certificate issuer</label></th><td><input id="vfc-issuer" type="text" name="<?php echo esc_attr( $f( 'issuer' ) ); ?>" value="<?php echo esc_attr( $o['issuer'] ); ?>"><p class="description">Shown as the issuer on the certificate verification page and in certificate emails, instead of the site name.</p></td></tr>
 				<tr><th scope="row"><label for="vfc-prov">Course provider (schema)</label></th><td><input id="vfc-prov" type="text" name="<?php echo esc_attr( $f( 'provider' ) ); ?>" value="<?php echo esc_attr( $o['provider'] ); ?>"></td></tr>
 				<tr><th scope="row"><label for="vfc-pu">Default programme link</label></th><td><input id="vfc-pu" class="regular-text" type="url" name="<?php echo esc_attr( $f( 'programme_url' ) ); ?>" value="<?php echo esc_attr( $o['programme_url'] ); ?>"><br><input class="regular-text" type="text" name="<?php echo esc_attr( $f( 'programme_label' ) ); ?>" value="<?php echo esc_attr( $o['programme_label'] ); ?>"><p class="description">Used when a course has no programme link of its own. Add UTMs here.</p></td></tr>
 				<tr><th scope="row"><label for="vfc-roles">"I am a…" options</label></th><td><textarea id="vfc-roles" rows="5" class="regular-text" name="<?php echo esc_attr( $f( 'roles' ) ); ?>"><?php echo esc_textarea( $o['roles'] ); ?></textarea><p class="description">One per line.</p></td></tr>

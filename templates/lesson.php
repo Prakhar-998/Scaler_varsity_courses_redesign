@@ -75,7 +75,7 @@ while ( have_posts() ) :
 					<?php $rt = vfc_meta( $lid, 'read_time' ); if ( $rt ) : ?><span><?php echo esc_html( $rt ); ?></span><?php endif; ?>
 				</p>
 				<h1><?php the_title(); ?></h1>
-				<p class="vfc-byline">By <?php the_author(); ?>, updated <?php echo esc_html( get_the_modified_date( 'F Y' ) ); ?></p>
+				<p class="vfc-byline">By <?php echo esc_html( vfc_opt( 'brand' ) ); ?>, updated <?php echo esc_html( get_the_modified_date( 'F Y' ) ); ?></p>
 
 				<?php if ( $summary ) : ?>
 					<div class="vfc-summary"><p class="vfc-summary-h"><?php echo $is_final ? 'How it works' : 'In this lesson'; ?></p><p><?php echo esc_html( $summary ); ?></p></div>
@@ -159,12 +159,7 @@ while ( have_posts() ) :
 						<a class="vfc-btn vfc-btn-block" href="<?php echo esc_url( get_permalink( $final ) ); ?>">Go to the final assessment</a>
 					</div>
 				<?php endif; ?>
-				<?php if ( $prog ) : ?>
-					<div class="vfc-side-card vfc-side-prog">
-						<p>Going further</p>
-						<a href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click"><?php echo esc_html( $prog['label'] ); ?></a>
-					</div>
-				<?php endif; ?>
+				<?php echo vfc_programme_card( $prog, 'lesson_sidebar' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 			</aside>
 		</div>
 		<div class="vfc-toast" role="status" aria-live="polite"></div>
