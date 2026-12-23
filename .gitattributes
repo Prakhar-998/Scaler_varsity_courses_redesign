@@ -3,3 +3,5 @@
 /.gitattributes export-ignore
 /.gitignore     export-ignore
 /README.md      export-ignore
+/courses        export-ignore
+/course-src     export-ignore

@@ -1,0 +1,35 @@
+{
+ "course": {
+  "title": "Free Agentic AI Course with Certificate",
+  "slug": "agentic-ai-course",
+  "excerpt": "Learn how AI agents plan, use tools, remember and act, then build, evaluate and ship one safely. Every lesson is free, and you earn a certificate when you pass the final assessment.",
+  "level": "Beginner to intermediate",
+  "duration": "~2 hours",
+  "format": "Text lessons, code and quizzes",
+  "badge": "NEW",
+  "order": 1,
+  "skills": ["How AI agents work", "The agent loop (ReAct)", "Tool and function calling", "Agent memory and RAG", "Planning and reflection", "Building an agent in Python", "Model Context Protocol (MCP)", "Multi-agent systems", "Agent evaluation", "Guardrails and human approval"],
+  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ml-to-agentic-ai/?utm_source=varsity_blog&utm_medium=free_course&utm_content=agentic-ai-course",
+  "programme_label": "Explore the IIT Delhi ML to Agentic AI programme",
+  "seo": {
+   "title": "Free Agentic AI Course with Certificate (2026) | Varsity",
+   "description": "Free agentic AI course: learn the agent loop, tool calling, memory, planning, MCP, multi-agent systems and evaluation, then earn a free certificate.",
+   "focus_keyword": "agentic ai course"
+  }
+ },
+ "modules": [
+  {"title": "Foundations of agentic AI", "files": ["01-what-is-agentic-ai.md", "02-agent-loop.md", "03-llm-brain.md"]},
+  {"title": "Tools, memory and planning", "files": ["04-tool-calling.md", "05-memory.md", "06-planning.md"]},
+  {"title": "Building agents", "files": ["07-first-agent-python.md", "08-frameworks-mcp.md", "09-multi-agent.md"]},
+  {"title": "Shipping agents safely", "files": ["10-evaluation.md", "11-guardrails.md", "12-deploy-careers.md"]}
+ ],
+ "final": {
+  "title": "Agentic AI Final Assessment and Free Certificate",
+  "slug": "final-assessment",
+  "read_time": "30 min",
+  "summary": "Answer 20 multiple-choice questions drawn from all four modules. Score 70% or more and your certificate is emailed to you with a verification link for LinkedIn.",
+  "seo": {"title": "Agentic AI Final Assessment and Free Certificate | Varsity", "description": "Take the free agentic AI course final assessment: 20 questions, 30 minutes. Pass with 70% to get a verifiable certificate by email."},
+  "content_md": "## Before you start\n\n- **20 questions**, drawn at random from a larger bank, so each attempt is different.\n- **30 minutes.** Your answers are submitted automatically when time runs out.\n- **Pass mark: 70%** (14 of 20).\n- Your certificate is issued in the name you gave in the course form and emailed to the same address.\n\n## What the assessment covers\n\nAll four modules: what makes a system agentic, the agent loop, tool calling, memory, planning, building an agent in code, frameworks and MCP, multi-agent systems, evaluation, guardrails and deployment.\n\nIf you have not finished the lessons yet, [go back to the course outline](../) and come back when you are ready.",
+  "quiz": {"title": "Agentic AI course final assessment", "question_count": 20, "pass_percent": 70, "time_limit_minutes": 30, "max_attempts": 0}
+ }
+}

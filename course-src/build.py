@@ -1,0 +1,117 @@
+"""Build the Agentic AI course JSON for the Varsity Free Courses importer.
+
+Lesson files: lessons/NN-*.md with a front-matter block, a body in light
+markup, and an optional "=== quick check" section in the plugin's format.
+"""
+import html, json, re, glob, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def inline(t):
+    t = html.escape(t, quote=False)
+    t = re.sub(r'`([^`]+)`', r'<code>\1</code>', t)
+    t = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', t)
+    t = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', t)
+    return t
+
+
+def blocks(src):
+    out, lines, i = [], src.strip('\n').split('\n'), 0
+    while i < len(lines):
+        ln = lines[i]
+        if not ln.strip():
+            i += 1; continue
+        if ln.startswith('```'):
+            j = i + 1; code = []
+            while j < len(lines) and not lines[j].startswith('```'):
+                code.append(lines[j]); j += 1
+            body = html.escape('\n'.join(code), quote=False)
+            out.append(f'<!-- wp:code -->\n<pre class="wp-block-code"><code>{body}</code></pre>\n<!-- /wp:code -->')
+            i = j + 1; continue
+        m = re.match(r'^(#{2,3}) (.+)', ln)
+        if m:
+            lvl = len(m.group(1))
+            attr = '' if lvl == 2 else ' {"level":3}'
+            out.append(f'<!-- wp:heading{attr} -->\n<h{lvl} class="wp-block-heading">{inline(m.group(2))}</h{lvl}>\n<!-- /wp:heading -->')
+            i += 1; continue
+        if re.match(r'^(- |\d+\. )', ln):
+            ordered = bool(re.match(r'^\d+\. ', ln)); items = []
+            while i < len(lines) and re.match(r'^(- |\d+\. )', lines[i]):
+                items.append(re.sub(r'^(- |\d+\. )', '', lines[i])); i += 1
+            tag = 'ol' if ordered else 'ul'
+            attr = ' {"ordered":true}' if ordered else ''
+            lis = ''.join(f'<!-- wp:list-item -->\n<li>{inline(x)}</li>\n<!-- /wp:list-item -->' for x in items)
+            out.append(f'<!-- wp:list{attr} -->\n<{tag} class="wp-block-list">{lis}</{tag}>\n<!-- /wp:list -->')
+            continue
+        if ln.startswith('|'):
+            rows = []
+            while i < len(lines) and lines[i].startswith('|'):
+                cells = [c.strip() for c in lines[i].strip('|').split('|')]
+                if not all(re.match(r'^:?-+:?$', c) for c in cells):
+                    rows.append(cells)
+                i += 1
+            head = ''.join(f'<th>{inline(c)}</th>' for c in rows[0])
+            body = ''.join('<tr>' + ''.join(f'<td>{inline(c)}</td>' for c in r) + '</tr>' for r in rows[1:])
+            out.append(f'<!-- wp:table -->\n<figure class="wp-block-table"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></figure>\n<!-- /wp:table -->')
+            continue
+        if ln.startswith('> '):
+            txt = []
+            while i < len(lines) and lines[i].startswith('> '):
+                txt.append(lines[i][2:]); i += 1
+            out.append(f'<!-- wp:quote -->\n<blockquote class="wp-block-quote"><!-- wp:paragraph -->\n<p>{inline(" ".join(txt))}</p>\n<!-- /wp:paragraph --></blockquote>\n<!-- /wp:quote -->')
+            continue
+        para = []
+        while i < len(lines) and lines[i].strip() and not re.match(r'^(#{2,3} |- |\d+\. |```|\||> )', lines[i]):
+            para.append(lines[i]); i += 1
+        out.append(f'<!-- wp:paragraph -->\n<p>{inline(" ".join(para))}</p>\n<!-- /wp:paragraph -->')
+    return '\n\n'.join(out)
+
+
+def parse(path):
+    raw = open(path, encoding='utf-8').read()
+    m = re.match(r'---\n(.*?)\n---\n(.*)', raw, re.S)
+    meta = dict(re.findall(r'^(\w+):\s*(.*)$', m.group(1), re.M))
+    body = m.group(2)
+    qc = ''
+    if '=== quick check' in body:
+        body, qc = body.split('=== quick check', 1)
+    return meta, body, qc.strip()
+
+
+def words(md):
+    return len(re.findall(r'\w+', md))
+
+
+def main():
+    spec = json.load(open(os.path.join(HERE, 'course.json'), encoding='utf-8'))
+    modules = []
+    total = 0
+    for mod in spec['modules']:
+        lessons = []
+        for fn in mod['files']:
+            meta, body, qc = parse(os.path.join(HERE, 'lessons', fn))
+            w = words(body); total += w
+            lessons.append({
+                'title': meta['title'], 'slug': meta['slug'],
+                'read_time': f"{max(4, round(w / 200))} min read",
+                'summary': meta['summary'],
+                'content': blocks(body),
+                'quick_check': qc,
+                'seo': {'title': meta.get('seo_title', ''), 'description': meta.get('seo_desc', ''), 'focus_keyword': meta.get('keyword', '')},
+            })
+            print(f"{fn}: {w} words, {qc.count('Q:')} checks", file=sys.stderr)
+        modules.append({'title': mod['title'], 'lessons': lessons})
+    c = spec['course']
+    c['content'] = blocks(open(os.path.join(HERE, 'landing.md'), encoding='utf-8').read())
+    f = spec['final']
+    f['content'] = blocks(f['content_md']); del f['content_md']
+    f['quiz']['questions'] = json.load(open(os.path.join(HERE, 'questions.json'), encoding='utf-8'))
+    out = {'course': c, 'modules': modules, 'final': f}
+    dst = os.path.join(HERE, 'agentic-ai-course.json')
+    json.dump(out, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f"total {total} words, {len(f['quiz']['questions'])} assessment questions -> {dst}", file=sys.stderr)
+
+
+if __name__ == '__main__':
+    main()

@@ -22,6 +22,7 @@
 	color: var(--vfc-ink);
 }
 .vfc *, .vfc *::before, .vfc *::after { box-sizing: border-box; }
+.vfc [hidden] { display: none !important; }
 .vfc h1 { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.1; letter-spacing: -.01em; margin: 10px 0 16px; color: var(--vfc-ink); }
 .vfc h2 { margin-top: 0; color: var(--vfc-ink); }
 .vfc .vfc-h3 { font-size: 17px; margin: 26px 0 12px; }
@@ -200,6 +201,13 @@
 html.vfc-unlocked .vfc-media-lock { display: none; }
 html:not(.vfc-unlocked) .vfc-media iframe, html:not(.vfc-unlocked) .vfc-media video { visibility: hidden; }
 .vfc-body { font-size: 18px; line-height: 1.75; }
+.vfc-body pre, .vfc-prose pre { background: #0f1729; color: #e6e9ef; border-radius: 10px; padding: 16px 18px; overflow-x: auto; white-space: pre; font-size: 14px; line-height: 1.55; margin: 20px 0; }
+.vfc-body pre code, .vfc-prose pre code { background: none; color: inherit; padding: 0; font-size: inherit; white-space: pre; }
+.vfc-body :not(pre) > code, .vfc-prose :not(pre) > code { background: var(--vfc-wash); border: 1px solid var(--vfc-rule); border-radius: 4px; padding: 1px 5px; font-size: .88em; }
+.vfc-body table, .vfc-prose table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0; }
+.vfc-body th, .vfc-body td, .vfc-prose th, .vfc-prose td { border: 1px solid var(--vfc-rule); padding: 9px 12px; text-align: left; vertical-align: top; }
+.vfc-body th, .vfc-prose th { background: var(--vfc-wash); font-weight: 600; }
+.vfc-body figure.wp-block-table, .vfc-prose figure.wp-block-table { overflow-x: auto; margin: 20px 0; }
 
 /* Gate */
 .vfc-gate { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; align-items: start; border: 1px solid var(--vfc-rule); border-radius: 14px; padding: 28px; margin: 4px 0 36px; background: #fff; box-shadow: 0 24px 48px -32px rgba(23, 32, 51, .45); overflow: hidden; }
