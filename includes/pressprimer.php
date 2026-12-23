@@ -319,3 +319,70 @@ add_action( 'template_redirect', function () {
 		add_filter( 'option_blogname', 'vfc_cert_issuer_name' );
 	}
 } );
+
+/**
+ * "Email my certificate" on the final-assessment page. Sends the existing
+ * certificate again through PressPrimer (same email, PDF and link), only to
+ * the address it was issued to. Limited to 2 a day per learner and course
+ * (admins: no limit, for testing) and 10 a day per IP. No nonce: the page is
+ * cached by NitroPack, and the request can only ever mail the owner.
+ */
+function vfc_ajax_resend_cert() {
+	$course_id = isset( $_POST['course'] ) ? absint( $_POST['course'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+	$email     = isset( $_POST['email'] ) ? strtolower( sanitize_email( wp_unslash( $_POST['email'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	$user_id   = get_current_user_id();
+	if ( ! $course_id || 'vfc_course' !== get_post_type( $course_id ) ) {
+		wp_send_json_error( array( 'message' => 'This page is not linked to a course.' ), 400 );
+	}
+	if ( ! $user_id && ! is_email( $email ) ) {
+		wp_send_json_error( array( 'message' => 'Enter the email you used for the course.' ), 400 );
+	}
+	if ( ! class_exists( 'PressPrimer_Certificate_Email_Service' ) || ! method_exists( 'PressPrimer_Certificate_Email_Service', 'resend' ) ) {
+		wp_send_json_error( array( 'message' => 'Certificates are not available right now. Please try later.' ), 503 );
+	}
+
+	$admin = current_user_can( 'manage_options' );
+	$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	$day   = gmdate( 'Ymd' );
+	$ipkey = 'vfc_rs_ip_' . md5( $ip . $day );
+	if ( ! $admin && (int) get_transient( $ipkey ) >= 10 ) {
+		wp_send_json_error( array( 'message' => 'Too many requests today. Please try again tomorrow.' ), 429 );
+	}
+	set_transient( $ipkey, (int) get_transient( $ipkey ) + 1, DAY_IN_SECONDS );
+
+	// Same key the issuer uses: logged-in users by ID, guests by email.
+	$cert  = 0;
+	$owner = '';
+	foreach ( array_filter( array( is_email( $email ) ? $email : '', $user_id ? 'u' . $user_id : '' ) ) as $try ) {
+		$cert = (int) get_post_meta( $course_id, '_vfc_cert_' . md5( $try ), true );
+		if ( $cert ) {
+			$owner = $try;
+			break;
+		}
+	}
+	if ( ! $cert ) {
+		wp_send_json_error( array( 'message' => 'We could not find a certificate for this email on this course. Pass the final assessment with this email first.' ), 404 );
+	}
+
+	$key  = 'vfc_rs_' . md5( $owner . '|' . $course_id . '|' . $day );
+	$used = (int) get_transient( $key );
+	if ( ! $admin && $used >= 2 ) {
+		wp_send_json_error( array( 'message' => 'You have already asked twice today. Please check your spam folder, or try again tomorrow.' ), 429 );
+	}
+
+	$sent = PressPrimer_Certificate_Email_Service::resend( $cert );
+	if ( ! $sent ) {
+		wp_send_json_error( array( 'message' => 'We could not send the email just now. Please try again in a few minutes.' ), 500 );
+	}
+	set_transient( $key, $used + 1, DAY_IN_SECONDS );
+	if ( function_exists( 'vfc_log_event' ) ) {
+		vfc_log_event( 'certificate_resent', $course_id );
+	}
+	wp_send_json_success( array( 'message' => "Sent. It should arrive within a few minutes; check spam or promotions if you don't see it." ) );
+}
+add_action( 'wp_ajax_vfc_resend_cert', 'vfc_ajax_resend_cert' );
+add_action( 'wp_ajax_nopriv_vfc_resend_cert', 'vfc_ajax_resend_cert' );
+
+// PressPrimer's own issuer-name filter (2.1+): stored with each new
+// certificate, so its PDF, email and verification page agree.
+add_filter( 'ppcert_issuer_name', 'vfc_cert_issuer_name' );

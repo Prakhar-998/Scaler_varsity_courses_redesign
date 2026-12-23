@@ -5,26 +5,59 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/* Preview mode: noindex everywhere (core + Yoast). */
+/**
+ * What search engines may index.
+ * - Preview (not live): nothing, noindex + nofollow.
+ * - Live: the hub and course pages; lessons unless Settings -> "Let Google
+ *   index lesson pages" is off. Final-assessment pages never (a quiz shell).
+ */
+function vfc_robots_rule() {
+	if ( ! vfc_is_course_page() ) {
+		return '';
+	}
+	if ( ! vfc_is_live() ) {
+		return 'noindex, nofollow';
+	}
+	if ( is_singular( 'vfc_lesson' ) && ( vfc_meta( get_queried_object_id(), 'is_final' ) || ! vfc_opt( 'index_lessons' ) ) ) {
+		return 'noindex, follow';
+	}
+	return '';
+}
+
 add_filter( 'wp_robots', function ( $robots ) {
-	if ( vfc_is_course_page() && ! vfc_is_live() ) {
-		$robots['noindex']  = true;
-		$robots['nofollow'] = true;
+	$rule = vfc_robots_rule();
+	if ( $rule ) {
+		$robots['noindex'] = true;
+		if ( false !== strpos( $rule, 'nofollow' ) ) {
+			$robots['nofollow'] = true;
+		} else {
+			$robots['follow'] = true;
+		}
 		unset( $robots['max-image-preview'] );
 	}
 	return $robots;
 } );
 
 add_filter( 'wpseo_robots', function ( $value ) {
-	return ( vfc_is_course_page() && ! vfc_is_live() ) ? 'noindex, nofollow' : $value;
+	$rule = vfc_robots_rule();
+	return $rule ? $rule : $value;
 } );
 
 add_filter( 'wpseo_sitemap_exclude_post_type', function ( $exclude, $post_type ) {
-	if ( in_array( $post_type, array( 'vfc_course', 'vfc_lesson' ), true ) && ! vfc_is_live() ) {
+	if ( 'vfc_course' === $post_type && ! vfc_is_live() ) {
+		return true;
+	}
+	if ( 'vfc_lesson' === $post_type && ( ! vfc_is_live() || ! vfc_opt( 'index_lessons' ) ) ) {
 		return true;
 	}
 	return $exclude;
 }, 10, 2 );
+
+// Final-assessment lessons never go in the sitemap.
+add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', function ( $ids ) {
+	$finals = get_posts( array( 'post_type' => 'vfc_lesson', 'fields' => 'ids', 'numberposts' => 50, 'meta_key' => '_vfc_is_final', 'meta_value' => '1' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+	return array_merge( (array) $ids, $finals );
+} );
 
 /* Yoast breadcrumbs: Hub › Course › Lesson. */
 add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
@@ -105,6 +138,31 @@ add_action( 'wp_head', function () {
 		if ( $items ) {
 			$graph = array( '@context' => 'https://schema.org', '@type' => 'ItemList', 'itemListElement' => $items );
 		}
+	}
+	if ( is_singular( 'vfc_lesson' ) && ! vfc_meta( get_queried_object_id(), 'is_final' ) ) {
+		$lesson = get_queried_object();
+		$course = vfc_lesson_course( $lesson->ID );
+		$graph  = array(
+			'@context'            => 'https://schema.org',
+			'@type'               => 'Article',
+			'headline'            => get_the_title( $lesson ),
+			'url'                 => get_permalink( $lesson ),
+			'datePublished'       => get_the_date( 'c', $lesson ),
+			'dateModified'        => get_the_modified_date( 'c', $lesson ),
+			'author'              => vfc_provider_schema(),
+			'publisher'           => vfc_provider_schema(),
+			'isPartOf'            => $course ? array( '@type' => 'Course', 'name' => get_the_title( $course ), 'url' => get_permalink( $course ) ) : null,
+			'isAccessibleForFree' => true,
+		);
+		// The rest of a lesson opens after a free sign-up form: mark it as a
+		// registration wall so hiding it isn't read as cloaking.
+		if ( vfc_opt( 'gate_enabled' ) ) {
+			$graph['isAccessibleForFree'] = false;
+			$graph['hasPart']             = array( '@type' => 'WebPageElement', 'isAccessibleForFree' => false, 'cssSelector' => '.vfc-gated' );
+		}
+		$graph = array_filter( $graph, function ( $v ) {
+			return null !== $v; // keep isAccessibleForFree = false
+		} );
 	}
 	if ( $graph ) {
 		echo '<script type="application/ld+json">' . wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "</script>\n";

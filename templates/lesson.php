@@ -104,6 +104,18 @@ while ( have_posts() ) :
 				<div class="vfc-body entry-content<?php echo $gate ? ' vfc-gated' : ''; ?>">
 					<?php the_content(); ?>
 				</div>
+				<?php if ( $is_final && $cid && vfc_meta( $cid, 'cert_template_id' ) ) : ?>
+					<section class="vfc-resend" data-course="<?php echo esc_attr( $cid ); ?>" aria-labelledby="vfc-resend-h">
+						<h2 id="vfc-resend-h">Already passed? Get your certificate again</h2>
+						<p>Enter the email you used for the course and we'll send the certificate again, with its PDF and verification link. Up to twice a day.</p>
+						<form class="vfc-resend-form" novalidate>
+							<label class="screen-reader-text" for="vfc-resend-email">Email</label>
+							<input id="vfc-resend-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+							<button class="vfc-btn" type="submit">Email my certificate</button>
+						</form>
+						<p class="vfc-resend-msg" role="status" aria-live="polite" hidden></p>
+					</section>
+				<?php endif; ?>
 
 				<?php
 				if ( $gate ) {
@@ -138,7 +150,6 @@ while ( have_posts() ) :
 					</section>
 				<?php endif; ?>
 
-				<?php if ( ! $is_final ) { echo vfc_programme_strip( $prog ); } // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 				<nav class="vfc-pager vfc-after-gate" aria-label="Lesson navigation">
 					<?php if ( $prev ) : ?>
 						<a class="vfc-prev" href="<?php echo esc_url( get_permalink( $prev ) ); ?>"><small>Previous</small><span><?php echo esc_html( get_the_title( $prev ) ); ?></span></a>
@@ -155,7 +166,7 @@ while ( have_posts() ) :
 			<aside class="vfc-side">
 				<?php if ( $final && ! $is_final ) : ?>
 					<div class="vfc-side-card">
-						<?php echo vfc_certificate_html( 'Your name', $course->post_title, 'vfc-cert-mini' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
+						<?php echo vfc_certificate_html( 'Your name', vfc_cert_title( $course ), 'vfc-cert-mini' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 						<p>Finish the lessons and pass the final assessment to get this certificate.</p>
 						<a class="vfc-btn vfc-btn-block" href="<?php echo esc_url( get_permalink( $final ) ); ?>">Go to the final assessment</a>
 					</div>
@@ -164,6 +175,7 @@ while ( have_posts() ) :
 			</aside>
 		</div>
 		<div class="vfc-toast" role="status" aria-live="polite"></div>
+		<?php echo vfc_programme_band( $prog, 'lesson_band' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 	</div>
 	<?php
 endwhile;

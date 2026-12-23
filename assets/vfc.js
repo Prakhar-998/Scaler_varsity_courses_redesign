@@ -395,6 +395,30 @@
 		});
 	}
 
+	/* ---------- Final page: email the certificate again ---------- */
+	$$('.vfc-resend').forEach(function (box) {
+		var form = $('form', box), input = $('input[type=email]', box), msg = $('.vfc-resend-msg', box), btn = $('button', box);
+		var known = readJSON('vfc_lead', null);
+		if (known && known.email && !input.value) input.value = known.email;
+		function say(text, bad) { msg.textContent = text; msg.hidden = false; msg.classList.toggle('is-error', !!bad); }
+		form.addEventListener('submit', function (e) {
+			e.preventDefault();
+			var email = input.value.trim();
+			if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Enter the email you used for the course.', true); input.focus(); return; }
+			btn.disabled = true;
+			var body = new URLSearchParams({ action: 'vfc_resend_cert', course: box.dataset.course, email: email });
+			fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body })
+				.then(function (r) { return r.json().catch(function () { return { success: false, data: {} }; }); })
+				.then(function (res) {
+					var ok = !!(res && res.success);
+					say((res && res.data && res.data.message) || (ok ? 'Sent.' : 'Something went wrong. Please try again.'), !ok);
+					track('cert_resend', { vfc_ok: ok ? 1 : 0 });
+				})
+				.catch(function () { say('Could not reach the server. Please try again.', true); })
+				.then(function () { btn.disabled = false; });
+		});
+	});
+
 	/* ---------- Analytics: page views, clicks, scroll, quiz (dataLayer vfc_*) ---------- */
 	var ptype = cfg.pageType || '';
 	if (ptype === 'hub') track('hub_view');

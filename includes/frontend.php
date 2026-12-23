@@ -196,7 +196,7 @@ function vfc_gate_form( $course ) {
 			</form>
 		</div>
 		<div class="vfc-gate-cert">
-			<?php echo vfc_certificate_html( 'Your name', $course ? $course->post_title : 'this course', 'vfc-cert-live' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
+			<?php echo vfc_certificate_html( 'Your name', $course ? vfc_cert_title( $course ) : 'this course', 'vfc-cert-live' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 			<p class="vfc-note">Type your name as you want it to appear on your certificate.</p>
 		</div>
 	</section>

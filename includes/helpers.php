@@ -100,14 +100,39 @@ function vfc_programme_link( $course_id ) {
 		'title'  => (string) vfc_meta( $course_id, 'programme_title' ),
 		'org'    => (string) vfc_meta( $course_id, 'programme_org' ),
 		'badge'  => (string) vfc_meta( $course_id, 'programme_badge' ),
+		'org_sub'  => (string) vfc_meta( $course_id, 'programme_org_sub' ),
+		'monogram' => (string) vfc_meta( $course_id, 'programme_monogram' ),
+		'stats'    => vfc_programme_stats( $course_id ),
 		'hook'   => (string) vfc_meta( $course_id, 'programme_hook' ),
 		'points' => array_slice( array_values( $points ), 0, 5 ),
 	);
 }
 
+/** Programme facts for the card: "value|label" lines, at most 4. */
+function vfc_programme_stats( $course_id ) {
+	$out = array();
+	foreach ( vfc_lines( vfc_meta( $course_id, 'programme_stats' ) ) as $line ) {
+		$parts = array_map( 'trim', explode( '|', $line, 2 ) );
+		if ( '' !== $parts[0] ) {
+			$out[] = array( 'v' => $parts[0], 'l' => isset( $parts[1] ) ? $parts[1] : '' );
+		}
+	}
+	return array_slice( $out, 0, 4 );
+}
+
+/** Course name as printed on the certificate (e.g. "Introduction to Agentic AI"). */
+function vfc_cert_title( $course ) {
+	$course = get_post( $course );
+	if ( ! $course ) {
+		return '';
+	}
+	$t = (string) vfc_meta( $course->ID, 'cert_title' );
+	return '' !== $t ? $t : $course->post_title;
+}
+
 /**
- * The paid-programme card in the lesson sidebar: the strongest call to action
- * on a lesson, so it is an ember card with the programme's facts and a button.
+ * The paid-programme card in the lesson sidebar: dark "admissions" bar with
+ * a live dot, the institute, the programme name, four facts and a button.
  * Works without details too (title falls back to the link text).
  */
 function vfc_programme_card( $prog, $where ) {
@@ -115,48 +140,55 @@ function vfc_programme_card( $prog, $where ) {
 		return '';
 	}
 	$arrow = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>';
-	$tick  = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
 	$title = $prog['title'] ? $prog['title'] : $prog['label'];
 	ob_start();
 	?>
 	<div class="vfc-prog-card">
-		<div class="vfc-prog-top">
-			<span class="vfc-prog-org"><?php echo esc_html( $prog['org'] ? $prog['org'] : 'Going further' ); ?></span>
-			<?php if ( $prog['badge'] ) : ?><span class="vfc-prog-badge"><?php echo esc_html( $prog['badge'] ); ?></span><?php endif; ?>
+		<?php if ( $prog['badge'] ) : ?><p class="vfc-prog-bar"><span class="vfc-live-dot" aria-hidden="true"></span><?php echo esc_html( $prog['badge'] ); ?></p><?php endif; ?>
+		<div class="vfc-prog-in">
+			<?php if ( $prog['org'] ) : ?>
+				<div class="vfc-prog-inst">
+					<?php if ( $prog['monogram'] ) : ?><span class="vfc-prog-mono" aria-hidden="true"><?php echo esc_html( $prog['monogram'] ); ?></span><?php endif; ?>
+					<span><strong><?php echo esc_html( $prog['org'] ); ?></strong><?php if ( $prog['org_sub'] ) : ?><small><?php echo esc_html( $prog['org_sub'] ); ?></small><?php endif; ?></span>
+				</div>
+			<?php endif; ?>
+			<p class="vfc-prog-title"><a href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click" data-vfc-where="<?php echo esc_attr( $where ); ?>_title"><?php echo esc_html( $title ); ?></a></p>
+			<?php if ( $prog['stats'] ) : ?>
+				<dl class="vfc-prog-stats">
+					<?php foreach ( $prog['stats'] as $st ) : ?><div><dt><?php echo esc_html( $st['v'] ); ?></dt><dd><?php echo esc_html( $st['l'] ); ?></dd></div><?php endforeach; ?>
+				</dl>
+			<?php endif; ?>
+			<a class="vfc-btn vfc-btn-block" href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click" data-vfc-where="<?php echo esc_attr( $where ); ?>">See the programme<?php echo $arrow; // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?></a>
 		</div>
-		<p class="vfc-prog-title"><?php echo esc_html( $title ); ?></p>
-		<?php if ( $prog['points'] ) : ?>
-			<ul class="vfc-prog-points">
-				<?php foreach ( array_slice( $prog['points'], 0, 4 ) as $pt ) : ?><li><?php echo $tick; // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?><span><?php echo esc_html( $pt ); ?></span></li><?php endforeach; ?>
-			</ul>
-		<?php endif; ?>
-		<a class="vfc-btn vfc-btn-block vfc-btn-light" href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click" data-vfc-where="<?php echo esc_attr( $where ); ?>">See the programme<?php echo $arrow; // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?></a>
 	</div>
 	<?php
 	return ob_get_clean();
 }
 
-/**
- * Slim programme pitch at the end of a lesson, above the pager: reaches
- * readers who finish (and mobile, where the sidebar sits far below).
- */
-function vfc_programme_strip( $prog ) {
+/** Full-width programme band (course page and lesson pages). */
+function vfc_programme_band( $prog, $where ) {
 	if ( ! $prog ) {
 		return '';
 	}
-	$hook = $prog['hook'] ? $prog['hook'] : 'Want to go further? Learn this live in a full programme.';
 	ob_start();
 	?>
-	<aside class="vfc-prog-strip vfc-after-gate" aria-label="Programme">
+	<section class="vfc-warm vfc-band">
+		<?php echo vfc_contours(); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?>
 		<div>
-			<p class="vfc-prog-strip-over"><?php echo esc_html( $prog['org'] ? $prog['org'] : 'Going further' ); ?><?php if ( $prog['badge'] ) : ?> · <?php echo esc_html( $prog['badge'] ); ?><?php endif; ?></p>
-			<p class="vfc-prog-strip-hook"><?php echo esc_html( $hook ); ?></p>
+			<?php if ( $prog['org'] ) : ?><p class="vfc-over"><?php echo esc_html( $prog['org'] . ( $prog['org_sub'] ? ' · ' . $prog['org_sub'] : '' ) ); ?></p><?php endif; ?>
+			<h2><?php echo esc_html( $prog['title'] ? $prog['title'] : 'Want to go further than the free course?' ); ?></h2>
+			<?php if ( $prog['points'] ) : ?>
+				<ul class="vfc-band-points"><?php foreach ( array_slice( $prog['points'], 0, 4 ) as $pt ) : ?><li><?php echo esc_html( $pt ); ?></li><?php endforeach; ?></ul>
+			<?php else : ?>
+				<p>Live classes, mentors and projects in a full programme.</p>
+			<?php endif; ?>
 		</div>
-		<a class="vfc-btn" href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click" data-vfc-where="lesson_end">See the programme<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a>
-	</aside>
+		<a class="vfc-btn vfc-btn-light" href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click" data-vfc-where="<?php echo esc_attr( $where ); ?>"><?php echo esc_html( $prog['label'] ); ?><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a>
+	</section>
 	<?php
 	return ob_get_clean();
 }
+
 
 function vfc_lines( $text ) {
 	return array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', (string) $text ) ) ) );

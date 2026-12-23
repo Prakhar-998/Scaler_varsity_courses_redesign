@@ -42,16 +42,20 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - Lesson slugs only need to be unique within their course.
 - `includes/meta.php`: meta boxes, with keys `_vfc_<key>`.
   - Course: level, duration, format, skills, badge, programme_url/label/title/org/badge/hook/points, ppq_quiz_id, cert_template_id. Programme title/org/points come from `course-src/course.json` and fill the ember programme card in the lesson sidebar, the end-of-lesson pitch (`vfc_programme_strip`, above the pager) and the course-page band.
+  - Course page: "Skills you'll gain" chips (skills) and "What you'll learn" box (outcomes) above the editor content; aside is the short free-certificate card. cert_title is the course name on certificate previews.
+  - Programme card fields: programme_org/org_sub/monogram/badge/stats (`value|label` lines). `vfc_programme_band()` is the orange band at the bottom of course and lesson pages.
   - Bylines say "By <brand>" (Settings → brand, "Varsity"), not the WP author.
   - Lesson: course, module_no/title, order, read_time, summary, media_url, is_final, quick_check.
 - `includes/helpers.php`: lesson ordering and modules, media embeds (YouTube-nocookie, Vimeo, Drive, mp4), quick-check parser.
   - Quick-check format: `Q:` for the question, `- wrong`, `* right`, `> why`, blank line between questions.
 - `includes/frontend.php`: templates, the localized `VFC` JS object, the head unlock script, the gate form, the certificate preview.
-- `includes/seo.php`: noindex in preview, Yoast sitemap and breadcrumbs, Course and ItemList JSON-LD.
+- `includes/seo.php`: `vfc_robots_rule()`. Preview: everything noindex, nofollow. Live: hub and course pages indexable; lessons indexable unless Settings → "Let Google index lesson pages" is off; final-assessment pages always noindex, follow and out of the Yoast sitemap. JSON-LD: Course, ItemList, and Article on lessons with a registration-wall `hasPart` (`.vfc-gated`, isAccessibleForFree false) when the gate is on.
 - `includes/pressprimer.php`: issues the PressPrimer certificate to guests on `pressprimer_quiz_quiz_passed`.
   - Name and email come from cookies `vfc_cert_name` / `vfc_cert_email`.
   - Duplicates are skipped by post meta.
   - Also contains `vfc_pp_create_assessment()` and `vfc_fresh_nonces`.
+  - `vfc_ajax_resend_cert` (admin-ajax `vfc_resend_cert`, no nonce because of NitroPack): "Email my certificate" on the final page calls `PressPrimer_Certificate_Email_Service::resend()` for the certificate stored under `_vfc_cert_<md5(email or u<ID>)>`. 2 a day per learner and course, 10 a day per IP, admins unlimited.
+  - `ppcert_issuer_name` filter sets the issuer on new certificates (PressPrimer source: plugins.svn.wordpress.org/pressprimer-certificate).
   - Issuer name: PressPrimer shows the site name ("Varsity Blog"). `option_blogname` is swapped for the `issuer` setting (default "Varsity by InterviewBit") only on `/ppcert/` REST routes, the verify-certificate page and while issuing. Sets cookie `vfc_cert_issued` so JS can push `vfc_certificate_issued`.
   - PressPrimer grades selected answers by **index**, not by ID.
 - `includes/importer.php`: Free Courses → Import course.
@@ -86,5 +90,5 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - Content rewrite (started 2026-12-23): final quiz rewritten (no longest-answer tell, balanced A–D) and lesson 1 rewritten as the voice sample. Lessons 2–12 and their quick checks still to do, then make quick checks fail the build. Lesson 8 mentions AutoGen (since merged into Microsoft Agent Framework); lessons 2 and 4 use December 2026 dates in examples.
 - Video embeds will come later from the content team (lesson field `media_url`).
 - GTM: import `gtm/varsity-free-courses-gtm.json` into GTM-KL7SJVHZ and set up GA4 custom definitions/key events (steps in `gtm/README.md`).
-- PressPrimer certificate template ID 1: add the Varsity logo (`assets/img/varsity-logo.png`) and change the signature text to "Varsity by InterviewBit" in the template designer (Prakhar's WP step).
+- PressPrimer certificate template ID 1: the course name ("Agentic AI Course") and signature ("InterviewBit Varsity") are fixed text in the template; change them to "Introduction to Agentic AI" (= course field cert_title) and "Varsity by InterviewBit", and add the Varsity logo (`assets/img/varsity-logo.png`) and change the signature text to "Varsity by InterviewBit" in the template designer (Prakhar's WP step).
 - More courses later. Copy `course-src/`, build the JSON, and import it.
