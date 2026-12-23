@@ -1,3 +1,6 @@
 .DS_Store
 *.zip
 /node_modules/
+
+# Local-only files (old builds, test files)
+_local/

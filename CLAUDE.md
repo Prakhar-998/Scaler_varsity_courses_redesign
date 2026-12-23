@@ -1,0 +1,72 @@
+# Varsity Free Courses — context for Claude Code
+
+WordPress plugin that runs the free courses on InterviewBit Varsity:
+https://www.interviewbit.com/varsity/blog/free-courses/ (modelled on appliedaicourse.com/blog/free-courses/).
+Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this repo is the whole product.
+
+## Rules
+- Commit as **Prakhar Jaiswal <prakhar.jaiswal@interviewbit.com>** only. No Claude co-author or trailer lines.
+- Never edit or publish in Varsity WordPress yourself. Prakhar makes WP changes. You change code, push, and he clicks Update.
+- Keep the public look consistent: navy `#172033`, cool greys, gold `#b8913a` only on the certificate. No new fonts.
+- In course or blog content, set every FAQ question heading to font size **M** (block editor's right-hand bar), even if it's already H3.
+- `_local/` holds old build zips and test files. It's gitignored, never commit it.
+
+## How a change ships (the main workflow)
+1. Edit and test (`php -l` on changed PHP, `node --check assets/vfc.js`).
+2. Bump the version in **both** places in `varsity-free-courses.php`: the `Version:` header and `VFC_VERSION`. Patch for style fixes (0.4.0 → 0.4.1), minor for features.
+3. Commit, then `git tag vX.Y.Z && git push origin main --tags`.
+4. GitHub Actions (`.github/workflows/ci.yml`) lints, checks the tag matches the Version header, and attaches `varsity-free-courses.zip` to a release. The zip folder must be `Scaler_varsity_courses_redesign/`, because that's the folder name on the live site.
+5. WordPress (`includes/updater.php`) reads the latest release using the token saved under Free Courses → Updates, and shows "Update available" on Plugins. Prakhar clicks Update, or it installs itself if auto-updates are on. The updater checks every 30 minutes; "Save and check now" on the Updates page forces a check.
+- Repo: `Prakhar-998/Scaler_varsity_courses_redesign` (private). The header `Update URI: https://github.com/Prakhar-998/Scaler_varsity_courses_redesign` connects the plugin to the updater. Don't remove it.
+- Don't add back the old `GitHub Plugin URI` header. Git Updater is installed on the site but needs a paid licence for private repos.
+
+## Live site facts
+- Plugin folder on the server is `Scaler_varsity_courses_redesign/`. An older inactive copy in `varsity-free-courses/` (0.3.1) may still need deleting.
+- Course **Agentic AI** is course post ID 4895, at `/free-courses/agentic-ai-course/`.
+  - 12 lessons in 4 modules, plus a final lesson at `/free-courses/agentic-ai-course/final-assessment/`.
+  - Featured image: media ID 4909.
+- PressPrimer Quiz **#1**: 40-question bank, 20 questions per attempt, 30 minutes, 70% to pass, guest access with email required.
+- PressPrimer Certificate template **ID 1**, "Agentic AI Course Certificate". Email From name "Varsity Certificates", from prakhar.jaiswal@interviewbit.com.
+- Mail goes through WP Mail SMTP with the Gmail mailer, sending as Prakhar's work account. A noreply address from IT is still pending.
+- Leads go to the Google Sheet "Varsity Free Courses – Leads" (tab "Leads") through the Apps Script in `apps-script/Code.gs`. The deployed `/exec` URL is saved in Free Courses → Settings.
+- NitroPack caches pages, and its WP plugin can only exclude whole post types. That's why `vfc_fresh_nonces` (admin-ajax) gives the final-assessment page fresh PressPrimer nonces.
+- Preview mode: until "live" is ticked in Free Courses → Settings, visitors get a 404, pages are noindex, and courses are left out of the sitemap and site search.
+
+## Code map
+- `varsity-free-courses.php`: header, constants, requires.
+- `includes/settings.php`: `vfc_settings` option (live, lead_endpoint, gate_after=4, brand, programme link, consent text); `vfc_opt()`.
+- `includes/post-types.php`: CPTs `vfc_course` (archive `free-courses`) and `vfc_lesson`.
+  - Rewrite rule: `free-courses/<course>/<lesson>/`.
+  - Lesson slugs only need to be unique within their course.
+- `includes/meta.php`: meta boxes, with keys `_vfc_<key>`.
+  - Course: level, duration, format, skills, badge, programme_url/label, ppq_quiz_id, cert_template_id.
+  - Lesson: course, module_no/title, order, read_time, summary, media_url, is_final, quick_check.
+- `includes/helpers.php`: lesson ordering and modules, media embeds (YouTube-nocookie, Vimeo, Drive, mp4), quick-check parser.
+  - Quick-check format: `Q:` for the question, `- wrong`, `* right`, `> why`, blank line between questions.
+- `includes/frontend.php`: templates, the localized `VFC` JS object, the head unlock script, the gate form, the certificate preview.
+- `includes/seo.php`: noindex in preview, Yoast sitemap and breadcrumbs, Course and ItemList JSON-LD.
+- `includes/pressprimer.php`: issues the PressPrimer certificate to guests on `pressprimer_quiz_quiz_passed`.
+  - Name and email come from cookies `vfc_cert_name` / `vfc_cert_email`.
+  - Duplicates are skipped by post meta.
+  - Also contains `vfc_pp_create_assessment()` and `vfc_fresh_nonces`.
+  - PressPrimer grades selected answers by **index**, not by ID.
+- `includes/importer.php`: Free Courses → Import course (JSON).
+  - Updates the course and lessons in place, sets Yoast fields.
+  - Creates the PressPrimer quiz once only.
+- `includes/updater.php`: GitHub release updater and the Free Courses → Updates page.
+- `templates/hub.php`, `course.php`, `lesson.php`: page templates. A theme can override them in `varsity-free-courses/`.
+- `assets/vfc.css`, `assets/vfc.js`:
+  - Lead gate: the first `gate_after` blocks are visible, the rest unlock with `html.vfc-unlocked` (localStorage `vfc_lead` plus cookie `vfc_unlocked`).
+  - Progress: localStorage `vfc_done_<courseId>`.
+  - The final assessment stays locked until every lesson is done. Logged-in users see an editor note instead.
+  - Also: quick checks, reading bar, toast, dataLayer events `vfc_*`.
+- `course-src/`: source for the Agentic AI course (`lessons/01–12.md`, `questions.json`, `landing.md`). `build.py` builds `courses/agentic-ai-course.json`, the file to upload in Import course.
+
+## Open items
+- Prakhar's step 7: take the quiz while logged in and confirm the certificate email arrives.
+- Step 8: tick "live", and add a "Free Courses" item to the header menu pointing to `/varsity/blog/free-courses/`.
+- Step 9: test in incognito with a real email, then request indexing in GSC.
+- Someone should review the lesson content. Framework names in lesson 8 go out of date quickly.
+- Video embeds will come later from the content team (lesson field `media_url`).
+- GTM tags for the `vfc_*` dataLayer events.
+- More courses later. Copy `course-src/`, build the JSON, and import it.
