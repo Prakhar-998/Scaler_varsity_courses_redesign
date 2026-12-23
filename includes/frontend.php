@@ -62,14 +62,59 @@ add_filter( 'body_class', function ( $c ) {
 	return $c;
 } );
 
+/**
+ * Public URL of a plugin asset, under a file name that changes with its content.
+ *
+ * The live site has two caches that ignore `?ver=`: CloudFront (query strings
+ * are not part of its cache key) and LiteSpeed's own Brotli copy of static
+ * files, which kept serving the 0.5.1 CSS after the 0.6.x update. A new file
+ * name is a new object to both. So assets/vfc.css is copied once to
+ * uploads/vfc-assets/vfc.<content hash>.css and served from there; copies
+ * older than 30 days are removed. If uploads isn't writable, fall back to the plugin file with
+ * the hash as `?ver=`.
+ */
+function vfc_asset_url( $file ) {
+	static $cache = array();
+	if ( isset( $cache[ $file ] ) ) {
+		return $cache[ $file ];
+	}
+	$src = VFC_DIR . 'assets/' . $file;
+	if ( ! is_readable( $src ) ) {
+		return $cache[ $file ] = VFC_URL . 'assets/' . $file;
+	}
+	$hash     = substr( md5_file( $src ), 0, 10 );
+	$fallback = VFC_URL . 'assets/' . $file . '?ver=' . $hash;
+	$up       = wp_upload_dir( null, false );
+	if ( ! empty( $up['error'] ) ) {
+		return $cache[ $file ] = $fallback;
+	}
+	$dir  = trailingslashit( $up['basedir'] ) . 'vfc-assets';
+	$name = preg_replace( '/\.(\w+)$/', '.' . $hash . '.$1', $file );
+	$dst  = $dir . '/' . $name;
+	if ( ! file_exists( $dst ) ) {
+		if ( ! wp_mkdir_p( $dir ) || ! @copy( $src, $dst . '.tmp' ) || ! @rename( $dst . '.tmp', $dst ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			return $cache[ $file ] = $fallback;
+		}
+		$base = pathinfo( $file, PATHINFO_FILENAME );
+		$ext  = pathinfo( $file, PATHINFO_EXTENSION );
+		// Cached pages (NitroPack) still point at older copies for a while.
+		foreach ( (array) glob( $dir . '/' . $base . '.*.' . $ext ) as $old ) {
+			if ( $old !== $dst && filemtime( $old ) < time() - 30 * DAY_IN_SECONDS ) {
+				wp_delete_file( $old );
+			}
+		}
+	}
+	return $cache[ $file ] = set_url_scheme( trailingslashit( $up['baseurl'] ) . 'vfc-assets/' . $name );
+}
+
 add_action( 'wp_enqueue_scripts', function () {
 	if ( ! vfc_is_course_page() ) {
 		return;
 	}
 	// Varsity's own typefaces (same as interviewbit.com/varsity): Space Grotesk headings, DM Sans text.
 	wp_enqueue_style( 'vfc-fonts', 'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Space+Grotesk:wght@500;600&display=swap', array(), null );
-	wp_enqueue_style( 'vfc', VFC_URL . 'assets/vfc.css', array( 'vfc-fonts' ), VFC_VERSION );
-	wp_enqueue_script( 'vfc', VFC_URL . 'assets/vfc.js', array(), VFC_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	wp_enqueue_style( 'vfc', vfc_asset_url( 'vfc.css' ), array( 'vfc-fonts' ), null );
+	wp_enqueue_script( 'vfc', vfc_asset_url( 'vfc.js' ), array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 
 	$course = null;
 	$lesson = null;

@@ -45,6 +45,10 @@ body.vfc-page { overflow-x: clip; }
 .vfc h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.06; margin: 0 0 18px; }
 .vfc h2 { margin-top: 0; line-height: 1.2; }
 .vfc a { text-decoration: none; color: var(--vfc-ember-2); }
+/* The blog theme colours links green (--theme-link-*, a:hover). Keep every
+   link inside the plugin's pages in the ember palette, hover and active too. */
+.vfc, .vfc-readbar { --theme-link-initial-color: var(--vfc-ember-2); --theme-link-hover-color: var(--vfc-ember); }
+.vfc :where(a):hover, .vfc :where(a):focus, .vfc :where(a):active { color: var(--vfc-ember); }
 .vfc :focus-visible { outline: 2px solid var(--vfc-ember); outline-offset: 3px; }
 .vfc svg { flex: none; }
 
@@ -487,3 +491,7 @@ html:not(.vfc-unlocked) .vfc-main:has(.vfc-gated) .vfc-after-gate { display: non
 }
 /* While the form is showing, the side certificate would be a duplicate */
 html:not(.vfc-unlocked) .vfc-lesson:has(.vfc-gate) .vfc-side .vfc-side-card:has(.vfc-cert) { display: none; }
+
+/* Headings set to font size M in the block editor (FAQ questions) use the
+   theme's M size, not the plugin's 20px H3. */
+.vfc-prose h3.has-medium-font-size, .vfc-body h3.has-medium-font-size { font-size: var(--wp--preset--font-size--medium, 18px); line-height: 1.35; }

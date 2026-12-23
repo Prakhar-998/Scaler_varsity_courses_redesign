@@ -8,7 +8,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - Commit as **Prakhar Jaiswal <prakhar.jaiswal@interviewbit.com>** only. No Claude co-author or trailer lines.
 - Never edit or publish in Varsity WordPress yourself. Prakhar makes WP changes. You change code, push, and he clicks Update.
 - Look (since v0.6.0, approved by Prakhar 2026-12-23): follows the Varsity brand at interviewbit.com/varsity, not the blog theme. Ember `#ff5a1f` and warm tones, square corners, Space Grotesk headings, DM Sans text (Google Fonts). Variables live at the top of `assets/vfc.css`. Some liberty with colours is fine; keep new work in this palette rather than reverting to the old navy look.
-- In course or blog content, set every FAQ question heading to font size **M** (block editor's right-hand bar), even if it's already H3.
+- In course or blog content, set every FAQ question heading to font size **M** (block editor's right-hand bar), even if it's already H3. `build.py` does this for H3s under an H2 that says FAQ / Frequently asked (`has-medium-font-size`).
 - `_local/` holds old build zips and test files. It's gitignored, never commit it.
 
 ## How a change ships (the main workflow)
@@ -30,6 +30,8 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - Mail goes through WP Mail SMTP with the Gmail mailer, sending as Prakhar's work account. A noreply address from IT is still pending.
 - Leads go to the Google Sheet "Varsity Free Courses – Leads" (tab "Leads") through the Apps Script in `apps-script/Code.gs`. The deployed `/exec` URL is saved in Free Courses → Settings.
 - NitroPack caches pages, and its WP plugin can only exclude whole post types. That's why `vfc_fresh_nonces` (admin-ajax) gives the final-assessment page fresh PressPrimer nonces.
+- CloudFront in front of the blog ignores `?ver=` and keeps its own Brotli copy of static files: after 0.6.x it kept serving the 0.5.1 `vfc.css` to browsers. So `vfc_asset_url()` (frontend.php) copies `assets/vfc.css`/`vfc.js` to `uploads/vfc-assets/vfc.<hash>.css|js` and links those; a changed file gets a new name, so no purge is needed. Copies older than 30 days are deleted.
+- The blog theme (Blocksy) colours links green via `--theme-link-*`; vfc.css resets those inside `.vfc` to ember.
 - Preview mode: until "live" is ticked in Free Courses → Settings, visitors get a 404, pages are noindex, and courses are left out of the sitemap and site search.
 
 ## Code map

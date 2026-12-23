@@ -18,6 +18,7 @@ def inline(t):
 
 def blocks(src):
     out, lines, i = [], src.strip('\n').split('\n'), 0
+    in_faq = False  # under an H2 that names FAQs: question H3s get font size M
     while i < len(lines):
         ln = lines[i]
         if not ln.strip():
@@ -32,8 +33,14 @@ def blocks(src):
         m = re.match(r'^(#{2,3}) (.+)', ln)
         if m:
             lvl = len(m.group(1))
-            attr = '' if lvl == 2 else ' {"level":3}'
-            out.append(f'<!-- wp:heading{attr} -->\n<h{lvl} class="wp-block-heading">{inline(m.group(2))}</h{lvl}>\n<!-- /wp:heading -->')
+            if lvl == 2:
+                in_faq = bool(re.search(r'\b(FAQs?|frequently asked)\b', m.group(2), re.I))
+                attr, cls = '', 'wp-block-heading'
+            elif in_faq:
+                attr, cls = ' {"level":3,"fontSize":"medium"}', 'wp-block-heading has-medium-font-size'
+            else:
+                attr, cls = ' {"level":3}', 'wp-block-heading'
+            out.append(f'<!-- wp:heading{attr} -->\n<h{lvl} class="{cls}">{inline(m.group(2))}</h{lvl}>\n<!-- /wp:heading -->')
             i += 1; continue
         if re.match(r'^(- |\d+\. )', ln):
             ordered = bool(re.match(r'^\d+\. ', ln)); items = []
