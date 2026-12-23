@@ -138,6 +138,7 @@ while ( have_posts() ) :
 					</section>
 				<?php endif; ?>
 
+				<?php if ( ! $is_final ) { echo vfc_programme_strip( $prog ); } // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 				<nav class="vfc-pager vfc-after-gate" aria-label="Lesson navigation">
 					<?php if ( $prev ) : ?>
 						<a class="vfc-prev" href="<?php echo esc_url( get_permalink( $prev ) ); ?>"><small>Previous</small><span><?php echo esc_html( get_the_title( $prev ) ); ?></span></a>

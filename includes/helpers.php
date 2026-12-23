@@ -99,34 +99,61 @@ function vfc_programme_link( $course_id ) {
 		'label'  => $label ? $label : 'Explore the programme',
 		'title'  => (string) vfc_meta( $course_id, 'programme_title' ),
 		'org'    => (string) vfc_meta( $course_id, 'programme_org' ),
+		'badge'  => (string) vfc_meta( $course_id, 'programme_badge' ),
+		'hook'   => (string) vfc_meta( $course_id, 'programme_hook' ),
 		'points' => array_slice( array_values( $points ), 0, 5 ),
 	);
 }
 
 /**
- * The paid-programme card (lesson sidebar). Falls back to a plain link when
- * the course has no programme name or highlights yet.
+ * The paid-programme card in the lesson sidebar: the strongest call to action
+ * on a lesson, so it is an ember card with the programme's facts and a button.
+ * Works without details too (title falls back to the link text).
  */
 function vfc_programme_card( $prog, $where ) {
 	if ( ! $prog ) {
 		return '';
 	}
 	$arrow = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>';
-	$attrs = ' data-vfc-event="programme_click" data-vfc-where="' . esc_attr( $where ) . '"';
+	$tick  = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+	$title = $prog['title'] ? $prog['title'] : $prog['label'];
 	ob_start();
 	?>
-	<div class="vfc-side-card vfc-side-prog<?php echo $prog['points'] ? ' has-details' : ''; ?>">
-		<p class="vfc-prog-over">Going further<?php if ( $prog['org'] ) : ?> · <?php echo esc_html( $prog['org'] ); ?><?php endif; ?></p>
-		<?php if ( $prog['title'] ) : ?><p class="vfc-prog-title"><?php echo esc_html( $prog['title'] ); ?></p><?php endif; ?>
+	<div class="vfc-prog-card">
+		<div class="vfc-prog-top">
+			<span class="vfc-prog-org"><?php echo esc_html( $prog['org'] ? $prog['org'] : 'Going further' ); ?></span>
+			<?php if ( $prog['badge'] ) : ?><span class="vfc-prog-badge"><?php echo esc_html( $prog['badge'] ); ?></span><?php endif; ?>
+		</div>
+		<p class="vfc-prog-title"><?php echo esc_html( $title ); ?></p>
 		<?php if ( $prog['points'] ) : ?>
 			<ul class="vfc-prog-points">
-				<?php foreach ( $prog['points'] as $pt ) : ?><li><?php echo esc_html( $pt ); ?></li><?php endforeach; ?>
+				<?php foreach ( array_slice( $prog['points'], 0, 4 ) as $pt ) : ?><li><?php echo $tick; // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?><span><?php echo esc_html( $pt ); ?></span></li><?php endforeach; ?>
 			</ul>
-			<a class="vfc-btn vfc-btn-block vfc-btn-ghost" href="<?php echo esc_url( $prog['url'] ); ?>"<?php echo $attrs; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?>>See the programme<?php echo $arrow; // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?></a>
-		<?php else : ?>
-			<a href="<?php echo esc_url( $prog['url'] ); ?>"<?php echo $attrs; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?>><?php echo esc_html( $prog['label'] ); ?></a>
 		<?php endif; ?>
+		<a class="vfc-btn vfc-btn-block vfc-btn-light" href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click" data-vfc-where="<?php echo esc_attr( $where ); ?>">See the programme<?php echo $arrow; // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?></a>
 	</div>
+	<?php
+	return ob_get_clean();
+}
+
+/**
+ * Slim programme pitch at the end of a lesson, above the pager: reaches
+ * readers who finish (and mobile, where the sidebar sits far below).
+ */
+function vfc_programme_strip( $prog ) {
+	if ( ! $prog ) {
+		return '';
+	}
+	$hook = $prog['hook'] ? $prog['hook'] : 'Want to go further? Learn this live in a full programme.';
+	ob_start();
+	?>
+	<aside class="vfc-prog-strip vfc-after-gate" aria-label="Programme">
+		<div>
+			<p class="vfc-prog-strip-over"><?php echo esc_html( $prog['org'] ? $prog['org'] : 'Going further' ); ?><?php if ( $prog['badge'] ) : ?> · <?php echo esc_html( $prog['badge'] ); ?><?php endif; ?></p>
+			<p class="vfc-prog-strip-hook"><?php echo esc_html( $hook ); ?></p>
+		</div>
+		<a class="vfc-btn" href="<?php echo esc_url( $prog['url'] ); ?>" data-vfc-event="programme_click" data-vfc-where="lesson_end">See the programme<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a>
+	</aside>
 	<?php
 	return ob_get_clean();
 }

@@ -16,6 +16,8 @@ function vfc_course_fields() {
 		'programme_label' => array( 'Programme link text', 'text', 'e.g. Explore the IIT Delhi FDE programme' ),
 		'programme_title' => array( 'Programme name', 'text', 'Shown on the programme card, e.g. Advanced Certification in AI' ),
 		'programme_org'   => array( 'Programme by', 'text', 'e.g. CEP, IIT Delhi' ),
+		'programme_badge' => array( 'Programme tag', 'text', 'Short tag on the programme card, e.g. Admissions open (leave empty to hide)' ),
+		'programme_hook'  => array( 'Programme pitch', 'text', 'One sentence shown under each lesson, e.g. Learn it live from IIT Delhi faculty' ),
 		'programme_points'=> array( 'Programme highlights', 'textarea', 'One per line, 3–5 short facts from the programme page' ),
 		'ppq_quiz_id'     => array( 'PressPrimer quiz ID', 'number', 'Final assessment quiz (PressPrimer Quiz → Quizzes, ID column). Filled automatically by the importer.' ),
 		'cert_template_id'=> array( 'Certificate template ID', 'number', 'Published template in Certificates → Templates. Passing the quiz issues this certificate by email, no login needed.' ),

@@ -28,6 +28,8 @@ return <<<'VFC_COURSE_JSON'
   "programme_label": "Explore the IIT Delhi ML to Agentic AI programme",
   "programme_title": "Advanced Certification in AI: From ML Foundations to Agentic AI",
   "programme_org": "CEP, IIT Delhi",
+  "programme_badge": "Admissions open",
+  "programme_hook": "Liked this lesson? Learn it live from IIT Delhi faculty, from ML foundations to multi-agent systems.",
   "programme_points": [
    "Live classes with IIT Delhi AI faculty",
    "6 months online, 100+ live hours plus labs",

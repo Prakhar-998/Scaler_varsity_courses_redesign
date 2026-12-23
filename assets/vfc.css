@@ -395,17 +395,28 @@ html:not(.vfc-unlocked) .vfc-main:has(.vfc-gated) .vfc-after-gate { display: non
 .vfc-cert-mini .vfc-cert-name { font-size: 17px; min-height: 26px; }
 .vfc-cert-mini .vfc-cert-small { font-size: 11px; padding-right: 40px; }
 .vfc-cert-mini .vfc-seal { width: 36px; height: 36px; right: 10px; bottom: 10px; }
-.vfc-side-prog { background: var(--vfc-cream); border-color: #f6dccf; }
-.vfc-side-prog > p.vfc-prog-over { margin: 0 0 8px !important; color: var(--vfc-ember-2) !important; font-weight: 600; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; }
-.vfc-side-prog > a:not(.vfc-btn) { color: var(--vfc-ink); font-family: var(--vfc-display); font-weight: 500; font-size: 17px; line-height: 1.3; }
-.vfc-side-prog > a:not(.vfc-btn):hover { color: var(--vfc-ember-2); }
-.vfc-side-prog > p.vfc-prog-title { margin: 0 0 12px !important; color: var(--vfc-ink) !important; font-family: var(--vfc-display); font-weight: 500; font-size: 17px; line-height: 1.3; }
-.vfc-prog-points { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
-.vfc-prog-points li { position: relative; margin: 0; padding-left: 16px; font-size: 13.5px; line-height: 1.45; color: var(--vfc-ink-2, var(--vfc-ink)); }
-.vfc-prog-points li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; background: var(--vfc-ember); }
-.vfc-btn-ghost { background: #fff; color: var(--vfc-ember-2) !important; border-color: var(--vfc-ember); }
-.vfc-btn-ghost:hover { background: var(--vfc-ember); color: #fff !important; }
-.vfc-btn-ghost:hover svg { transform: translateX(3px); }
+/* Programme card (lesson sidebar): the main call to action, so it is ember, not a quiet note. */
+.vfc-prog-card { position: relative; isolation: isolate; overflow: hidden; padding: 20px 18px 18px; background: var(--vfc-warm-bg); color: #fff; box-shadow: 0 18px 36px -22px rgba(212, 73, 15, .9); }
+.vfc-prog-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(90% 70% at 100% 0%, rgba(255, 255, 255, .18), transparent 60%), radial-gradient(70% 60% at 0% 100%, rgba(43, 20, 8, .35), transparent 70%); pointer-events: none; }
+.vfc-prog-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.vfc-prog-org { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .92); }
+.vfc-prog-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; background: rgba(43, 20, 8, .3); border: 1px solid rgba(255, 255, 255, .35); font-size: 11.5px; font-weight: 600; color: #fff; }
+.vfc-prog-badge::before { content: ""; width: 6px; height: 6px; background: #7dffb0; box-shadow: 0 0 0 0 rgba(125, 255, 176, .7); animation: vfc-ping 2s infinite; }
+@keyframes vfc-ping { 0% { box-shadow: 0 0 0 0 rgba(125, 255, 176, .6); } 70% { box-shadow: 0 0 0 7px rgba(125, 255, 176, 0); } 100% { box-shadow: 0 0 0 0 rgba(125, 255, 176, 0); } }
+.vfc-prog-card .vfc-prog-title { margin: 0 0 14px; font-family: var(--vfc-display); font-weight: 500; font-size: 19px; line-height: 1.25; letter-spacing: -.01em; color: #fff; }
+.vfc-prog-points { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 9px; }
+.vfc-prog-points li { display: flex; gap: 9px; align-items: flex-start; margin: 0; font-size: 13.5px; line-height: 1.4; color: rgba(255, 255, 255, .95); }
+.vfc-prog-points svg { flex: none; width: 15px; height: 15px; margin-top: 2px; padding: 2px; background: #fff; color: var(--vfc-ember-2); }
+.vfc-prog-card .vfc-btn { padding: 13px 14px; font-size: 14.5px; }
+.vfc-prog-card .vfc-btn:hover svg, .vfc-prog-strip .vfc-btn:hover svg { transform: translateX(3px); }
+/* End-of-lesson pitch */
+.vfc-prog-strip { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 40px 0 24px; padding: 18px 20px; background: var(--vfc-cream); border: 1px solid #f6dccf; border-left: 3px solid var(--vfc-ember); }
+.vfc-prog-strip p { margin: 0 !important; }
+.vfc-prog-strip-over { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--vfc-ember-2) !important; }
+.vfc-prog-strip-hook { margin-top: 4px !important; font-family: var(--vfc-display); font-size: 17px; line-height: 1.35; color: var(--vfc-ink) !important; }
+.vfc-prog-strip .vfc-btn { flex: none; }
+@media (max-width: 640px) { .vfc-prog-strip { flex-direction: column; align-items: stretch; } }
+@media (prefers-reduced-motion: reduce) { .vfc-prog-badge::before { animation: none; } }
 
 /* Final assessment */
 .vfc-body .ppq-quiz, .vfc-body [class*="ppq-"] { font-size: 16px; line-height: 1.5; }

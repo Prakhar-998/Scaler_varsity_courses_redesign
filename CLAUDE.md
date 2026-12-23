@@ -41,7 +41,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - Rewrite rule: `free-courses/<course>/<lesson>/`.
   - Lesson slugs only need to be unique within their course.
 - `includes/meta.php`: meta boxes, with keys `_vfc_<key>`.
-  - Course: level, duration, format, skills, badge, programme_url/label/title/org/points, ppq_quiz_id, cert_template_id. Programme title/org/points come from `course-src/course.json` and fill the lesson-sidebar programme card and the course-page band.
+  - Course: level, duration, format, skills, badge, programme_url/label/title/org/badge/hook/points, ppq_quiz_id, cert_template_id. Programme title/org/points come from `course-src/course.json` and fill the ember programme card in the lesson sidebar, the end-of-lesson pitch (`vfc_programme_strip`, above the pager) and the course-page band.
   - Bylines say "By <brand>" (Settings → brand, "Varsity"), not the WP author.
   - Lesson: course, module_no/title, order, read_time, summary, media_url, is_final, quick_check.
 - `includes/helpers.php`: lesson ordering and modules, media embeds (YouTube-nocookie, Vimeo, Drive, mp4), quick-check parser.

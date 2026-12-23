@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Varsity Free Courses
  * Description:       Free text courses with a one-time lead form, lesson navigation, quick checks and a final assessment, under /free-courses/.
- * Version:           0.7.0
+ * Version:           0.8.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Prakhar Jaiswal
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VFC_VERSION', '0.7.0' );
+define( 'VFC_VERSION', '0.8.0' );
 define( 'VFC_FILE', __FILE__ );
 define( 'VFC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'VFC_URL', plugin_dir_url( __FILE__ ) );
