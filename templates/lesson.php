@@ -93,6 +93,14 @@ while ( have_posts() ) :
 					</div>
 				<?php endif; ?>
 
+				<?php if ( $is_final ) : ?>
+					<div class="vfc-final-lock" hidden>
+						<h2>Finish the course to unlock the assessment</h2>
+						<p class="vfc-final-lock-count"></p>
+						<ul class="vfc-final-lock-list"></ul>
+						<a class="vfc-btn vfc-final-lock-go" href="#">Continue the course</a>
+					</div>
+				<?php endif; ?>
 				<div class="vfc-body entry-content<?php echo $gate ? ' vfc-gated' : ''; ?>">
 					<?php the_content(); ?>
 				</div>

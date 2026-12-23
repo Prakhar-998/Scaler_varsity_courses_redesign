@@ -282,6 +282,27 @@
 		setMeter(meter, total ? done.length / total * 100 : 0);
 		track('lesson_view');
 		if (lesson.dataset.final) {
+			// The assessment opens only after every lesson is marked done (progress lives in this browser).
+			var items = [].slice.call(document.querySelectorAll('.vfc-toc li[data-lesson]'));
+			var left = items.filter(function (li) { return done.indexOf(String(li.dataset.lesson)) === -1; });
+			var editor = document.body.classList.contains('admin-bar');
+			var lock = $('.vfc-final-lock', lesson);
+			if (lock && left.length) {
+				if (editor) {
+					var note = document.createElement('p'); note.className = 'vfc-preview';
+					note.textContent = 'Editor note: learners see a lock here until all ' + items.length + ' lessons are done (' + left.length + ' left in this browser). You see the quiz because you are logged in.';
+					lock.parentNode.insertBefore(note, lock);
+				} else {
+					lesson.classList.add('vfc-final-locked');
+					lock.hidden = false;
+					$('.vfc-final-lock-count', lock).textContent = (items.length - left.length) + ' of ' + items.length + ' lessons done. Complete the ' + (left.length === 1 ? 'last one' : left.length + ' remaining lessons') + ' to take the assessment and earn your certificate.';
+					var ul = $('.vfc-final-lock-list', lock);
+					left.slice(0, 6).forEach(function (li) { var a = li.querySelector('a').cloneNode(true); var x = document.createElement('li'); x.appendChild(a); ul.appendChild(x); });
+					if (left.length > 6) { var more = document.createElement('li'); more.textContent = 'and ' + (left.length - 6) + ' more'; ul.appendChild(more); }
+					$('.vfc-final-lock-go', lock).href = left[0].querySelector('a').href;
+					track('final_locked', { vfc_left: left.length });
+				}
+			}
 			prefillQuizEmail(); document.addEventListener('vfc:unlocked', prefillQuizEmail);
 			// Cached pages carry stale PressPrimer nonces; fetch fresh ones (admin-ajax is never cached).
 			if (cfg.ajaxUrl && window.fetch) {

@@ -17,12 +17,15 @@ function vfc_defaults() {
 		'programme_url'   => '',
 		'programme_label' => 'Explore Varsity programmes',
 		'roles'           => "Student\nWorking professional\nFreelancer / Job seeker\nOther",
-		'consent_text'    => 'I agree that Scaler may contact me by email, phone or WhatsApp about its programs.',
+		'consent_text'    => 'I agree that Scaler and InterviewBit Varsity may contact me by email, phone or WhatsApp about their programs.',
 	);
 }
 
 function vfc_opt( $key ) {
 	$opts = wp_parse_args( get_option( 'vfc_settings', array() ), vfc_defaults() );
+	if ( 'consent_text' === $key && 'I agree that Scaler may contact me by email, phone or WhatsApp about its programs.' === $opts[ $key ] ) {
+		return vfc_defaults()['consent_text']; // saved before v0.3.3 with the old default
+	}
 	return isset( $opts[ $key ] ) ? $opts[ $key ] : null;
 }
 
