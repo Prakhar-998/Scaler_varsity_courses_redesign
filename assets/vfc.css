@@ -560,3 +560,8 @@ html:not(.vfc-unlocked) .vfc-lesson:has(.vfc-gate) .vfc-side .vfc-side-card:has(
 	.vfc-wide .vfc.vfc-lesson { max-width: 1640px; padding-inline: clamp(24px, 2.5vw, 48px); }
 	.vfc-wide .vfc-lesson .vfc-grid { grid-template-columns: minmax(220px, 280px) minmax(0, 800px) minmax(240px, 320px); gap: clamp(32px, 3.5vw, 64px); justify-content: center; }
 }
+
+/* The theme colours submit buttons green; keep ours ember. */
+.vfc button.vfc-btn, .vfc button.vfc-btn[type="submit"] { background: var(--vfc-ember); border-color: var(--vfc-ember); color: #fff !important; border-radius: 0; min-height: 48px; }
+.vfc button.vfc-btn:hover, .vfc button.vfc-btn:focus-visible { background: var(--vfc-ember-2); border-color: var(--vfc-ember-2); }
+.vfc button.vfc-btn:disabled { opacity: .6; cursor: wait; }
