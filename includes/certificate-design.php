@@ -31,13 +31,15 @@ function vfc_brand_attachment( $which ) {
 	$files = array(
 		'logo' => array( 'varsity-logo.png', 'Varsity by InterviewBit logo' ),
 		'mark' => array( 'varsity-mark.png', 'Varsity V mark' ),
+		'bg'   => array( 'cert-bg.jpg', 'Varsity certificate background' ),
 	);
 	if ( ! isset( $files[ $which ] ) ) {
 		return 0;
 	}
 	$saved = (array) get_option( 'vfc_brand_media', array() );
-	if ( ! empty( $saved[ $which ] ) && get_post( (int) $saved[ $which ] ) ) {
-		return (int) $saved[ $which ];
+	$slot  = $which . ':' . substr( (string) md5_file( VFC_DIR . 'assets/img/' . $files[ $which ][0] ), 0, 8 ); // a changed file is imported again
+	if ( ! empty( $saved[ $slot ] ) && get_post( (int) $saved[ $slot ] ) ) {
+		return (int) $saved[ $slot ];
 	}
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -53,7 +55,7 @@ function vfc_brand_attachment( $which ) {
 		return 0;
 	}
 	update_post_meta( $id, '_wp_attachment_image_alt', $files[ $which ][1] );
-	$saved[ $which ] = (int) $id;
+	$saved[ $slot ] = (int) $id;
 	update_option( 'vfc_brand_media', $saved, false );
 	return (int) $id;
 }
@@ -85,39 +87,35 @@ function vfc_cert_layout( $course_id ) {
 			'props' => array( 'shape' => $kind, 'stroke_color' => $stroke, 'stroke_width' => $sw, 'fill_color' => $fill, 'radius' => 0 ) );
 	};
 
+	// Left: the live text. Right: the ribbon, seal and frame come from assets/img/cert-bg.jpg (tools/cert-art.php).
 	$el = array(
-		$shape( 'el_vtopbar1', 0, 0, 842, 10, 'rect', $ember, 0.1, $ember, 1 ),
-		$shape( 'el_vframe01', 22, 30, 798, 543, 'rect', '#ecdcd0', 0.75 ),
-		$text( 'el_vcidlbl1', 546, 58, 240, 12, 'CREDENTIAL ID', 'source-sans-3', 8, $faint, true, 'right' ),
-		$merge( 'el_vcidval1', 546, 72, 240, 16, '{{certificate.credential_id}}', 'source-sans-3', 11, $ink, false, 'right' ),
-		$text( 'el_vtitle01', 121, 156, 600, 16, 'CERTIFICATE OF COMPLETION', 'source-sans-3', 12, $deep, true, 'center' ),
-		$text( 'el_vcertfy1', 121, 186, 600, 18, 'This is to certify that', 'source-sans-3', 13, $muted, false, 'center' ),
-		$merge( 'el_vname001', 71, 210, 700, 54, '{{recipient.full_name}}', 'playfair-display', 40, $ink, true, 'center' ),
-		$shape( 'el_vrule001', 271, 274, 300, 1, 'line', $ember, 1.5 ),
-		$text( 'el_vcompl01', 121, 290, 600, 18, 'has successfully completed the course', 'source-sans-3', 13, $muted, false, 'center' ),
-		$text( 'el_vcourse1', 71, 312, 700, 36, $title, 'playfair-display', 26, $ink, true, 'center' ),
-		$text( 'el_vdesc001', 131, 356, 580, 34, $desc, 'source-sans-3', 11.5, $muted, false, 'center', 1.4 ),
-		$merge( 'el_vissuer1', 166, 468, 230, 22, '{{certificate.issuer_name}}', 'playfair-display', 15, $ink, true, 'center' ),
-		$shape( 'el_vsigln01', 166, 494, 230, 1, 'line', '#cbb8aa', 0.75 ),
-		$text( 'el_vsigcap1', 166, 500, 230, 14, 'Issued by', 'source-sans-3', 9.5, $faint, false, 'center' ),
-		$merge( 'el_vdate001', 446, 468, 230, 22, '{{certificate.issue_date}}', 'playfair-display', 15, $ink, true, 'center' ),
-		$shape( 'el_vdtline1', 446, 494, 230, 1, 'line', '#cbb8aa', 0.75 ),
-		$text( 'el_vdtcap01', 446, 500, 230, 14, 'Date of issue', 'source-sans-3', 9.5, $faint, false, 'center' ),
-		array( 'id' => 'el_vqrcode1', 'type' => 'qr', 'x' => 716, 'y' => 436, 'w' => 70, 'h' => 70, 'z' => 10, 'props' => array( 'dark_color' => $ink, 'light_color' => '' ) ),
-		$text( 'el_vqrcap01', 691, 510, 120, 12, 'Scan to verify', 'source-sans-3', 8.5, $faint, false, 'center' ),
+		$merge( 'el_vdate001', 60, 192, 300, 18, '{{certificate.issue_date}}', 'source-sans-3', 12, $muted ),
+		$merge( 'el_vname001', 60, 212, 500, 54, '{{recipient.full_name}}', 'playfair-display', 36, $ink, true ),
+		$shape( 'el_vrule001', 60, 270, 64, 1, 'line', $ember, 2 ),
+		$text( 'el_vcompl01', 60, 284, 500, 18, 'has successfully completed the course', 'source-sans-3', 13, $muted ),
+		$text( 'el_vcourse1', 60, 304, 500, 36, $title, 'playfair-display', 24, $ink, true ),
+		$text( 'el_vdesc001', 60, 346, 470, 34, $desc, 'source-sans-3', 11.5, $muted, false, 'left', 1.4 ),
+		$merge( 'el_vissuer1', 60, 470, 240, 22, '{{certificate.issuer_name}}', 'playfair-display', 14, $ink, true ),
+		$shape( 'el_vsigln01', 60, 494, 240, 1, 'line', '#cbb8aa', 0.75 ),
+		$text( 'el_vsigcap1', 60, 500, 240, 14, 'Issued by', 'source-sans-3', 9.5, $faint ),
+		$text( 'el_vcidlbl1', 380, 498, 240, 12, 'CREDENTIAL ID', 'source-sans-3', 8, $faint, true, 'right' ),
+		$merge( 'el_vcidval1', 380, 511, 240, 16, '{{certificate.credential_id}}', 'source-sans-3', 11, $ink, false, 'right' ),
+		$text( 'el_vverify1', 380, 530, 240, 14, 'Scan the code to verify this certificate', 'source-sans-3', 9, $faint, false, 'right' ),
+		array( 'id' => 'el_vqrcode1', 'type' => 'qr', 'x' => 638, 'y' => 492, 'w' => 52, 'h' => 52, 'z' => 10, 'props' => array( 'dark_color' => $ink, 'light_color' => '' ) ),
 	);
 
 	$logo = vfc_brand_attachment( 'logo' );
 	if ( $logo ) {
-		$el[] = array( 'id' => 'el_vlogo001', 'type' => 'image', 'x' => 56, 'y' => 54, 'w' => 162, 'h' => 40, 'z' => 10, 'props' => array( 'attachment_id' => $logo, 'fit' => 'contain', 'opacity' => 1 ) );
+		$el[] = array( 'id' => 'el_vlogo001', 'type' => 'image', 'x' => 60, 'y' => 66, 'w' => 190, 'h' => 47, 'z' => 10, 'props' => array( 'attachment_id' => $logo, 'fit' => 'contain', 'opacity' => 1 ) );
 	} else {
-		$el[] = $text( 'el_vlogotx1', 56, 62, 300, 24, 'Varsity by InterviewBit', 'playfair-display', 18, $ink, true );
+		$el[] = $text( 'el_vlogotx1', 60, 76, 300, 24, 'Varsity by InterviewBit', 'playfair-display', 18, $ink, true );
 	}
+	$bg = vfc_brand_attachment( 'bg' );
 
 	return array(
 		'layout_schema_version' => 2,
 		'page'                  => array( 'size' => 'a4', 'orientation' => 'landscape', 'width' => 842, 'height' => 595 ),
-		'background'            => array( 'color' => '#fffdf9', 'attachment_id' => 0 ),
+		'background'            => array( 'color' => '#fffdf9', 'attachment_id' => (int) $bg ),
 		'elements'              => $el,
 	);
 }
@@ -128,7 +126,7 @@ function vfc_cert_is_varsity( $tpl ) {
 		return false;
 	}
 	foreach ( $tpl->layout['elements'] as $e ) {
-		if ( isset( $e['id'] ) && 'el_vtitle01' === $e['id'] ) {
+		if ( isset( $e['id'] ) && 'el_vname001' === $e['id'] ) {
 			return true;
 		}
 	}
