@@ -31,8 +31,8 @@ jobs:
           TAG="${GITHUB_REF_NAME#v}"
           VER=$(grep -m1 -E '^\s*\*\s*Version:' varsity-free-courses.php | awk '{print $NF}')
           [ "$TAG" = "$VER" ] || { echo "Tag $TAG != Version $VER"; exit 1; }
-      - name: Build zip (manual-upload fallback)
-        run: git archive --format=zip --prefix=varsity-free-courses/ -o varsity-free-courses.zip HEAD
+      - name: Build zip (WordPress updater downloads this)
+        run: git archive --format=zip --prefix=Scaler_varsity_courses_redesign/ -o varsity-free-courses.zip HEAD
       - uses: softprops/action-gh-release@v2
         with:
           files: varsity-free-courses.zip
