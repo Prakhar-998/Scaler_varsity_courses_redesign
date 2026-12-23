@@ -55,7 +55,7 @@ return <<<'VFC_COURSE_JSON'
    "Certificate from CEP, IIT Delhi"
   ],
   "seo": {
-   "title": "Free Agentic AI Course with Certificate (2026) | Varsity",
+   "title": "Free Agentic AI Course with Certificate | Varsity",
    "description": "Free agentic AI course: learn the agent loop, tool calling, memory, planning, MCP, multi-agent systems and evaluation, then earn a free certificate.",
    "focus_keyword": "agentic ai course"
   },
