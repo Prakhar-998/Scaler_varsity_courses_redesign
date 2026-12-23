@@ -77,6 +77,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		'lessonId'   => $lesson ? $lesson->ID : 0,
 		'lessonName' => $lesson ? $lesson->post_title : '',
 		'preview'    => vfc_is_live() ? 0 : 1,
+		'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
 	) );
 } );
 

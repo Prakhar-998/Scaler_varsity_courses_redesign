@@ -193,3 +193,18 @@ function vfc_pp_create_assessment( $title, array $questions, array $opts = array
 	}
 	return (int) $quiz_id;
 }
+
+/**
+ * Fresh PressPrimer nonces for cached pages (NitroPack serves the final
+ * assessment from cache; the nonce baked into that HTML expires within a day).
+ * The final lesson's JS swaps these in on load. admin-ajax is never page-cached.
+ */
+function vfc_fresh_nonces() {
+	nocache_headers();
+	wp_send_json_success( array(
+		'quiz'    => wp_create_nonce( 'pressprimer_quiz_nonce' ),
+		'results' => wp_create_nonce( 'pressprimer_quiz_email_results' ),
+	) );
+}
+add_action( 'wp_ajax_vfc_fresh_nonces', 'vfc_fresh_nonces' );
+add_action( 'wp_ajax_nopriv_vfc_fresh_nonces', 'vfc_fresh_nonces' );

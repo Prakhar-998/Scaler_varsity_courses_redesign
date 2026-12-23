@@ -281,7 +281,23 @@
 		var meter = $('.vfc-course-meter', lesson);
 		setMeter(meter, total ? done.length / total * 100 : 0);
 		track('lesson_view');
-		if (lesson.dataset.final) { prefillQuizEmail(); document.addEventListener('vfc:unlocked', prefillQuizEmail); }
+		if (lesson.dataset.final) {
+			prefillQuizEmail(); document.addEventListener('vfc:unlocked', prefillQuizEmail);
+			// Cached pages carry stale PressPrimer nonces; fetch fresh ones (admin-ajax is never cached).
+			if (cfg.ajaxUrl && window.fetch) {
+				fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'action=vfc_fresh_nonces' })
+					.then(function (r) { return r.json(); })
+					.then(function (j) {
+						if (!j || !j.success) return;
+						var apply = function () {
+							if (window.pressprimerQuiz) window.pressprimerQuiz.nonce = j.data.quiz;
+							if (window.pressprimerQuizResults) window.pressprimerQuizResults.nonce = j.data.results;
+						};
+						apply(); setTimeout(apply, 1500); setTimeout(apply, 5000); // in case the quiz script loads late (deferred)
+						document.addEventListener('click', apply, true);
+					}).catch(function () {});
+			}
+		}
 
 		// Mobile contents toggle
 		var toc = $('.vfc-toc'), tbtn = toc && $('.vfc-toc-toggle', toc);
