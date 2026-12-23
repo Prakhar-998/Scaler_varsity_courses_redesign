@@ -31,7 +31,7 @@ while ( have_posts() ) :
 	$mod_no   = vfc_meta( $lid, 'module_no' );
 	?>
 	<div class="vfc-readbar" aria-hidden="true"><span></span></div>
-	<div class="vfc vfc-lesson" data-course="<?php echo esc_attr( $cid ); ?>" data-lesson="<?php echo esc_attr( $lid ); ?>" data-total="<?php echo esc_attr( $n_lessons ); ?>"<?php echo $prev ? ' data-prev="' . esc_url( get_permalink( $prev ) ) . '"' : ''; ?><?php echo $next ? ' data-next="' . esc_url( get_permalink( $next ) ) . '"' : ''; ?>>
+	<div class="vfc vfc-lesson" data-course="<?php echo esc_attr( $cid ); ?>" data-lesson="<?php echo esc_attr( $lid ); ?>" data-total="<?php echo esc_attr( $n_lessons ); ?>"<?php echo $is_final ? ' data-final="1"' : ''; ?><?php echo $prev ? ' data-prev="' . esc_url( get_permalink( $prev ) ) . '"' : ''; ?><?php echo $next ? ' data-next="' . esc_url( get_permalink( $next ) ) . '"' : ''; ?>>
 		<?php vfc_preview_banner(); ?>
 
 		<?php if ( $course ) : ?>

@@ -54,6 +54,30 @@
 	var lead = readJSON('vfc_lead', null);
 	setCertName(lead && lead.name);
 
+	/* Share name + email with the server so the certificate can be issued without a login. */
+	function certCookies(l) {
+		if (!l || !l.email) return;
+		var tail = '; path=/; max-age=2592000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+		document.cookie = 'vfc_cert_name=' + encodeURIComponent(l.name || '') + tail;
+		document.cookie = 'vfc_cert_email=' + encodeURIComponent(l.email) + tail;
+	}
+	certCookies(lead);
+
+	/* Final assessment: prefill PressPrimer's guest email box with the email from our form. */
+	function prefillQuizEmail() {
+		var l = readJSON('vfc_lead', null);
+		if (!l || !l.email) return;
+		var tries = 0, t = setInterval(function () {
+			var el = document.getElementById('ppq-guest-email');
+			if (el && !el.value) {
+				el.value = l.email;
+				el.dispatchEvent(new Event('input', { bubbles: true }));
+				el.dispatchEvent(new Event('change', { bubbles: true }));
+			}
+			if (el || ++tries > 40) clearInterval(t);
+		}, 250);
+	}
+
 	/* Gentle tilt on the course-page certificate (pointer only). */
 	$$('.vfc-cert-tilt').forEach(function (fig) {
 		if (calm || !window.matchMedia('(pointer: fine)').matches) return;
@@ -115,6 +139,7 @@
 	}
 	function unlock(animate) {
 		root.classList.add('vfc-unlocked');
+		try { document.dispatchEvent(new Event('vfc:unlocked')); } catch (e) {}
 		loadMedia();
 		var body = $('.vfc-gated');
 		if (animate && body && !calm) {
@@ -185,6 +210,7 @@
 			send.then(function () {
 				var name = (data.first_name + ' ' + data.last_name).trim();
 				store('vfc_lead', JSON.stringify({ name: name, email: data.email, t: Date.now() }));
+				certCookies({ name: name, email: data.email });
 				document.cookie = 'vfc_unlocked=1; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
 				track('gate_submit', { vfc_role: data.role });
 				setCertName(name);
@@ -255,6 +281,7 @@
 		var meter = $('.vfc-course-meter', lesson);
 		setMeter(meter, total ? done.length / total * 100 : 0);
 		track('lesson_view');
+		if (lesson.dataset.final) { prefillQuizEmail(); document.addEventListener('vfc:unlocked', prefillQuizEmail); }
 
 		// Mobile contents toggle
 		var toc = $('.vfc-toc'), tbtn = toc && $('.vfc-toc-toggle', toc);

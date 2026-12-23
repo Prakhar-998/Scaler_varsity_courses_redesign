@@ -1,0 +1,195 @@
+<?php
+/**
+ * PressPrimer Quiz + PressPrimer Certificate bridge.
+ *
+ * PressPrimer Certificate only awards quiz passes to logged-in users. Our
+ * learners never log in, so when anyone passes a course's final quiz we
+ * issue the certificate ourselves: to the account if logged in, otherwise
+ * as a "one-off" certificate to the learner's name and email (core API,
+ * ppcert_issue_certificate(), PressPrimer Certificate 2.1+). PressPrimer
+ * then generates the PDF, the verification page and the email.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+function vfc_pp_quiz_ready() {
+	return class_exists( 'PressPrimer_Quiz_Quiz' ) && class_exists( 'PressPrimer_Quiz_Question' ) && method_exists( 'PressPrimer_Quiz_Question', 'create_with_content' );
+}
+
+function vfc_pp_cert_ready() {
+	return function_exists( 'ppcert_issue_certificate' );
+}
+
+/** Course whose "PressPrimer quiz ID" matches. */
+function vfc_course_for_quiz( $quiz_id ) {
+	$ids = get_posts( array(
+		'post_type'   => 'vfc_course',
+		'post_status' => array( 'publish', 'private', 'draft' ),
+		'numberposts' => 1,
+		'fields'      => 'ids',
+		'meta_key'    => '_vfc_ppq_quiz_id', // phpcs:ignore WordPress.DB.SlowDBQuery
+		'meta_value'  => (string) absint( $quiz_id ), // phpcs:ignore WordPress.DB.SlowDBQuery
+	) );
+	return $ids ? (int) $ids[0] : 0;
+}
+
+/** Name and email the learner gave in our lead form (sent as cookies by the final-assessment page). */
+function vfc_learner_from_cookies() {
+	$name  = isset( $_COOKIE['vfc_cert_name'] ) ? sanitize_text_field( rawurldecode( wp_unslash( $_COOKIE['vfc_cert_name'] ) ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	$email = isset( $_COOKIE['vfc_cert_email'] ) ? sanitize_email( rawurldecode( wp_unslash( $_COOKIE['vfc_cert_email'] ) ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	return array( 'name' => mb_substr( $name, 0, 120 ), 'email' => $email );
+}
+
+add_action( 'pressprimer_quiz_quiz_passed', 'vfc_issue_certificate_on_pass', 20, 2 );
+
+function vfc_issue_certificate_on_pass( $attempt, $quiz ) {
+	if ( ! vfc_pp_cert_ready() || empty( $quiz->id ) ) {
+		return;
+	}
+	$course_id = vfc_course_for_quiz( $quiz->id );
+	$template  = $course_id ? absint( vfc_meta( $course_id, 'cert_template_id' ) ) : 0;
+	if ( ! $template ) {
+		return;
+	}
+
+	$user_id = ! empty( $attempt->user_id ) ? absint( $attempt->user_id ) : 0;
+	$who     = vfc_learner_from_cookies();
+	$email   = $user_id ? '' : ( ! empty( $attempt->guest_email ) ? sanitize_email( $attempt->guest_email ) : $who['email'] );
+	if ( ! $user_id && ! is_email( $email ) ) {
+		error_log( 'VFC certificate: no email for quiz ' . $quiz->id . ' attempt ' . ( $attempt->id ?? '?' ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+		return;
+	}
+	$name = $who['name'];
+	if ( '' === $name ) {
+		$name = $user_id ? wp_get_current_user()->display_name : ucwords( str_replace( array( '.', '_', '-' ), ' ', strstr( $email, '@', true ) ) );
+	}
+
+	// One certificate per person per course (PressPrimer gives each one-off a new ID, so we de-duplicate).
+	$key    = '_vfc_cert_' . md5( strtolower( $user_id ? 'u' . $user_id : $email ) );
+	$exists = get_post_meta( $course_id, $key, true );
+	if ( $exists ) {
+		return;
+	}
+
+	$args = $user_id
+		? array( 'template_id' => $template, 'recipient_id' => $user_id, 'source_type' => 'manual', 'issued_by' => 0 )
+		: array(
+			'template_id'  => $template,
+			'recipient_id' => 0,
+			'source_type'  => 'one_off',
+			'issued_by'    => 0,
+			'context'      => array( 'recipient' => array( 'name' => $name, 'email' => $email ) ),
+		);
+
+	$result = ppcert_issue_certificate( $args );
+	if ( is_wp_error( $result ) ) {
+		error_log( 'VFC certificate: ' . $result->get_error_code() . ' ' . $result->get_error_message() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+		return;
+	}
+	update_post_meta( $course_id, $key, (int) $result );
+
+	if ( function_exists( 'vfc_log_event' ) ) {
+		vfc_log_event( 'certificate_issued', $course_id );
+	}
+}
+
+/** On the results screen, tell the learner where the certificate went. */
+add_action( 'pressprimer_quiz_results_after_score', function ( $attempt, $quiz ) {
+	if ( empty( $attempt->passed ) || empty( $quiz->id ) ) {
+		return;
+	}
+	$course_id = vfc_course_for_quiz( $quiz->id );
+	if ( ! $course_id || ! vfc_meta( $course_id, 'cert_template_id' ) ) {
+		return;
+	}
+	$email = ! empty( $attempt->guest_email ) ? $attempt->guest_email : vfc_learner_from_cookies()['email'];
+	echo '<div class="vfc-cert-sent"><strong>You passed.</strong> Your certificate is being emailed'
+		. ( $email ? ' to ' . esc_html( $email ) : '' )
+		. '. It includes a verification link you can add to LinkedIn.</div>';
+}, 10, 2 );
+
+/**
+ * Create the final assessment in PressPrimer Quiz:
+ * a question bank with every question, and a dynamic quiz that draws N at random.
+ *
+ * @return int|WP_Error Quiz ID.
+ */
+function vfc_pp_create_assessment( $title, array $questions, array $opts = array() ) {
+	if ( ! vfc_pp_quiz_ready() ) {
+		return new WP_Error( 'vfc_no_ppq', 'PressPrimer Quiz 3.2 or newer is not active.' );
+	}
+	$opts = wp_parse_args( $opts, array( 'question_count' => 20, 'pass_percent' => 70, 'time_limit_minutes' => 30, 'max_attempts' => 0 ) );
+
+	$bank_id = PressPrimer_Quiz_Bank::create( array(
+		'name'        => mb_substr( $title . ' – question bank', 0, 190 ),
+		'description' => 'Created by Varsity Free Courses importer.',
+		'visibility'  => 'private',
+	) );
+	if ( is_wp_error( $bank_id ) ) {
+		return $bank_id;
+	}
+
+	$made = 0;
+	foreach ( $questions as $q ) {
+		$answers = array();
+		foreach ( array_values( $q['options'] ) as $i => $opt ) {
+			$answers[] = array(
+				'id'         => 'a' . ( $i + 1 ),
+				'text'       => esc_html( $opt ),
+				'is_correct' => (int) $q['correct'] === $i,
+				'feedback'   => '',
+				'order'      => $i + 1,
+			);
+		}
+		$why = ! empty( $q['why'] ) ? '<p>' . esc_html( $q['why'] ) . '</p>' : '';
+		$res = PressPrimer_Quiz_Question::create_with_content(
+			array(
+				'type'               => 'mc',
+				'stem'               => '<p>' . esc_html( $q['q'] ) . '</p>',
+				'answers'            => $answers,
+				'feedback_correct'   => $why,
+				'feedback_incorrect' => $why,
+				'bank_ids'           => array( $bank_id ),
+				'source'             => 'import',
+				'status'             => 'published',
+			),
+			array( 'revision_source' => 'addon' )
+		);
+		if ( ! is_wp_error( $res ) ) {
+			$made++;
+		}
+	}
+	if ( ! $made ) {
+		return new WP_Error( 'vfc_no_questions', 'No questions could be created.' );
+	}
+
+	$data = array(
+		'title'              => mb_substr( $title, 0, 190 ),
+		'status'             => 'published',
+		'mode'               => 'timed',
+		'generation_mode'    => 'dynamic',
+		'pass_percent'       => (float) $opts['pass_percent'],
+		'randomize_answers'  => 1,
+		'randomize_questions'=> 1,
+		'access_mode'        => 'guest_required',
+	);
+	if ( $opts['time_limit_minutes'] ) {
+		$data['time_limit_seconds'] = max( 60, (int) $opts['time_limit_minutes'] * 60 );
+	}
+	if ( $opts['max_attempts'] ) {
+		$data['max_attempts'] = (int) $opts['max_attempts'];
+	}
+	$quiz_id = PressPrimer_Quiz_Quiz::create( $data );
+	if ( is_wp_error( $quiz_id ) ) {
+		return $quiz_id;
+	}
+	$rule = PressPrimer_Quiz_Quiz_Rule::create( array(
+		'quiz_id'        => $quiz_id,
+		'bank_id'        => $bank_id,
+		'question_count' => min( $made, (int) $opts['question_count'] ),
+	) );
+	if ( is_wp_error( $rule ) ) {
+		return $rule;
+	}
+	return (int) $quiz_id;
+}

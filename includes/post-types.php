@@ -85,6 +85,46 @@ add_action( 'template_redirect', function () {
 	}
 }, 5 );
 
+/** Lesson slugs only need to be unique within their course (so every course can have /final-assessment/). */
+add_filter( 'wp_unique_post_slug', function ( $slug, $post_id, $status, $type, $parent, $original ) {
+	if ( 'vfc_lesson' !== $type || $slug === $original ) {
+		return $slug;
+	}
+	$course = (int) get_post_meta( $post_id, '_vfc_course', true );
+	if ( ! $course && isset( $_POST['vfc_meta']['course'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		$course = absint( $_POST['vfc_meta']['course'] ); // phpcs:ignore WordPress.Security.NonceVerification
+	}
+	if ( ! $course ) {
+		return $slug;
+	}
+	$clash = get_posts( array(
+		'post_type'    => 'vfc_lesson',
+		'name'         => $original,
+		'post_status'  => 'any',
+		'numberposts'  => 1,
+		'fields'       => 'ids',
+		'post__not_in' => array( (int) $post_id ),
+		'meta_key'     => '_vfc_course', // phpcs:ignore WordPress.DB.SlowDBQuery
+		'meta_value'   => (string) $course, // phpcs:ignore WordPress.DB.SlowDBQuery
+	) );
+	return $clash ? $slug : $original;
+}, 10, 6 );
+
+/** /{base}/{course}/{lesson}/ resolves the lesson inside that course. */
+add_action( 'pre_get_posts', function ( $q ) {
+	if ( is_admin() || ! $q->is_main_query() ) {
+		return;
+	}
+	$cslug = $q->get( 'vfc_course_slug' );
+	if ( ! $cslug || ! $q->get( 'vfc_lesson' ) ) {
+		return;
+	}
+	$course = get_page_by_path( $cslug, OBJECT, 'vfc_course' );
+	if ( $course ) {
+		$q->set( 'meta_query', array( array( 'key' => '_vfc_course', 'value' => (string) $course->ID ) ) );
+	}
+} );
+
 function vfc_force_404() {
 	global $wp_query;
 	$wp_query->set_404();

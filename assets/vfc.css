@@ -277,6 +277,10 @@ html:not(.vfc-unlocked) .vfc-main:has(.vfc-gated) .vfc-after-gate { display: non
 .vfc-side-prog a { color: var(--vfc-ink); font-weight: 600; }
 .vfc-side-prog a:hover { color: var(--vfc-accent); }
 
+/* PressPrimer quiz inside the final lesson */
+.vfc-body .ppq-quiz, .vfc-body [class*="ppq-"] { font-size: 16px; line-height: 1.5; }
+.vfc-cert-sent { margin: 16px 0; padding: 14px 18px; border-radius: 10px; background: #edf6f1; color: #14532d; border: 1px solid #b7dfc6; }
+
 /* Toast */
 .vfc-toast { position: fixed; right: 24px; bottom: 24px; z-index: 99999; transform: translateY(160%); background: var(--vfc-ink); color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; box-shadow: 0 16px 32px -16px rgba(0,0,0,.5); transition: transform .45s var(--vfc-ease), visibility 0s linear .45s; visibility: hidden; pointer-events: none; max-width: calc(100vw - 32px); }
 .vfc-toast.is-shown { transform: translateY(0); visibility: visible; transition: transform .45s var(--vfc-ease); }
