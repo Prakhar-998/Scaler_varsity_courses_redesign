@@ -12,7 +12,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - `_local/` holds old build zips and test files. It's gitignored, never commit it.
 
 ## How a change ships (the main workflow)
-1. Edit and test (`php -l` on changed PHP, `node --check assets/vfc.js`).
+1. Edit and test (`php -l` on changed PHP, `node --check assets/vfc.js`; `tests/updater/run.sh` if you touched the updater).
 2. Bump the version in **both** places in `varsity-free-courses.php`: the `Version:` header and `VFC_VERSION`. Patch for style fixes (0.4.0 → 0.4.1), minor for features.
 3. Commit, then `git tag vX.Y.Z && git push origin main --tags`.
 4. GitHub Actions (`.github/workflows/ci.yml`) lints, checks the tag matches the Version header, and attaches `varsity-free-courses.zip` to a release. The zip folder must be `Scaler_varsity_courses_redesign/`, because that's the folder name on the live site.
@@ -55,8 +55,10 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - Updates the course and lessons in place, sets Yoast fields.
   - Creates the PressPrimer quiz once only. "Replace the quiz questions" builds a new bank and points the quiz's rule at it; the old bank stays for past attempts. Skipped if the questions hash (`_vfc_ppq_questions_hash`) is unchanged.
 - `includes/updater.php`: GitHub release updater and the Free Courses → Updates page.
-  - `vfc_gh_download()` (priority 1 on `upgrader_pre_download`) fetches the private asset, strips any Authorization header from the signed redirect, checks the file starts with `PK`, and records the result in option `vfc_gh_download`, shown on the Updates page.
-  - An update is run by the *installed* version's code, so a fix to the download code only helps from the next update after it's installed. 0.4.0's download failed with PCLZIP_ERR_BAD_FORMAT; 0.5.1 was installed by hand to get past it.
+  - `vfc_gh_download()` hooks `upgrader_pre_download` at `PHP_INT_MAX - 10`, *after* other plugins. Git Updater (installed on the live site) has a hook that always returns `false`, which threw away our download when we ran first (0.5.1–0.6.1); WordPress then fetched the asset URL itself, got JSON, and failed with PCLZIP_ERR_BAD_FORMAT. Don't move it earlier.
+  - It strips any Authorization header from the signed storage redirect, opens the zip with the same library WordPress will use, and records each step in option `vfc_gh_download` (shown on the Updates page: download, "Handed to WordPress", "Before unzip").
+  - An update is run by the *installed* version's code, so updater fixes only take effect from the update after they're installed.
+  - `tests/updater/run.sh` installs this checkout in a throwaway WordPress (SQLite) and updates it to a fake next release through the real upgrader, with GitHub mocked, with and without Git Updater, using ZipArchive and PclZip. CI runs it; no release is built unless it passes. Locally: `PHP=/path/to/php tests/updater/run.sh` (needs PHP with zip and pdo_sqlite).
 - `templates/hub.php`, `course.php`, `lesson.php`: page templates. A theme can override them in `varsity-free-courses/`.
 - `assets/vfc.css`, `assets/vfc.js`:
   - Lead gate: the first `gate_after` blocks are visible, the rest unlock with `html.vfc-unlocked` (localStorage `vfc_lead` plus cookie `vfc_unlocked`).

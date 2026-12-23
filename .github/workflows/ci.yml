@@ -18,8 +18,22 @@ jobs:
       - name: JS syntax check
         run: node --check assets/vfc.js
 
+  update-test:
+    # Installs this version in a throwaway WordPress and updates it to a fake
+    # next release through the real upgrader, with and without Git Updater.
+    # A release is only built if WordPress can actually install it as an update.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: zip, pdo_sqlite, sqlite3
+      - name: Update test (tests/updater/run.sh)
+        run: tests/updater/run.sh
+
   release:
-    needs: lint
+    needs: [lint, update-test]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:

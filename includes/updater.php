@@ -82,12 +82,21 @@ add_filter( 'update_plugins_github.com', function ( $update, $plugin_data, $plug
  * storage URL that rejects an Authorization header, so: ask GitHub with the
  * token, then fetch the redirect target with no Authorization header at all,
  * even if another plugin (Git Updater is installed on the site) tries to add
- * one. Priority 1 so we run before other plugins' download hooks. The file is
- * checked to be a real zip before WordPress unpacks it, and every attempt is
- * recorded for Free Courses → Updates.
+ * one.
+ *
+ * Runs late (PHP_INT_MAX - 10), after other plugins' download hooks: Git
+ * Updater's hook returns false unconditionally, which threw away our download
+ * when we ran first (0.5.1–0.6.1), so WordPress fetched the asset URL itself
+ * and got JSON instead of a zip (PCLZIP_ERR_BAD_FORMAT). If an earlier hook
+ * already produced a valid zip, we keep it. The file is checked to be a real
+ * zip before WordPress unpacks it, and every attempt is recorded for
+ * Free Courses → Updates.
  */
 function vfc_gh_download( $reply, $package ) {
-	if ( false !== $reply || 0 !== strpos( (string) $package, 'https://api.github.com/repos/' . VFC_GH_REPO . '/releases/assets/' ) ) {
+	if ( 0 !== strpos( (string) $package, 'https://api.github.com/repos/' . VFC_GH_REPO . '/releases/assets/' ) ) {
+		return $reply;
+	}
+	if ( is_string( $reply ) && file_exists( $reply ) && true === vfc_zip_check( $reply ) ) {
 		return $reply;
 	}
 	unset( $GLOBALS['vfc_gh_tmp'] );
@@ -175,7 +184,7 @@ function vfc_gh_download( $reply, $package ) {
 	), false );
 	return $tmp;
 }
-add_filter( 'upgrader_pre_download', 'vfc_gh_download', 1, 2 );
+add_filter( 'upgrader_pre_download', 'vfc_gh_download', PHP_INT_MAX - 10, 2 );
 
 /**
  * True if the file opens as a complete zip, else a short reason.

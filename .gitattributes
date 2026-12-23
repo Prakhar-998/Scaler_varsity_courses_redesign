@@ -6,3 +6,4 @@
 /courses/*.json export-ignore
 /course-src     export-ignore
 CLAUDE.md export-ignore
+/tests          export-ignore
