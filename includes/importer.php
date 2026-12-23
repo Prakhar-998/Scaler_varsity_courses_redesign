@@ -21,22 +21,27 @@ function vfc_render_import_page() {
 	}
 	$report = null;
 	if ( isset( $_POST['vfc_import_nonce'] ) && wp_verify_nonce( sanitize_key( $_POST['vfc_import_nonce'] ), 'vfc_import' ) ) {
-		$raw = '';
+		$raw     = '';
+		$bundled = vfc_bundled_courses();
+		$pick    = isset( $_POST['vfc_bundled'] ) ? sanitize_file_name( wp_unslash( $_POST['vfc_bundled'] ) ) : '';
 		if ( ! empty( $_FILES['vfc_json']['tmp_name'] ) && is_uploaded_file( $_FILES['vfc_json']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 			$raw = file_get_contents( $_FILES['vfc_json']['tmp_name'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.WP.AlternativeFunctions
+		} elseif ( $pick && isset( $bundled[ $pick ] ) ) {
+			$raw = include $bundled[ $pick ];
 		}
 		$data = json_decode( (string) $raw, true );
 		$report = is_array( $data )
 			? vfc_import_course( $data, array(
-				'status'      => empty( $_POST['vfc_publish'] ) ? 'draft' : 'publish',
-				'create_quiz' => ! empty( $_POST['vfc_quiz'] ),
+				'status'            => empty( $_POST['vfc_publish'] ) ? 'draft' : 'publish',
+				'create_quiz'       => ! empty( $_POST['vfc_quiz'] ),
+				'replace_questions' => ! empty( $_POST['vfc_replace_questions'] ),
 			) )
 			: new WP_Error( 'vfc_bad_json', 'That file is not valid course JSON.' );
 	}
 	?>
 	<div class="wrap">
 		<h1>Import course</h1>
-		<p>Upload a course JSON file. Lessons are created in order; importing the same course again updates its text and keeps the existing quiz.</p>
+		<p>Import a course that ships with the plugin, or upload a course JSON file. Lessons are created in order. Importing the same course again updates its text in place and keeps the existing quiz, unless you tick "Replace the quiz questions" below.</p>
 		<?php if ( is_wp_error( $report ) ) : ?>
 			<div class="notice notice-error"><p><?php echo esc_html( $report->get_error_message() ); ?></p></div>
 		<?php elseif ( is_array( $report ) ) : ?>
@@ -45,13 +50,44 @@ function vfc_render_import_page() {
 		<?php endif; ?>
 		<form method="post" enctype="multipart/form-data">
 			<?php wp_nonce_field( 'vfc_import', 'vfc_import_nonce' ); ?>
-			<p><input type="file" name="vfc_json" accept=".json,application/json" required></p>
+			<?php $bundled = vfc_bundled_courses(); ?>
+			<?php if ( $bundled ) : ?>
+				<p><label for="vfc_bundled"><strong>Course in this plugin version (<?php echo esc_html( VFC_VERSION ); ?>)</strong></label><br>
+				<select name="vfc_bundled" id="vfc_bundled">
+					<?php foreach ( $bundled as $key => $path ) : ?>
+						<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $key . ' (built ' . wp_date( 'j M Y, H:i', filemtime( $path ) ) . ')' ); ?></option>
+					<?php endforeach; ?>
+				</select></p>
+				<p><label for="vfc_json">Or upload a JSON file instead (used if you choose one)</label><br>
+			<?php else : ?>
+				<p>
+			<?php endif; ?>
+			<input type="file" name="vfc_json" id="vfc_json" accept=".json,application/json" <?php echo $bundled ? '' : 'required'; ?>></p>
 			<p><label><input type="checkbox" name="vfc_publish" value="1" checked> Publish now (still hidden from visitors while Free Courses is in preview mode)</label></p>
 			<p><label><input type="checkbox" name="vfc_quiz" value="1" <?php checked( vfc_pp_quiz_ready() ); ?> <?php disabled( ! vfc_pp_quiz_ready() ); ?>> Create the final assessment in PressPrimer Quiz<?php echo vfc_pp_quiz_ready() ? '' : ' (PressPrimer Quiz 3.2+ not active)'; ?></label></p>
+			<?php if ( vfc_pp_quiz_ready() ) : ?>
+				<p><label><input type="checkbox" name="vfc_replace_questions" value="1"> Replace the quiz questions with the ones in this file</label><br>
+				<span class="description">Only if the course already has a quiz. A new question bank is made and the quiz switches to it; the old bank stays, so past attempts and certificates keep working. Nothing happens if the questions haven't changed.</span></p>
+			<?php endif; ?>
 			<?php submit_button( 'Import course' ); ?>
 		</form>
 	</div>
 	<?php
+}
+
+/**
+ * Course files shipped inside the plugin: courses/<slug>.php, each returning
+ * the course JSON as a string (PHP, so the answer key can't be read from the
+ * web the way a .json file in the plugin folder could).
+ *
+ * @return array file name => absolute path.
+ */
+function vfc_bundled_courses() {
+	$out = array();
+	foreach ( (array) glob( VFC_DIR . 'courses/*.php' ) as $path ) {
+		$out[ basename( $path ) ] = $path;
+	}
+	return $out;
 }
 
 /** Quick-check array → the text format the lesson field uses. */
@@ -197,10 +233,26 @@ function vfc_import_course( array $d, array $opts ) {
 			} else {
 				$quiz_id = $res;
 				update_post_meta( $cid, '_vfc_ppq_quiz_id', (string) $quiz_id );
+				update_post_meta( $cid, '_vfc_ppq_questions_hash', vfc_pp_questions_hash( $f['quiz']['questions'] ) );
 				$log[] = 'Created PressPrimer quiz #' . $quiz_id . ' with ' . count( $f['quiz']['questions'] ) . ' questions in its bank (' . min( count( $f['quiz']['questions'] ), (int) ( $f['quiz']['question_count'] ?? 20 ) ) . ' per attempt).';
 			}
+		} elseif ( $quiz_id && ! empty( $opts['replace_questions'] ) && ! empty( $f['quiz']['questions'] ) ) {
+			$hash = vfc_pp_questions_hash( $f['quiz']['questions'] );
+			if ( vfc_meta( $cid, 'ppq_questions_hash' ) === $hash ) {
+				$log[] = 'Quiz #' . $quiz_id . ' already has these questions. Nothing changed.';
+			} else {
+				$res = vfc_pp_replace_questions( $quiz_id, $f['quiz']['title'] ?? ( $c['title'] . ' final assessment' ), $f['quiz']['questions'], $f['quiz'] );
+				if ( is_wp_error( $res ) ) {
+					$log[] = 'Quiz questions not replaced: ' . $res->get_error_message();
+				} else {
+					list( $new_bank, $made, $old_bank ) = $res;
+					update_post_meta( $cid, '_vfc_ppq_questions_hash', $hash );
+					$log[] = 'Quiz #' . $quiz_id . ' now uses question bank #' . $new_bank . ' (' . $made . ' questions, ' . min( $made, (int) ( $f['quiz']['question_count'] ?? 20 ) ) . ' per attempt).'
+						. ( $old_bank ? ' The old bank #' . $old_bank . ' is untouched; delete it in PressPrimer once you are happy.' : '' );
+				}
+			}
 		} elseif ( $quiz_id ) {
-			$log[] = 'Kept existing PressPrimer quiz #' . $quiz_id . '.';
+			$log[] = 'Kept existing PressPrimer quiz #' . $quiz_id . ' and its questions.';
 		}
 		$content = wp_kses_post( $f['content'] ?? '' );
 		if ( $quiz_id ) {

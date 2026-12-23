@@ -8,103 +8,97 @@ keyword: what is agentic ai
 ---
 ## Agentic AI in one sentence
 
-**Agentic AI** is AI that works towards a goal on its own: it decides the next step, takes an action with a tool, looks at the result and repeats until the job is done or it needs help.
+**Agentic AI** is AI that works towards a goal by itself. It picks the next step, carries it out with a tool, looks at what happened, and keeps going until the job is done or it gets stuck and asks for help.
 
-The word "agentic" comes from *agency*, the ability to act. A system has agency when it chooses its own actions instead of following a script written in advance.
+The word comes from *agency*, the ability to act. A program has agency when it chooses what to do next instead of following steps someone wrote down in advance. That one difference, who chooses the steps, is what the rest of this course is about.
 
 ## Chatbot, workflow or agent?
 
-Three kinds of LLM application look similar from the outside but behave very differently.
+Most products sold as "AI agents" are one of three things, and from the outside they can look identical. The way to tell them apart is to ask who decides what happens next.
 
 | | Chatbot | Workflow | Agent |
 |---|---|---|---|
-| Who decides the steps | The user, one message at a time | The developer, in code | The model, at run time |
-| Uses tools | Rarely | Yes, in a fixed order | Yes, chosen as needed |
-| Number of model calls | One per message | A known number | Varies with the task |
-| Good for | Questions and drafting | Repeatable processes | Open-ended, multi-step tasks |
+| Who decides the steps | The user, one message at a time | The developer, in code | The model, while it runs |
+| Uses tools | Rarely | Yes, in a fixed order | Yes, picked as needed |
+| Number of model calls | One per message | Known in advance | Depends on the task |
+| Good for | Questions and drafting | Repeatable processes | Messy, multi-step tasks |
 
-A **chatbot** answers. You ask "What is our refund policy?" and it replies.
+Take a food delivery app's support desk. A **chatbot** answers "What is your refund policy?" and that's the end of it. A **workflow** handles every complaint the same way: read the message, classify it as late, missing or wrong item, fetch the order, draft a reply. An LLM might do the classifying and the drafting, but the order of steps is fixed in code, and it never changes.
 
-A **workflow** runs steps the developer fixed in advance. For example: read the support ticket, classify it, look up the order, draft a reply. The LLM may do the classifying and drafting, but the order of steps never changes.
-
-An **agent** gets a goal and chooses its own path. Given "Sort out this customer's delayed order", it might look up the order, see that the courier lost it, check stock, create a replacement shipment and draft an apology, or it might decide a refund is better. The steps depend on what it finds.
+Now give an **agent** the goal "Sort out this customer's missing order." It might fetch the order and see the rider marked it delivered at 9:42 pm. It checks the rider's GPS trail, finds they were two kilometres away at the time, and decides the order was never delivered. Then it refunds the amount and flags the rider's account for review. With a different customer, it might find the order was left with the building's security guard and just tell them so. Nobody wrote "check the GPS trail" into the code. The agent decided to, based on what it found.
 
 ## A worked example
 
-Imagine you ask an agent: "Book me the cheapest flight from Delhi to Bengaluru next Friday morning."
+Say you ask an agent: "Book me the cheapest flight from Delhi to Bengaluru next Friday, arriving before noon."
 
-1. The agent decides it needs flight data and calls a **search_flights** tool with the date and cities.
-2. It reads the results, notices two flights are cheapest but one lands after noon, and filters to morning arrivals.
-3. It calls a **get_fare_rules** tool to check baggage on the cheaper option.
-4. It asks you to confirm before calling **book_flight**, because booking costs money.
-5. After you confirm, it books and returns the confirmation.
+1. It calls a `search_flights` tool with the date and cities.
+2. The two cheapest results are ₹200 apart, but the cheaper one lands at 12:40 pm, so it drops that one.
+3. It calls `get_fare_rules` on the remaining option and sees there's no free check-in baggage. It notes this for you.
+4. Before calling `book_flight`, it stops and asks you to confirm, because booking spends your money.
+5. You say yes. It books and sends you the PNR.
 
-No developer wrote "check baggage after filtering". The agent chose that step because of what it saw. That choice is what makes it agentic.
+Step 3 is the interesting one. You never asked about baggage. The agent checked because a cheap fare with no baggage often isn't the cheapest once you add a bag, and it knew that was worth flagging. Choosing a step nobody scripted is what makes it agentic.
 
-## The parts of an agent
+## What an agent is made of
 
-Almost every agent, however complex, has the same five parts:
+Strip away the branding and almost every agent has the same five parts.
 
-- **A model** (usually an LLM) that reads the situation and decides what to do next.
-- **Instructions**: a system prompt describing the goal, the rules and the tone.
-- **Tools**: functions the agent can call, such as search, a database query, sending an email or running code.
-- **Memory**: what the agent knows about the task so far, and anything it should remember across sessions.
-- **A loop and limits**: the code that keeps calling the model until the task is done, plus stopping rules such as a maximum number of steps or a spending cap.
+The **model**, usually an LLM, reads the situation and decides what to do next. It's the only part that "thinks", and it can't do anything by itself.
 
-You will build each of these in this course.
+The **instructions**, written in a system prompt, tell it the goal, the rules ("never refund more than ₹2,000 without approval") and how to talk to people.
 
-## The autonomy spectrum
+The **tools** are functions the model can ask your code to run: search the order database, send a WhatsApp message, run a SQL query. The model never runs them directly. It asks, your code runs them, and the result goes back to the model.
 
-Agency is not on or off. It is a dial.
+**Memory** is what the agent knows so far: what's happened in this task, and sometimes facts saved from earlier ones, like a customer's preferred language.
 
-1. **Suggest**: the AI proposes an action and a person does it.
-2. **Act with approval**: the AI prepares the action and a person approves it.
-3. **Act within limits**: the AI acts on its own for low-risk steps and asks for approval on risky ones.
-4. **Fully autonomous**: the AI acts on its own end to end.
+The **loop and its limits** is the plain code that keeps calling the model until the task is done. It also enforces the stopping rules: a maximum number of steps, a time limit, a spending cap. Beginners leave this part out, and their agents run in circles until something breaks.
 
-Most useful business agents sit at levels 2 and 3. Full autonomy is rare, because mistakes are expensive and hard to undo. A good rule: **the cost of a wrong action decides how much autonomy you give.** Reading a document is cheap to get wrong; sending money is not.
+You'll build each of these yourself over the next few lessons.
 
-## Where agents are used today
+## How much should it do alone?
 
-- **Customer support**: resolving tickets by looking up orders, issuing refunds within limits and escalating the rest.
-- **Software development**: coding agents that read a codebase, edit files, run tests and fix failures.
-- **Research and analysis**: agents that search, read sources and write a summary with citations.
-- **Operations**: reconciling invoices, updating CRM records, triaging alerts.
-- **Data work**: writing and running SQL queries, then explaining the result.
+Agency isn't on or off. It works more like a dial with four settings:
 
-## When not to build an agent
+1. **Suggest**: the AI proposes an action and a person carries it out.
+2. **Act with approval**: the AI prepares the action and a person clicks approve.
+3. **Act within limits**: the AI handles low-risk steps alone and asks before risky ones.
+4. **Fully autonomous**: the AI does everything end to end.
 
-Agents are slower and more expensive than a single model call, and they are harder to test because the path changes from run to run. Before you build one, ask:
+Most agents that are actually in production sit at settings 2 or 3. The rule for picking a setting is simple: **the more a wrong action costs, and the harder it is to undo, the less the agent should do alone.** Reading a document wrong costs a few seconds. Sending ₹40,000 to the wrong account costs a lot more, and you might never get it back.
 
-- **Can a fixed workflow do it?** If the steps are always the same, a workflow is cheaper, faster and easier to debug.
-- **Can one good prompt do it?** Many "agent" ideas are a single call with good context.
-- **Can you check the result?** If you cannot tell whether the agent succeeded, you cannot improve it.
+## Where you'll find agents today
 
-Start with the simplest thing that works and add agency only where the task really varies.
+The strongest use so far is in **software development**. Coding agents read a codebase, edit files, run the tests and fix what fails, all in a loop. Running the tests tells the agent right away whether it got the change right, which is a big part of why these agents work well.
 
-## Key takeaways
+**Customer support** is the other big one: looking up orders, issuing refunds below a set amount and passing the rest to a person. You'll also see agents doing **research** (search, read, summarise with citations), **operations** work such as matching invoices to payments or cleaning up CRM records, and **data analysis**, where the agent writes a SQL query, runs it, checks the result looks sensible and explains it.
 
-- Agentic AI chooses its own next step towards a goal, using tools and checking results.
-- Chatbots answer, workflows follow fixed steps, agents decide the steps at run time.
-- Every agent has a model, instructions, tools, memory and a loop with limits.
-- Autonomy is a dial; match it to how costly a mistake would be.
-- Use the simplest design that works. Many tasks do not need an agent.
+## When you shouldn't build one
+
+Agents are slower and more expensive than a single model call. They're also harder to test, because the same input can take a different path on Tuesday than it did on Monday. A lot of "agent" projects would have been better off as something simpler.
+
+Before you build one, ask three questions. If the steps are the same every time, a workflow will be cheaper, faster and far easier to debug. If one well-written prompt with the right context can do the job, you don't need a loop at all. And if you can't tell whether the agent succeeded, you won't be able to improve it, so sort out how you'll measure success first.
+
+Start with the simplest thing that works, and add agency only where the task genuinely varies.
+
+## Try this before the next lesson
+
+Pick a task you do every week at work or college, such as filing expenses, preparing for a weekly review or answering the same student questions. Write down the steps you take. Then mark each step as *always the same* or *depends on what I find*. If almost everything is "always the same", that task needs a workflow. If many steps depend on what you find, it's a candidate for an agent. Keep the list: you'll come back to it in lesson 7.
 
 === quick check
-Q: What makes a system "agentic" rather than a fixed workflow?
-- It uses a larger language model
-* The model chooses the next step at run time based on what it finds
-- It runs on a schedule
-> In a workflow the developer fixes the steps in advance. In an agent, the model decides them as it goes.
+Q: A support bot always classifies the ticket, looks up the order, then drafts a reply, and an LLM does the classifying. What is it?
+- An agent, because an LLM makes decisions inside it
+* A workflow, because the steps are fixed in code
+- A chatbot, because it ends by writing a reply
+> Using an LLM doesn't make something an agent. The developer fixed the order of steps, so it's a workflow.
 
-Q: Which task is the best fit for a fixed workflow instead of an agent?
-- Investigating why a customer's order went missing
-* Classifying every new ticket and routing it to one of five teams
-- Researching a new market and writing a report
-> When the steps are always the same, a workflow is cheaper, faster and easier to test.
+Q: An agent can refund customers. Which should mainly decide whether refunds need a person's approval?
+- How accurate the model is on public tests
+- How many refunds the team processes daily
+* How costly and hard to undo a wrong refund is
+> Autonomy should match the cost of a mistake. A wrong refund costs the same whatever the model's test score.
 
-Q: Which part of an agent stops it running forever or overspending?
-- The system prompt
-- The memory
-* The loop and its limits, such as a maximum number of steps
-> Stopping rules live in the loop code: step limits, time limits and cost caps.
+Q: Which part of an agent stops it running in circles or overspending?
+* The loop, with its step, time and cost limits
+- The system prompt, telling it to stop when done
+- The memory, which records how far it has got
+> Stopping rules are enforced in the loop's code. A prompt can ask the model to stop, but only code can make sure it does.

@@ -79,6 +79,43 @@ def parse(path):
     return meta, body, qc.strip()
 
 
+def qc_items(qc):
+    """(question, options, correct index) for each question in a quick-check block."""
+    items = []
+    for blk in re.split(r'\n\s*\n', qc.strip()):
+        lines = blk.strip().split('\n')
+        q = next((l[2:].strip() for l in lines if l.startswith('Q:')), '')
+        opts = [l for l in lines if l[:2] in ('- ', '* ')]
+        if q and opts:
+            items.append((q, [o[2:].strip() for o in opts], next(i for i, o in enumerate(opts) if o.startswith('* '))))
+    return items
+
+
+def audit(items, label):
+    """Catch answer keys you can guess without knowing the material.
+
+    Fails when the right option is the longest too often, when one letter holds
+    too many right answers, or when one right option is much longer than the
+    wrong ones. Returns a list of problems (empty if fine).
+    """
+    if not items:
+        return []
+    problems, n = [], len(items)
+    longest = sum(1 for _, o, c in items if len(o[c]) > max(len(x) for i, x in enumerate(o) if i != c))
+    if longest / n > 0.30:
+        problems.append(f"{label}: right answer is the longest option in {longest}/{n} questions (max 30%)")
+    k = max(len(o) for _, o, _ in items)
+    pos = [c for _, _, c in items]
+    top = max(set(pos), key=pos.count)
+    if n >= 8 and pos.count(top) / n > 1 / k + 0.15:
+        problems.append(f"{label}: {pos.count(top)}/{n} right answers are option {'ABCDEF'[top]}")
+    for q, o, c in items:
+        wrong = [len(x) for i, x in enumerate(o) if i != c]
+        if len(o[c]) > 1.3 * sum(wrong) / len(wrong):
+            problems.append(f"{label}: right answer much longer than the others in \"{q[:60]}\"")
+    return problems
+
+
 def words(md):
     return len(re.findall(r'\w+', md))
 
@@ -87,11 +124,13 @@ def main():
     spec = json.load(open(os.path.join(HERE, 'course.json'), encoding='utf-8'))
     modules = []
     total = 0
+    qc_all = []
     for mod in spec['modules']:
         lessons = []
         for fn in mod['files']:
             meta, body, qc = parse(os.path.join(HERE, 'lessons', fn))
             w = words(body); total += w
+            qc_all += qc_items(qc)
             lessons.append({
                 'title': meta['title'], 'slug': meta['slug'],
                 'read_time': f"{max(4, round(w / 200))} min read",
@@ -107,9 +146,26 @@ def main():
     f = spec['final']
     f['content'] = blocks(f['content_md']); del f['content_md']
     f['quiz']['questions'] = json.load(open(os.path.join(HERE, 'questions.json'), encoding='utf-8'))
+
+    # The final assessment must pass the audit. Quick checks only warn until
+    # every lesson has been rewritten; then move them into `errors` too.
+    errors = audit([(x['q'], x['options'], x['correct']) for x in f['quiz']['questions']], 'questions.json')
+    warnings = audit(qc_all, 'quick checks')
+    for w in warnings:
+        print('WARNING ' + w, file=sys.stderr)
+    if errors:
+        print('\n'.join('ERROR ' + e for e in errors), file=sys.stderr)
+        sys.exit('Build stopped: fix the answer options above.')
     out = {'course': c, 'modules': modules, 'final': f}
-    dst = os.path.join(HERE, 'agentic-ai-course.json')
+    dst = os.path.join(HERE, '..', 'courses', 'agentic-ai-course.json')
     json.dump(out, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    # Same course as PHP, shipped in the plugin zip for Import course's
+    # "course in this plugin version" option. Opened from the web it prints
+    # nothing, so the answer key stays private (the .json is kept out of the zip).
+    raw = json.dumps(out, ensure_ascii=False, indent=1)
+    assert '\nVFC_COURSE_JSON' not in raw
+    php = "<?php\n// Built by course-src/build.py. Do not edit.\ndefined( 'ABSPATH' ) || exit;\nreturn <<<'VFC_COURSE_JSON'\n" + raw + "\nVFC_COURSE_JSON;\n"
+    open(os.path.splitext(dst)[0] + '.php', 'w', encoding='utf-8').write(php)
     print(f"total {total} words, {len(f['quiz']['questions'])} assessment questions -> {dst}", file=sys.stderr)
 
 

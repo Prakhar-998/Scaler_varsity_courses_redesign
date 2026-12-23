@@ -109,19 +109,26 @@ add_action( 'pressprimer_quiz_results_after_score', function ( $attempt, $quiz )
 }, 10, 2 );
 
 /**
- * Create the final assessment in PressPrimer Quiz:
- * a question bank with every question, and a dynamic quiz that draws N at random.
- *
- * @return int|WP_Error Quiz ID.
+ * Fingerprint of a question list, stored on the course so a re-import with
+ * unchanged questions doesn't build a second bank.
  */
-function vfc_pp_create_assessment( $title, array $questions, array $opts = array() ) {
-	if ( ! vfc_pp_quiz_ready() ) {
-		return new WP_Error( 'vfc_no_ppq', 'PressPrimer Quiz 3.2 or newer is not active.' );
-	}
-	$opts = wp_parse_args( $opts, array( 'question_count' => 20, 'pass_percent' => 70, 'time_limit_minutes' => 30, 'max_attempts' => 0 ) );
+function vfc_pp_questions_hash( array $questions ) {
+	return md5( wp_json_encode( array_map( function ( $q ) {
+		return array( $q['q'] ?? '', array_values( $q['options'] ?? array() ), (int) ( $q['correct'] ?? 0 ), $q['why'] ?? '' );
+	}, array_values( $questions ) ) ) );
+}
 
+/**
+ * A new private question bank holding every question.
+ *
+ * PressPrimer grades by answer index, so the correct flag follows the
+ * position in `options`.
+ *
+ * @return array|WP_Error array( bank_id, number of questions created ).
+ */
+function vfc_pp_create_bank( $title, array $questions ) {
 	$bank_id = PressPrimer_Quiz_Bank::create( array(
-		'name'        => mb_substr( $title . ' – question bank', 0, 190 ),
+		'name'        => mb_substr( $title . ' – question bank ' . wp_date( 'Y-m-d H:i' ), 0, 190 ),
 		'description' => 'Created by Varsity Free Courses importer.',
 		'visibility'  => 'private',
 	) );
@@ -162,6 +169,26 @@ function vfc_pp_create_assessment( $title, array $questions, array $opts = array
 	if ( ! $made ) {
 		return new WP_Error( 'vfc_no_questions', 'No questions could be created.' );
 	}
+	return array( (int) $bank_id, $made );
+}
+
+/**
+ * Create the final assessment in PressPrimer Quiz:
+ * a question bank with every question, and a dynamic quiz that draws N at random.
+ *
+ * @return int|WP_Error Quiz ID.
+ */
+function vfc_pp_create_assessment( $title, array $questions, array $opts = array() ) {
+	if ( ! vfc_pp_quiz_ready() ) {
+		return new WP_Error( 'vfc_no_ppq', 'PressPrimer Quiz 3.2 or newer is not active.' );
+	}
+	$opts = wp_parse_args( $opts, array( 'question_count' => 20, 'pass_percent' => 70, 'time_limit_minutes' => 30, 'max_attempts' => 0 ) );
+
+	$bank = vfc_pp_create_bank( $title, $questions );
+	if ( is_wp_error( $bank ) ) {
+		return $bank;
+	}
+	list( $bank_id, $made ) = $bank;
 
 	$data = array(
 		'title'              => mb_substr( $title, 0, 190 ),
@@ -192,6 +219,54 @@ function vfc_pp_create_assessment( $title, array $questions, array $opts = array
 		return $rule;
 	}
 	return (int) $quiz_id;
+}
+
+/**
+ * Swap an existing quiz's questions for a new set.
+ *
+ * Builds a new bank and points the quiz's rule at it. The old bank and its
+ * questions are left alone, because past attempts and issued certificates
+ * still refer to them; delete the old bank by hand once you're happy.
+ *
+ * @return array|WP_Error array( new bank ID, questions created, old bank ID ).
+ */
+function vfc_pp_replace_questions( $quiz_id, $title, array $questions, array $opts = array() ) {
+	if ( ! vfc_pp_quiz_ready() || ! class_exists( 'PressPrimer_Quiz_Quiz_Rule' ) ) {
+		return new WP_Error( 'vfc_no_ppq', 'PressPrimer Quiz 3.2 or newer is not active.' );
+	}
+	if ( ! PressPrimer_Quiz_Quiz::get( (int) $quiz_id ) ) {
+		return new WP_Error( 'vfc_no_quiz', 'PressPrimer quiz #' . (int) $quiz_id . ' no longer exists.' );
+	}
+	$count = (int) ( $opts['question_count'] ?? 20 );
+	$rules = PressPrimer_Quiz_Quiz_Rule::get_for_quiz( (int) $quiz_id );
+	if ( count( $rules ) > 1 ) {
+		return new WP_Error( 'vfc_many_rules', 'Quiz #' . (int) $quiz_id . ' draws from more than one bank, so it was changed outside the importer. Questions left as they are.' );
+	}
+
+	$bank = vfc_pp_create_bank( $title, $questions );
+	if ( is_wp_error( $bank ) ) {
+		return $bank;
+	}
+	list( $bank_id, $made ) = $bank;
+
+	if ( $rules ) {
+		$rule                 = $rules[0];
+		$old_bank             = (int) $rule->bank_id;
+		$rule->bank_id        = $bank_id;
+		$rule->question_count = min( $made, $count );
+		$saved                = $rule->save();
+	} else {
+		$old_bank = 0;
+		$saved    = PressPrimer_Quiz_Quiz_Rule::create( array(
+			'quiz_id'        => (int) $quiz_id,
+			'bank_id'        => $bank_id,
+			'question_count' => min( $made, $count ),
+		) );
+	}
+	if ( is_wp_error( $saved ) ) {
+		return $saved;
+	}
+	return array( $bank_id, $made, $old_bank );
 }
 
 /**

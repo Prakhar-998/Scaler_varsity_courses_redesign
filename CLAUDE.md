@@ -50,9 +50,10 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - Duplicates are skipped by post meta.
   - Also contains `vfc_pp_create_assessment()` and `vfc_fresh_nonces`.
   - PressPrimer grades selected answers by **index**, not by ID.
-- `includes/importer.php`: Free Courses → Import course (JSON).
+- `includes/importer.php`: Free Courses → Import course.
+  - Source: a course bundled in the plugin (`courses/*.php`) or an uploaded JSON file.
   - Updates the course and lessons in place, sets Yoast fields.
-  - Creates the PressPrimer quiz once only.
+  - Creates the PressPrimer quiz once only. "Replace the quiz questions" builds a new bank and points the quiz's rule at it; the old bank stays for past attempts. Skipped if the questions hash (`_vfc_ppq_questions_hash`) is unchanged.
 - `includes/updater.php`: GitHub release updater and the Free Courses → Updates page.
 - `templates/hub.php`, `course.php`, `lesson.php`: page templates. A theme can override them in `varsity-free-courses/`.
 - `assets/vfc.css`, `assets/vfc.js`:
@@ -60,13 +61,18 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - Progress: localStorage `vfc_done_<courseId>`.
   - The final assessment stays locked until every lesson is done. Logged-in users see an editor note instead.
   - Also: quick checks, reading bar, toast, dataLayer events `vfc_*`.
-- `course-src/`: source for the Agentic AI course (`lessons/01–12.md`, `questions.json`, `landing.md`). `build.py` builds `courses/agentic-ai-course.json`, the file to upload in Import course.
+- `course-src/`: source for the Agentic AI course (`lessons/01–12.md`, `questions.json`, `landing.md`).
+  - `build.py` writes `courses/agentic-ai-course.json` (for manual upload, kept out of the zip) and `courses/agentic-ai-course.php` (shipped in the zip; prints nothing if opened from the web, so the answer key stays private).
+  - `build.py` refuses to build if the final quiz is guessable: right answer longest in over 30% of questions, unbalanced A–D positions, or one right answer much longer than the rest. Quick checks only warn until all lessons are rewritten.
+
+## How content ships
+1. Edit `course-src/`, run `python3 course-src/build.py`, then release as in "How a change ships".
+2. After Prakhar updates the plugin: Free Courses → Import course → pick the bundled course → Import. Tick "Replace the quiz questions" only when `questions.json` changed.
 
 ## Open items
-- Prakhar's step 7: take the quiz while logged in and confirm the certificate email arrives.
 - Step 8: tick "live", and add a "Free Courses" item to the header menu pointing to `/varsity/blog/free-courses/`.
 - Step 9: test in incognito with a real email, then request indexing in GSC.
-- Someone should review the lesson content. Framework names in lesson 8 go out of date quickly.
+- Content rewrite (started 2026-12-23): final quiz rewritten (no longest-answer tell, balanced A–D) and lesson 1 rewritten as the voice sample. Lessons 2–12 and their quick checks still to do, then make quick checks fail the build. Lesson 8 mentions AutoGen (since merged into Microsoft Agent Framework); lessons 2 and 4 use December 2026 dates in examples.
 - Video embeds will come later from the content team (lesson field `media_url`).
 - GTM tags for the `vfc_*` dataLayer events.
 - More courses later. Copy `course-src/`, build the JSON, and import it.
