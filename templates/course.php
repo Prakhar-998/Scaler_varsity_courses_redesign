@@ -71,8 +71,7 @@ while ( have_posts() ) :
 						<?php endif; ?>
 					</section>
 				<?php endif; ?>
-		<div class="vfc-prose entry-content"><?php the_content(); ?></div>
-
+		<?php ob_start(); ?>
 		<?php if ( $modules ) : ?>
 			<section class="vfc-outline" id="vfc-outline" aria-labelledby="vfc-outline-h">
 				<div class="vfc-outline-head">
@@ -104,6 +103,20 @@ while ( have_posts() ) :
 				<?php endif; ?>
 				</div>
 			</section>
+		<?php endif; ?>
+		<?php
+		$vfc_outline = ob_get_clean();
+		// The outline goes just above the "Who this course is for" heading; without that heading, after the text.
+		$vfc_content = apply_filters( 'the_content', get_the_content() );
+		$vfc_parts   = preg_split( '#(?=<h2\b[^>]*>\s*Who\s+(?:this|the)\s+course\s+is\s+for)#i', $vfc_content, 2 );
+		if ( 2 === count( $vfc_parts ) ) :
+			?>
+		<div class="vfc-prose entry-content"><?php echo $vfc_parts[0]; // phpcs:ignore WordPress.Security.EscapeOutput -- post content ?></div>
+		<?php echo $vfc_outline; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above ?>
+		<div class="vfc-prose entry-content"><?php echo $vfc_parts[1]; // phpcs:ignore WordPress.Security.EscapeOutput -- post content ?></div>
+		<?php else : ?>
+		<div class="vfc-prose entry-content"><?php echo $vfc_content; // phpcs:ignore WordPress.Security.EscapeOutput -- post content ?></div>
+		<?php echo $vfc_outline; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above ?>
 		<?php endif; ?>
 
 			</div>

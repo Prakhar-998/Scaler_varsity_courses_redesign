@@ -211,6 +211,7 @@ body.vfc-page { overflow-x: clip; }
 
 /* ---------- Outline: the ember route ---------- */
 .vfc-outline { margin: 64px 0 0; scroll-margin-top: 96px; }
+.vfc-prose + .vfc-outline { margin: 48px 0 48px; }
 .vfc-outline-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .vfc-outline-head h2 { margin-bottom: 10px; }
 .vfc-route { --vfc-route: 0; position: relative; padding-left: 44px; }

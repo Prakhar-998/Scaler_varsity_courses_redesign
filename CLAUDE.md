@@ -42,6 +42,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - Lesson slugs only need to be unique within their course.
 - `includes/meta.php`: meta boxes, with keys `_vfc_<key>`.
   - Course: level, duration, format, skills, badge, programme_url/label/title/org/badge/hook/points, ppq_quiz_id, cert_template_id. Programme title/org/points come from `course-src/course.json` and fill the ember programme card in the lesson sidebar, the end-of-lesson pitch (`vfc_programme_strip`, above the pager) and the course-page band.
+  - Course page: the outline is printed just above the content's "Who this course is for" H2 (after the content if that heading is missing).
   - Course page: "Skills you'll gain" chips (skills) and "What you'll learn" box (outcomes) above the editor content; aside is the short free-certificate card. cert_title is the course name on certificate previews.
   - Programme card fields: programme_org/org_sub/monogram/badge/stats (`value|label` lines). `vfc_programme_band()` is the orange band at the bottom of course and lesson pages.
   - Bylines say "By <brand>" (Settings → brand, "Varsity"), not the WP author.
@@ -58,6 +59,8 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - `ppcert_issuer_name` filter sets the issuer on new certificates (PressPrimer source: plugins.svn.wordpress.org/pressprimer-certificate).
   - Issuer name: PressPrimer shows the site name ("Varsity Blog"). `option_blogname` is swapped for the `issuer` setting (default "Varsity by InterviewBit") only on `/ppcert/` REST routes, the verify-certificate page and while issuing. Sets cookie `vfc_cert_issued` so JS can push `vfc_certificate_issued`.
   - PressPrimer grades selected answers by **index**, not by ID.
+- `includes/certificate-design.php`: Free Courses → Certificate design. "Apply Varsity design" writes `vfc_cert_layout()` (A4 landscape: logo top left, ember bar, Playfair Display + Source Sans 3, name, cert_title, lesson count, issuer and date lines, credential ID, QR) into the course's PressPrimer template through PressPrimer's own validator; the old layout is kept in option `vfc_cert_backup_<id>` for "Restore". Logos are imported once into Media (option `vfc_brand_media`). "Email me a test certificate" issues a forced manual certificate to the admin.
+  - Every issued certificate keeps a snapshot of its layout, so a new design (or resend) never changes certificates already issued.
 - `includes/importer.php`: Free Courses → Import course.
   - Source: a course bundled in the plugin (`courses/*.php`) or an uploaded JSON file.
   - Updates the course and lessons in place, sets Yoast fields.
@@ -90,5 +93,5 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - Content rewrite (started 2026-12-23): final quiz rewritten (no longest-answer tell, balanced A–D) and lesson 1 rewritten as the voice sample. Lessons 2–12 and their quick checks still to do, then make quick checks fail the build. Lesson 8 mentions AutoGen (since merged into Microsoft Agent Framework); lessons 2 and 4 use December 2026 dates in examples.
 - Video embeds will come later from the content team (lesson field `media_url`).
 - GTM: import `gtm/varsity-free-courses-gtm.json` into GTM-KL7SJVHZ and set up GA4 custom definitions/key events (steps in `gtm/README.md`).
-- PressPrimer certificate template ID 1: the course name ("Agentic AI Course") and signature ("InterviewBit Varsity") are fixed text in the template; change them to "Introduction to Agentic AI" (= course field cert_title) and "Varsity by InterviewBit", and add the Varsity logo (`assets/img/varsity-logo.png`) and change the signature text to "Varsity by InterviewBit" in the template designer (Prakhar's WP step).
+- Certificate template ID 1: Prakhar to click Free Courses → Certificate design → Apply Varsity design, then send a test.
 - More courses later. Copy `course-src/`, build the JSON, and import it.
