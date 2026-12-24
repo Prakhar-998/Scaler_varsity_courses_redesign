@@ -12,6 +12,9 @@ defined( 'ABSPATH' ) || exit;
  *   index lesson pages" is off. Final-assessment pages never (a quiz shell).
  */
 function vfc_robots_rule() {
+	if ( function_exists( 'vfc_is_cert_page' ) && vfc_is_cert_page() ) {
+		return 'noindex, nofollow'; // certificate and verify pages carry learners' names: never indexed (0.18.1)
+	}
 	if ( ! vfc_is_course_page() ) {
 		return '';
 	}
@@ -176,3 +179,12 @@ add_action( 'wp_head', function () {
 		echo '<script type="application/ld+json">' . wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "</script>\n";
 	}
 }, 20 );
+
+/** Keep the verify-certificate page out of the Yoast sitemap (the /certificate/<id>/ pages are virtual and never listed). */
+add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', function ( $ids ) {
+	$page = get_page_by_path( 'verify-certificate' );
+	if ( $page ) {
+		$ids[] = (int) $page->ID;
+	}
+	return $ids;
+} );
