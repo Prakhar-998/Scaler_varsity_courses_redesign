@@ -166,15 +166,15 @@ function vfc_hub_coming( array $real_titles = array() ) {
 	return $out;
 }
 
-/** URL of a card picture by its key (assets/img/card-art/<key>.svg). */
+/** URL of a card picture by its key: assets/img/card-art/<key>.jpg (0.23.0 illustrations), else <key>.svg, else default. */
 function vfc_card_art_src( $key ) {
 	$key = sanitize_key( $key );
-	if ( '' === $key || ! file_exists( VFC_DIR . 'assets/img/card-art/' . $key . '.svg' ) ) {
-		$key = 'default';
+	foreach ( array( $key . '.jpg', $key . '.svg', 'default.svg' ) as $f ) {
+		if ( '' !== $key && file_exists( VFC_DIR . 'assets/img/card-art/' . $f ) || 'default.svg' === $f ) {
+			return vfc_asset_url( 'img/card-art/' . $f ); // renamed copy, so CloudFront never serves an old picture
+		}
 	}
-	return vfc_asset_url( 'img/card-art/' . $key . '.svg' ); // renamed copy, so CloudFront never serves an old picture
 }
-
 /** URL of the banner picture on the hub card (assets/img/card-art/<key>.svg). */
 function vfc_card_art_url( $course_id ) {
 	$key  = sanitize_key( vfc_meta( $course_id, 'card_art' ) );
@@ -182,10 +182,7 @@ function vfc_card_art_url( $course_id ) {
 	if ( '' === $key ) {
 		$key = false !== strpos( $slug, 'forward-deployed' ) ? 'fde' : ( false !== strpos( $slug, 'agentic' ) ? 'agentic' : 'default' );
 	}
-	if ( ! file_exists( VFC_DIR . 'assets/img/card-art/' . $key . '.svg' ) ) {
-		$key = 'default';
-	}
-	return vfc_asset_url( 'img/card-art/' . $key . '.svg' ); // renamed copy, so CloudFront never serves an old picture
+	return vfc_card_art_src( $key );
 }
 
 /** Number in the course's reading time, e.g. "~2 hours" gives "2". */
