@@ -62,18 +62,7 @@ function vfc_brand_attachment( $which ) {
 
 /** The Varsity certificate layout for a course (A4 landscape, 842 x 595 pt). */
 function vfc_cert_layout( $course_id ) {
-	$counts = vfc_course_counts( $course_id );
-	$title  = vfc_cert_title( $course_id );
-	$facts  = array();
-	if ( $counts['lessons'] ) {
-		$facts[] = $counts['lessons'] . ' lessons';
-	}
-	$dur = trim( (string) vfc_meta( $course_id, 'duration' ) );
-	if ( '' !== $dur ) {
-		$facts[] = preg_replace( array( '/^~\s*/', '/\s*hours?$/i' ), '', $dur ) . ' learning hours';
-	}
-	// {{source.score}} is filled at issue with "· Score 17/20" (vfc_cert_score_override()); empty otherwise.
-	$facts_line = implode( ' · ', $facts ) . ( $facts ? ' ' : '' ) . '{{source.score}}';
+	$title = vfc_cert_title( $course_id );
 
 	$ink   = '#1d110a';
 	$muted = '#5f5049';
@@ -107,7 +96,7 @@ function vfc_cert_layout( $course_id ) {
 		$line( 'el_vnameln1', $mid( 420 ), 302, 420, '#d9cdc4', 0.9 ),
 		$text( 'el_vcompl01', $mid( 600 ), 324, 600, 20, 'has successfully completed the free online course', 13.5, $muted ),
 		$text( 'el_vcourse1', $mid( 720 ), 352, 720, 44, $title, 32, $ink ),
-		$text( 'el_vfacts01', $mid( 600 ), 405, 600, 20, $facts_line, 12.5, $muted ),
+		$text( 'el_vdate001', $mid( 600 ), 405, 600, 20, 'Issued on {{certificate.issue_date}}', 12.5, $muted ),
 		$line( 'el_vsigln01', 92, 492, 196, $ink, 0.9 ),
 		$merge( 'el_vissuer1', 72, 500, 236, 20, '{{certificate.issuer_name}}', 13, $ink ),
 		$text( 'el_vsigcap1', 72, 520, 236, 16, 'Authorised signatory', 10.5, $faint ),
@@ -129,20 +118,6 @@ function vfc_cert_layout( $course_id ) {
 		'background'            => array( 'color' => '#fffaf4', 'attachment_id' => (int) $bg ),
 		'elements'              => $el,
 	);
-}
-
-/** Merge override that prints the learner's score on the certificate ("· Score 17/20"). */
-function vfc_cert_score_override( $points, $max, $percent = null ) {
-	if ( is_numeric( $points ) && is_numeric( $max ) && (float) $max > 0 ) {
-		$fmt = function ( $n ) {
-			return rtrim( rtrim( number_format( (float) $n, 1, '.', '' ), '0' ), '.' );
-		};
-		return array( 'source.score' => '· Score ' . $fmt( $points ) . '/' . $fmt( $max ) );
-	}
-	if ( is_numeric( $percent ) ) {
-		return array( 'source.score' => '· Score ' . round( (float) $percent ) . '%' );
-	}
-	return array( 'source.score' => '' );
 }
 
 /** True when a template's layout is the Varsity design (it carries our element IDs). */
@@ -209,7 +184,7 @@ function vfc_cert_design_page() {
 		echo '<div class="card" style="max-width:760px;padding:16px 20px">';
 		echo '<h2 style="margin-top:0">' . esc_html( get_the_title( $row['course'] ) ) . '</h2>';
 		echo '<p>PressPrimer template <strong>#' . esc_html( $row['template'] ) . '</strong>' . ( $tpl ? ': ' . esc_html( $tpl->title ) : ' (not found)' ) . '<br>Course name on the certificate: <strong>' . esc_html( vfc_cert_title( $cid ) ) . '</strong> (course field "Course name on the certificate")<br>Issuer: <strong>' . esc_html( vfc_cert_issuer_name( get_bloginfo( 'name' ) ) ) . '</strong> (Settings → Certificate issuer)</p>';
-		echo '<p class="description">Apply writes the Varsity layout into this template: centred, logo on top, ember frame with corner brackets, the learner\'s name in ember, course, lessons, hours and quiz score, signatory, QR code and credential ID. The current layout is saved first so you can restore it. Certificates issued before keep their old design; new ones (and the test below) use the new one.</p>';
+		echo '<p class="description">Apply writes the Varsity layout into this template: centred, logo on top, ember frame with corner brackets, the learner\'s name in ember, course, issue date, signatory, QR code and credential ID. The current layout is saved first so you can restore it. Certificates issued before keep their old design; new ones (and the test below) use the new one.</p>';
 		$is_varsity = vfc_cert_is_varsity( $tpl );
 		$applied    = get_option( 'vfc_cert_applied_' . $row['template'] );
 		echo '<p><strong>Current design: </strong>' . ( $is_varsity ? '<span style="color:#008a20">Varsity design</span>' . ( $applied ? ' (applied ' . esc_html( wp_date( 'j M Y, H:i', (int) $applied ) ) . ')' : '' ) : '<span style="color:#b32d2e">old design, not yet applied</span>' ) . '</p>';
@@ -300,7 +275,6 @@ function vfc_cert_design_action( $action, $course_id, $template_id ) {
 			'source_type'  => 'manual',
 			'issued_by'    => (int) $user->ID,
 			'force'        => true,
-			'merge_overrides' => vfc_cert_score_override( 17, 20 ), // sample score on the test
 		) );
 		remove_filter( 'option_blogname', 'vfc_cert_issuer_name' );
 		if ( is_wp_error( $res ) ) {
