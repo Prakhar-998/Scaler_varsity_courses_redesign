@@ -906,3 +906,23 @@ html body .vfc .vfc-band li { color: rgba(255, 255, 255, .9) !important; }
 .vfc-phone > span { display: flex; align-items: center; flex: 0 0 auto; margin: 0; padding: 0 13px; line-height: 1; box-sizing: border-box; }
 .vfc-phone > input { flex: 1 1 auto; min-width: 0; margin: 0 !important; }
 .vfc-captcha { margin: 4px 0 2px; min-height: 0; }
+
+/* 0.21.1: compact Varsity footer (about a third shorter) */
+.vfc-sf-in { padding: 34px 24px 26px !important; column-gap: 40px; }
+.vfc-sf-brand img { width: 136px; margin-bottom: 12px; }
+.vfc-sf-brand p { font-size: 13.5px; line-height: 1.5; }
+.vfc-sf-cols { gap: 26px 32px; }
+.vfc-sf-head { margin: 0 0 10px; font-size: 16px; }
+.vfc-sf li { margin: 0 0 7px; }
+.vfc-sf a { font-size: 13.5px; line-height: 1.4; }
+@media (max-width: 900px) { .vfc-sf-brand { margin-bottom: 22px; } }
+
+/* 0.21.1: FAQs with one ember line on the left, no box; + on the right */
+.vfc-hub-faq-list { gap: 22px; }
+.vfc-hub-faq-item, .vfc-hub-faq-item[open] { background: transparent; border: 0; box-shadow: none; }
+.vfc-hub-faq-item summary { position: relative; padding: 6px 0 6px 22px; }
+.vfc-hub-faq-item summary::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--vfc-ember); }
+.vfc-hub-faq-item p, .vfc-faq-answer { padding: 12px 0 0 22px; }
+.vfc-faq-answer p { padding: 0; }
+.vfc-sf li { line-height: 1.4; }
+@media (min-width: 1100px) { .vfc-sf-in { grid-template-columns: minmax(0, .8fr) minmax(0, 4fr); } .vfc-sf-cols { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 24px; } }
