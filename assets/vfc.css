@@ -885,7 +885,7 @@ html body.vfc-cert-page .ppcert-verify__details dt, html body.vfc-cert-page .ppc
 
 /* ===== v0.19: course hero names, coming soon cards ===== */
 .vfc-xc-hero h1.vfc-xc-h1 { margin: 0 0 6px; font: 500 14px/1.4 "DM Sans", sans-serif; color: #7b726b; letter-spacing: 0; }
-.vfc-xc-display { margin: 0 0 12px; font: 500 clamp(34px, 4vw, 52px)/1.15 "Space Grotesk", sans-serif; color: #1b1512; letter-spacing: -.01em; }
+html body .vfc .vfc-xc-hero h2.vfc-xc-display, .vfc-xc-display { margin: 0 0 12px; font: 500 clamp(34px, 4vw, 52px)/1.15 "Space Grotesk", sans-serif; color: #1b1512; letter-spacing: -.01em; }
 .vfc-xcard.is-soon { cursor: default; }
 .vfc-xcard.is-soon:hover { transform: none; box-shadow: none; }
 .vfc-xcard.is-soon .vfc-xcard-art img { filter: grayscale(.35) opacity(.85); }

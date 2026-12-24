@@ -59,7 +59,7 @@ while ( have_posts() ) :
 					<?php vfc_breadcrumbs( array( array( vfc_opt( 'brand' ), $varsity ), array( 'Free Courses', vfc_hub_url() ), array( get_the_title(), '' ) ), ' / ' ); ?>
 					<p class="vfc-xc-tags"><span class="vfc-xc-tag-free">Free</span><span class="vfc-xc-tag-cert">Certificate</span></p>
 					<h1 class="vfc-xc-h1"><?php the_title(); ?></h1>
-					<p class="vfc-xc-display" aria-hidden="true"><?php echo esc_html( vfc_cert_title( $cid ) ); ?></p>
+					<h2 class="vfc-xc-display"><?php echo esc_html( vfc_cert_title( $cid ) ); ?></h2>
 					<?php if ( has_excerpt() ) : ?><p class="vfc-xc-lead"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
 					<?php if ( $stats ) : ?>
 						<dl class="vfc-xc-stats">
@@ -77,7 +77,6 @@ while ( have_posts() ) :
 		</header>
 
 		<?php if ( $who || $outcomes ) : ?>
-			<h2 class="vfc-xc-name"><?php echo esc_html( vfc_cert_title( $cid ) ); ?></h2>
 			<div class="vfc-xc-boxes">
 				<?php if ( $who ) : ?>
 					<section class="vfc-xc-box vfc-xc-who"><h2>Who this is for</h2><div class="vfc-xc-box-text"><?php echo $who; // phpcs:ignore WordPress.Security.EscapeOutput -- post content ?></div></section>
