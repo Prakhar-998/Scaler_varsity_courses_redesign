@@ -134,7 +134,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		$course = get_queried_object();
 	}
 	wp_localize_script( 'vfc', 'VFC', array(
-		'endpoint'   => vfc_opt( 'lead_endpoint' ),
+		'endpoint'   => 'ajax', // leads are checked and sent by admin-ajax (leads.php); the Sheet URL stays private
 		'courseId'   => $course ? $course->ID : 0,
 		'courseName' => $course ? $course->post_title : '',
 		'lessonId'   => $lesson ? $lesson->ID : 0,
@@ -195,6 +195,7 @@ function vfc_gate_form( $course ) {
 						<?php endforeach; ?>
 					</select>
 				</label>
+				<?php if ( vfc_opt( 'turnstile_site' ) && vfc_opt( 'turnstile_secret' ) ) : ?><div class="cf-turnstile vfc-captcha" data-sitekey="<?php echo esc_attr( vfc_opt( 'turnstile_site' ) ); ?>" data-size="flexible" data-theme="light" data-appearance="interaction-only"></div><?php endif; ?>
 				<label class="vfc-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
 				<label class="vfc-check"><input type="checkbox" name="consent" value="yes" required> <span><?php echo esc_html( vfc_opt( 'consent_text' ) ); ?></span></label>
 				<button type="submit" class="vfc-btn vfc-btn-block"><span class="vfc-btn-label">Unlock all lessons</span></button>

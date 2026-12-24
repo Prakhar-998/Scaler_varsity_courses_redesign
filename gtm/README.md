@@ -36,3 +36,5 @@ The plugin pushes `vfc_*` events to `dataLayer` on every free-course page.
 | vfc_outbound_click | any other off-site link inside a course page | vfc_link |
 
 Every event also carries vfc_page_type, vfc_course, vfc_course_id and vfc_lesson. No names or emails are pushed.
+
+- `vfc_gate_rejected`: the server refused the unlock form. `vfc_target` names the fields (e.g. `email,phone`) or `captcha`. Never the values.

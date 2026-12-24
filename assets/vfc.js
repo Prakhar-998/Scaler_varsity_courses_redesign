@@ -191,7 +191,9 @@
 		function liveName() { setCertName((f.first_name.value + ' ' + f.last_name.value).replace(/\s+/g, ' '), true); }
 		f.first_name.addEventListener('input', liveName);
 		f.last_name.addEventListener('input', liveName);
-		f.phone.addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 10); });
+		f.phone.addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').replace(/^(91|0)(?=[6-9]\d{9}$)/, '').slice(0, 10); });
+		var started = 0;
+		form.addEventListener('focusin', function () { if (!started) started = Date.now(); });
 		$$('input, select', form).forEach(function (el) {
 			function clear() { el.classList.remove('is-invalid'); if (!$('.is-invalid', form)) err.hidden = true; }
 			el.addEventListener('input', clear); el.addEventListener('change', clear);
@@ -227,13 +229,35 @@
 				utm_source: utm.utm_source || '', utm_medium: utm.utm_medium || '',
 				utm_campaign: utm.utm_campaign || '', utm_content: utm.utm_content || '',
 				referrer: (function () { try { return sessionStorage.getItem('vfc_ref') || ''; } catch (x) { return ''; } })(),
-				visitor_id: visitorId(), user_agent: navigator.userAgent.slice(0, 200)
+				visitor_id: visitorId(), user_agent: navigator.userAgent.slice(0, 200),
+				website: f.website.value, ms: started ? Date.now() - started : 0
 			};
 			var btn = $('button[type=submit]', form), label = $('.vfc-btn-label', btn);
 			btn.disabled = true; btn.classList.add('is-loading'); label.textContent = 'Unlocking'; err.hidden = true;
 
+			var cap = f['cf-turnstile-response'];
+			if (cap && !cap.value) {
+				err.textContent = 'Please complete the security check above the button.'; err.hidden = false;
+				btn.disabled = false; btn.classList.remove('is-loading'); label.textContent = 'Unlock all lessons'; return;
+			}
+			var body = new URLSearchParams({ action: 'vfc_lead', lead: JSON.stringify(data), captcha: cap ? cap.value : '' });
+			// The server checks every field and the captcha, then sends the lead to the Sheet.
+			// A network failure doesn't lock the learner out; a rejected field does.
 			var send = cfg.endpoint
-				? fetch(cfg.endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
+				? fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body })
+					.then(function (r) { return r.json(); }, function () { return { ok: true }; })
+					.then(function (res) {
+						if (res && res.ok === false) {
+							if (window.turnstile && cap) { try { window.turnstile.reset(); } catch (x) {} }
+							var first = null;
+							Object.keys(res.fields || {}).forEach(function (k) { if (f[k]) { f[k].classList.add('is-invalid'); first = first || f[k]; } });
+							err.textContent = res.msg || 'Please check the form.'; err.hidden = false;
+							btn.disabled = false; btn.classList.remove('is-loading'); label.textContent = 'Unlock all lessons';
+							if (first) first.focus();
+							track('gate_rejected', { vfc_target: Object.keys(res.fields || {}).join(',') || (res.captcha ? 'captcha' : 'other') });
+							throw new Error('rejected');
+						}
+					}, function () {})
 				: Promise.resolve();
 
 			send.then(function () {
@@ -254,7 +278,8 @@
 				gate.classList.add('is-collapsing');
 				gate.style.height = '0px';
 				return wait(480).then(function () { unlock(true); toast('Every lesson in this course is now unlocked'); });
-			}).catch(function () {
+			}).catch(function (e) {
+				if (e && e.message === 'rejected') return; // the server's message is already shown
 				btn.disabled = false; btn.classList.remove('is-loading'); label.textContent = 'Unlock all lessons';
 				err.textContent = 'The form could not be sent. Check your connection and try again.'; err.hidden = false;
 			});

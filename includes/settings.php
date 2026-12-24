@@ -9,6 +9,8 @@ function vfc_defaults() {
 	return array(
 		'live'            => 0,
 		'lead_endpoint'   => '',
+		'turnstile_site'  => '',
+		'turnstile_secret' => '',
 		'gate_after'      => 4,
 		'gate_enabled'    => 1,
 		'wide_lessons'    => 1,
@@ -82,6 +84,8 @@ function vfc_sanitize_settings( $in ) {
 	$out['hub_coming']      = sanitize_textarea_field( $in['hub_coming'] ?? $d['hub_coming'] );
 	$out['hub_faq']         = sanitize_textarea_field( $in['hub_faq'] ?? $d['hub_faq'] );
 	$out['lead_endpoint']   = esc_url_raw( trim( $in['lead_endpoint'] ?? '' ) );
+	$out['turnstile_site']  = sanitize_text_field( trim( $in['turnstile_site'] ?? '' ) );
+	$out['turnstile_secret'] = sanitize_text_field( trim( $in['turnstile_secret'] ?? '' ) );
 	$out['gate_after']      = max( 0, min( 50, absint( $in['gate_after'] ?? $d['gate_after'] ) ) );
 	$slug                   = sanitize_title( $in['base_slug'] ?? $d['base_slug'] );
 	$out['base_slug']       = $slug ? $slug : $d['base_slug'];
@@ -131,6 +135,7 @@ function vfc_render_settings_page() {
 			<table class="form-table" role="presentation">
 				<tr><th scope="row">Go live</th><td><label><input type="checkbox" name="<?php echo esc_attr( $f( 'live' ) ); ?>" value="1" <?php checked( $o['live'], 1 ); ?>> Show courses to everyone and allow indexing</label></td></tr>
 				<tr><th scope="row"><label for="vfc-ep">Lead form endpoint</label></th><td><input id="vfc-ep" class="regular-text code" type="url" name="<?php echo esc_attr( $f( 'lead_endpoint' ) ); ?>" value="<?php echo esc_attr( $o['lead_endpoint'] ); ?>" placeholder="https://script.google.com/macros/s/.../exec"><p class="description">Apps Script web app URL that writes leads to the Google Sheet.</p></td></tr>
+				<tr><th scope="row"><label for="vfc-ts-site">Captcha (Cloudflare Turnstile)</label></th><td><input id="vfc-ts-site" class="regular-text code" name="<?php echo esc_attr( $f( 'turnstile_site' ) ); ?>" value="<?php echo esc_attr( $o['turnstile_site'] ); ?>" placeholder="Site key"><br><input id="vfc-ts-secret" class="regular-text code" type="password" autocomplete="off" name="<?php echo esc_attr( $f( 'turnstile_secret' ) ); ?>" value="<?php echo esc_attr( $o['turnstile_secret'] ); ?>" placeholder="Secret key" style="margin-top:6px"><p class="description">Free at dash.cloudflare.com → Turnstile → Add widget (domain www.interviewbit.com, mode Managed). Paste both keys to turn the captcha on; leave empty to turn it off. Most learners never see a puzzle.</p></td></tr>
 				<tr><th scope="row">Lead gate</th><td><label><input type="checkbox" name="<?php echo esc_attr( $f( 'gate_enabled' ) ); ?>" value="1" <?php checked( $o['gate_enabled'], 1 ); ?>> Ask for the form before the rest of a lesson</label><br><label>Show the first <input type="number" min="0" max="50" style="width:70px" name="<?php echo esc_attr( $f( 'gate_after' ) ); ?>" value="<?php echo esc_attr( $o['gate_after'] ); ?>"> blocks (paragraphs, headings…) before the form</label></td></tr>
 				<tr><th scope="row">Search engines</th><td><p class="description">Once live, the free courses page and each course page are indexable. Lesson pages (<code>/&lt;course&gt;/lesson/&lt;lesson&gt;/</code>) are always noindex, follow and stay out of the sitemap.</p></td></tr>
 				<tr><th scope="row">Lesson layout</th><td><label><input type="checkbox" name="<?php echo esc_attr( $f( 'wide_lessons' ) ); ?>" value="1" <?php checked( $o['wide_lessons'], 1 ); ?>> Wide lessons: use the full screen width on large screens (text column up to 800px)</label><p class="description">Untick to go back to the 1240px layout from 0.8.0.</p></td></tr>

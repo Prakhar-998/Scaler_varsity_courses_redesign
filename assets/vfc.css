@@ -900,3 +900,9 @@ html body .vfc .vfc-band li { color: rgba(255, 255, 255, .9) !important; }
 .vfc-xc-name { margin: 40px 0 18px; font: 500 clamp(26px, 3vw, 34px)/1.2 "Space Grotesk", sans-serif; color: #1b1512; }
 .vfc-sf-in { padding-bottom: 48px; }
 .vfc-xc-name + .vfc-xc-boxes { margin-top: 0; }
+
+/* Lead form: +91 box and the number field share one height (0.20.0) */
+.vfc-phone { display: flex; align-items: stretch; }
+.vfc-phone > span { display: flex; align-items: center; flex: 0 0 auto; margin: 0; padding: 0 13px; line-height: 1; box-sizing: border-box; }
+.vfc-phone > input { flex: 1 1 auto; min-width: 0; margin: 0 !important; }
+.vfc-captcha { margin: 4px 0 2px; min-height: 0; }
