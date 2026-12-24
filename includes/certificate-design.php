@@ -316,3 +316,29 @@ function vfc_cert_design_action( $action, $course_id, $template_id ) {
 	}
 	return '';
 }
+
+/**
+ * Since 0.24.1: once per design change, an admin page load re-applies the Varsity design to every
+ * template that already uses it and moves issued certificates to it, so certificate and verify pages
+ * show the current design (no co-founder signature) without clicking the buttons. Backups are kept as
+ * with the buttons. Templates still on PressPrimer's own design are left alone.
+ */
+add_action( 'admin_init', function () {
+	$want = '0.24.1:' . substr( (string) md5_file( VFC_DIR . 'assets/img/cert-bg.jpg' ), 0, 8 );
+	if ( get_option( 'vfc_cert_auto_v' ) === $want || ! current_user_can( 'manage_options' ) || wp_doing_ajax() || ! vfc_ppcert_ready() ) {
+		return;
+	}
+	foreach ( vfc_cert_courses() as $cid => $row ) {
+		$tpl = PressPrimer_Certificate_Template::get( $row['template'] );
+		if ( ! vfc_cert_is_varsity( $tpl ) ) {
+			continue;
+		}
+		try {
+			vfc_cert_design_action( 'apply', $cid, $row['template'] );
+			vfc_cert_design_action( 'upgrade', $cid, $row['template'] );
+		} catch ( Throwable $e ) {
+			return; // tried again on the next admin page
+		}
+	}
+	update_option( 'vfc_cert_auto_v', $want, false );
+}, 20 );
