@@ -947,3 +947,6 @@ html body .vfc .vfc-band li { color: rgba(255, 255, 255, .9) !important; }
 /* Footer links: one size everywhere, a little smaller */
 .vfc-sf a, .vfc-sf li { font-size: 12.5px; line-height: 1.45; }
 .vfc-sf li { margin-bottom: 11px; }
+
+/* 0.21.7: copyright inside the Varsity footer, under the tagline */
+.vfc-sf-brand .vfc-sf-copy { margin-top: 14px; font-size: 12.5px; color: #7b726b; }

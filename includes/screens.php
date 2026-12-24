@@ -357,9 +357,10 @@ add_action( 'wp_footer', function () {
 	}
 	echo '<footer class="vfc-sf" aria-label="Varsity programmes"><div class="vfc-sf-in">'
 		. '<div class="vfc-sf-brand"><a href="https://www.interviewbit.com/varsity/"><img src="' . esc_url( VFC_URL . 'assets/img/varsity-logo.png' ) . '" alt="Varsity by InterviewBit" width="180" height="48" loading="lazy"></a>'
-		. '<p>AI Programmes offered by India\'s premier institutes.</p></div>'
+		. '<p>AI Programmes offered by India\'s premier institutes.</p>'
+		. '<p class="vfc-sf-copy">&copy; ' . esc_html( gmdate( 'Y' ) ) . ' InterviewBit Varsity &mdash; All rights reserved.</p></div>'
 		. '<div class="vfc-sf-cols">' . $cols . '</div>'
 		. '</div></footer>'
-		// Put it above the theme's own footer (its copyright line stays at the very bottom).
-		. '<script>(function(){var s=document.querySelector(".vfc-sf"),f=document.querySelector("#footer, .ct-footer, #colophon, .site-footer");if(s&&f&&f!==s&&!f.contains(s))f.parentNode.insertBefore(s,f);})();</script>';
+		// Above the theme's own footer; if that footer is only a copyright line, hide it (ours carries the copyright).
+		. '<script>(function(){var s=document.querySelector(".vfc-sf"),f=document.querySelector("#footer, .ct-footer, #colophon, .site-footer");if(s&&f&&f!==s&&!f.contains(s)){var t=(f.innerText||"").trim();if(t.length<160&&/\u00a9|copyright|rights reserved/i.test(t))f.style.display="none";else f.parentNode.insertBefore(s,f);}})();</script>';
 }, 5 );
