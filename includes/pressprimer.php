@@ -99,20 +99,7 @@ function vfc_issue_certificate_on_pass( $attempt, $quiz ) {
 	}
 }
 
-/** On the results screen, tell the learner where the certificate went. */
-add_action( 'pressprimer_quiz_results_after_score', function ( $attempt, $quiz ) {
-	if ( empty( $attempt->passed ) || empty( $quiz->id ) ) {
-		return;
-	}
-	$course_id = vfc_course_for_quiz( $quiz->id );
-	if ( ! $course_id || ! vfc_meta( $course_id, 'cert_template_id' ) ) {
-		return;
-	}
-	$email = ! empty( $attempt->guest_email ) ? $attempt->guest_email : vfc_learner_from_cookies()['email'];
-	echo '<div class="vfc-cert-sent"><strong>You passed.</strong> Your certificate is being emailed'
-		. ( $email ? ' to ' . esc_html( $email ) : '' )
-		. '. It includes a verification link you can add to LinkedIn.</div>';
-}, 10, 2 );
+// The results screen (title, score ring, Claim certificate) is in screens.php.
 
 /**
  * Fingerprint of a question list, stored on the course so a re-import with
@@ -310,12 +297,7 @@ add_filter( 'rest_pre_dispatch', function ( $result, $server, $request ) {
 }, 10, 3 );
 
 add_action( 'template_redirect', function () {
-	$post = get_queried_object();
-	if ( ! ( $post instanceof WP_Post ) || 'page' !== $post->post_type ) {
-		return;
-	}
-	// The verify block's name isn't documented, so match the shortcode, any ppcert / pressprimer-certificate block, or the page slug.
-	if ( has_shortcode( $post->post_content, 'ppcert_verify' ) || preg_match( '#wp:(ppcert|pressprimer-certificate)/#', $post->post_content ) || 'verify-certificate' === $post->post_name ) {
+	if ( vfc_is_verify_page() ) {
 		add_filter( 'option_blogname', 'vfc_cert_issuer_name' );
 	}
 } );

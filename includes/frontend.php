@@ -56,6 +56,12 @@ add_action( 'pre_get_posts', function ( $q ) {
 } );
 
 add_filter( 'body_class', function ( $c ) {
+	if ( vfc_is_cert_page() ) {
+		$c[] = 'vfc-cert-page'; // PressPrimer's certificate and verify pages, in our design (screens.php)
+		if ( vfc_is_verify_page() && ! empty( $_GET['ppcert_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$c[] = 'vfc-verify-result'; // a link to one certificate: hide the lookup form
+		}
+	}
 	if ( vfc_is_course_page() ) {
 		$c[] = 'vfc-page';
 		if ( vfc_opt( 'wide_lessons' ) ) {
@@ -111,7 +117,7 @@ function vfc_asset_url( $file ) {
 }
 
 add_action( 'wp_enqueue_scripts', function () {
-	if ( ! vfc_is_course_page() ) {
+	if ( ! vfc_is_course_page() && ! vfc_is_cert_page() ) {
 		return;
 	}
 	// Varsity's own typefaces (same as interviewbit.com/varsity): Space Grotesk headings, DM Sans text.

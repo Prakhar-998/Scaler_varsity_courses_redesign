@@ -516,4 +516,16 @@
 			timer = setTimeout(function () { if (input.value.trim()) track('hub_search', { vfc_target: 'typed' }); }, 1200);
 		});
 	})();
+
+	// Certificate page: "Copy verify link" copies instead of opening the page.
+	document.addEventListener('click', function (e) {
+		var a = e.target.closest && e.target.closest('a.vfc-copy-link');
+		if (!a || !navigator.clipboard) return;
+		e.preventDefault();
+		navigator.clipboard.writeText(a.href).then(function () {
+			var old = a.textContent;
+			a.textContent = 'Link copied';
+			setTimeout(function () { a.textContent = old; }, 2000);
+		});
+	});
 })();
