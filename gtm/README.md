@@ -31,7 +31,7 @@ The plugin pushes `vfc_*` events to `dataLayer` on every free-course page.
 | vfc_quiz_result | results screen | vfc_passed (1/0), vfc_score (%) |
 | vfc_certificate_issued | first results screen after a certificate was issued | |
 | vfc_cert_resend | "Email my certificate" on the final page | vfc_ok (1/0) |
-| vfc_programme_click | IIT Delhi programme links | vfc_where (lesson_sidebar, lesson_sidebar_title, lesson_band, course_band), vfc_link |
+| vfc_programme_click | IIT Delhi programme links | vfc_where (lesson_sidebar, lesson_sidebar_title, lesson_band, course_band, hub_band), vfc_link |
 | vfc_outbound_click | any other off-site link inside a course page | vfc_link |
 
 Every event also carries vfc_page_type, vfc_course, vfc_course_id and vfc_lesson. No names or emails are pushed.

@@ -75,6 +75,13 @@ global $wp_query;
 			</div>
 		</section>
 	<?php endif; ?>
+
+	<?php
+	// Same orange programme band as the course and lesson pages, for the first course on the page.
+	$vfc_first = ! empty( $wp_query->posts ) ? $wp_query->posts[0] : null;
+	$vfc_prog  = $vfc_first ? vfc_programme_link( $vfc_first->ID ) : null;
+	echo vfc_programme_band( $vfc_prog, 'hub_band' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside.
+	?>
 </div>
 <?php
 get_footer();

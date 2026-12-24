@@ -76,6 +76,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - `assets/img/varsity-logo.png` (with name) and `varsity-mark.png` (V only): transparent crops of the brand logos.
 - Certificate preview on the site (`vfc_certificate_html()`, hub/course hero, lesson sidebar, gate) mirrors the PDF: `assets/img/cert-bg-web.jpg` (a 1100px copy of cert-bg.jpg; regenerate both after `tools/cert-art.php`), positions in % of the A4 page, Source Sans 3, a decorative `cert-qr.svg`. Change it together with `vfc_cert_layout()`.
 - FAQs in course and lesson content (H3s under an FAQ H2) are turned into closed `<details>` dropdowns by `vfc_faq_dropdowns()` (frontend.php), styled like the hub FAQ.
+- The free courses page ends with the same orange programme band, using the first course's programme.
 - Lesson sidebar: programme card first, then the certificate card. If the sidebar is taller than the window, vfc.js hides the certificate picture (`.is-compact`) and, if needed, sticks it by its bottom edge.
 - `gtm/`: GTM container import and the list of `vfc_*` events (`gtm/README.md`). Every event carries vfc_page_type, vfc_course, vfc_course_id, vfc_lesson; never names or emails.
 - Wide lessons (0.8.1, on trial): body class `vfc-wide` when Settings → Lesson layout is ticked (default on). Above 1100px the lesson grows to 1640px and the text column to 800px; untick to get the 0.8.0 layout back. The CSS is the last block in vfc.css.
