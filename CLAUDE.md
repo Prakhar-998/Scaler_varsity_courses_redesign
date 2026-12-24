@@ -22,8 +22,8 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 
 ## Live site facts
 - Plugin folder on the server is `Scaler_varsity_courses_redesign/`. An older inactive copy in `varsity-free-courses/` (0.3.1) may still need deleting.
-- Course **Agentic AI** is course post ID 4895, at `/free-courses/agentic-ai-course/`.
-  - 12 lessons in 4 modules, plus a final lesson at `/free-courses/agentic-ai-course/lesson/final-assessment/`.
+- Course **Agentic AI** is course post ID 4895, at `/free-courses/agentic-ai/` (renamed from `agentic-ai-course` in 0.19.3: `old_slugs` in course.json lets the importer rename the existing post, and old course and lesson URLs 301 via `_wp_old_slug`).
+  - 12 lessons in 4 modules, plus a final lesson at `/free-courses/agentic-ai/lesson/final-assessment/`.
   - Since 0.12.0 lessons are at `/free-courses/<course>/lesson/<lesson>/`; the old `/<course>/<lesson>/` URLs 301 to them.
   - Featured image: media ID 4909.
 - PressPrimer Quiz **#1**: 40-question bank, 20 questions per attempt, 30 minutes, 70% to pass, guest access with email required.

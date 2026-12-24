@@ -96,6 +96,10 @@ add_action( 'template_redirect', function () {
 		return;
 	}
 	$course = vfc_lesson_course( get_queried_object_id() );
+	if ( $course && $course->post_name !== $cslug && in_array( $cslug, (array) get_post_meta( $course->ID, '_wp_old_slug' ), true ) ) {
+		wp_safe_redirect( get_permalink( get_queried_object_id() ), 301 ); // course was renamed
+		exit;
+	}
 	if ( ! $course || $course->post_name !== $cslug ) {
 		vfc_force_404();
 		return;
@@ -141,6 +145,9 @@ add_action( 'pre_get_posts', function ( $q ) {
 		return;
 	}
 	$course = get_page_by_path( $cslug, OBJECT, 'vfc_course' );
+	if ( ! $course ) {
+		$course = vfc_course_by_old_slug( $cslug );
+	}
 	if ( $course ) {
 		$q->set( 'meta_query', array( array( 'key' => '_vfc_course', 'value' => (string) $course->ID ) ) );
 	}
@@ -152,3 +159,25 @@ function vfc_force_404() {
 	status_header( 404 );
 	nocache_headers();
 }
+
+/** A course whose earlier slug was $slug (WordPress keeps it in _wp_old_slug when the slug changes). */
+function vfc_course_by_old_slug( $slug ) {
+	$ids = get_posts( array( 'post_type' => 'vfc_course', 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_wp_old_slug', 'meta_value' => sanitize_title( $slug ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+	return $ids ? get_post( $ids[0] ) : null;
+}
+
+/** Old course URL (/{base}/{old-slug}/) 301s to the renamed course. */
+add_action( 'template_redirect', function () {
+	if ( ! is_404() ) {
+		return;
+	}
+	$slug = get_query_var( 'vfc_course' );
+	if ( ! $slug ) {
+		$slug = get_query_var( 'vfc_course_slug' );
+	}
+	$course = $slug ? vfc_course_by_old_slug( $slug ) : null;
+	if ( $course ) {
+		wp_safe_redirect( get_permalink( $course ), 301 );
+		exit;
+	}
+}, 0 );

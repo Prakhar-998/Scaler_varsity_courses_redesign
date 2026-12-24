@@ -5,7 +5,10 @@ return <<<'VFC_COURSE_JSON'
 {
  "course": {
   "title": "Free Agentic AI Course with Certificate",
-  "slug": "agentic-ai-course",
+  "slug": "agentic-ai",
+  "old_slugs": [
+   "agentic-ai-course"
+  ],
   "excerpt": "Learn how AI agents plan, use tools, remember and act, then build, evaluate and ship one safely. Every lesson is free, and you earn a certificate when you pass the final assessment.",
   "level": "Beginner to intermediate",
   "duration": "~2 hours",

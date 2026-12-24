@@ -109,12 +109,23 @@ function vfc_quick_check_text( $checks ) {
 	return implode( "\n\n", $blocks );
 }
 
-function vfc_upsert_post( $type, $slug, $fields, $find_meta = array() ) {
+function vfc_upsert_post( $type, $slug, $fields, $find_meta = array(), $old_slugs = array() ) {
 	$q = array( 'post_type' => $type, 'name' => $slug, 'post_status' => 'any', 'numberposts' => 1 );
 	if ( $find_meta ) {
 		$q['meta_query'] = array( array( 'key' => key( $find_meta ), 'value' => (string) current( $find_meta ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 	}
 	$found = get_posts( $q );
+	if ( ! $found && $old_slugs ) { // renamed course: update the existing post (its old URL then 301s, see post-types.php)
+		unset( $q['name'] );
+		$q['post_name__in'] = array_map( 'sanitize_title', (array) $old_slugs );
+		$found = get_posts( $q );
+		if ( $found ) {
+			$prev = $found[0]->post_name;
+			if ( ! in_array( $prev, (array) get_post_meta( $found[0]->ID, '_wp_old_slug' ), true ) ) {
+				add_post_meta( $found[0]->ID, '_wp_old_slug', $prev );
+			}
+		}
+	}
 	$post  = array_merge( array( 'post_type' => $type, 'post_name' => $slug ), $fields );
 	if ( $find_meta ) {
 		$post['meta_input'] = array( key( $find_meta ) => (string) current( $find_meta ) );
@@ -167,7 +178,7 @@ function vfc_import_course( array $d, array $opts ) {
 		'post_status'  => $status,
 		'post_author'  => $author,
 		'menu_order'   => absint( $c['order'] ?? 0 ),
-	) );
+	), array(), isset( $c['old_slugs'] ) ? (array) $c['old_slugs'] : array() );
 	if ( is_wp_error( $cid ) ) {
 		return $cid;
 	}
