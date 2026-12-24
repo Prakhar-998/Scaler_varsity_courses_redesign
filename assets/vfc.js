@@ -470,4 +470,22 @@
 		track('certificate_issued');
 		document.cookie = 'vfc_cert_issued=; Max-Age=0; path=/';
 	}
+
+	// Sidebar taller than the window (it sits under the sticky site header): first drop the certificate
+	// picture from it, and if it still doesn't fit, stick it by its bottom edge so nothing is cut off.
+	var side = $('.vfc-side');
+	if (side) {
+		var fitSide = function () {
+			side.style.top = '';
+			side.classList.remove('is-compact');
+			if (getComputedStyle(side).position !== 'sticky') return;
+			var top = parseFloat(getComputedStyle(side).top) || 0;
+			if (side.offsetHeight + top + 16 > window.innerHeight) side.classList.add('is-compact');
+			if (side.offsetHeight + top + 16 > window.innerHeight) side.style.top = (window.innerHeight - side.offsetHeight - 16) + 'px';
+		};
+		fitSide();
+		window.addEventListener('resize', fitSide);
+		window.addEventListener('load', fitSide);
+		if (window.ResizeObserver) new ResizeObserver(function () { window.requestAnimationFrame(fitSide); }).observe(document.querySelector('.vfc-main') || side);
+	}
 })();

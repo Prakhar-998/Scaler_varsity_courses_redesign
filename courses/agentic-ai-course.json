@@ -7,7 +7,7 @@
   "duration": "~2 hours",
   "format": "Text lessons, code and quizzes",
   "badge": "NEW",
-  "cert_title": "Introduction to Agentic AI",
+  "cert_title": "Agentic AI Fundamentals: Build Your First AI Agent",
   "outcomes": [
    "Explain what makes a system agentic, and when a simple workflow is the better choice.",
    "Trace the agent loop and the ReAct pattern step by step.",

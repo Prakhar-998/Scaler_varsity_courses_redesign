@@ -95,7 +95,7 @@ body.vfc-page { overflow-x: clip; }
 .vfc-warm .vfc-lead { color: rgba(255, 255, 255, .88); }
 .vfc-contours { position: absolute; inset: -10% -5%; width: 110%; height: 120%; z-index: -1; color: rgba(255, 255, 255, .14); animation: vfc-drift 38s ease-in-out infinite alternate; pointer-events: none; }
 .vfc-warm::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 80% at 10% 100%, rgba(43, 20, 8, .35), transparent 70%); pointer-events: none; }
-.vfc-warm-in { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 64px; align-items: center; padding: 72px 0 96px; }
+.vfc-warm-in { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 56px; align-items: center; padding: 72px 0 96px; }
 .vfc-over { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .92); }
 .vfc-over::before { content: ""; width: 22px; height: 2px; background: #fff; }
 .vfc-over > span { width: 4px; height: 4px; background: rgba(255, 255, 255, .7); }
@@ -108,37 +108,37 @@ body.vfc-page { overflow-x: clip; }
 .vfc-warm .vfc-resume .vfc-meter { background: rgba(255, 255, 255, .25); }
 .vfc-warm .vfc-resume .vfc-meter > span { background: #fff; }
 
-/* ---------- Certificate ---------- */
+/* ---------- Certificate (mirrors the PDF: A4 landscape 842 x 595 pt, positions in % of the page) ---------- */
 .vfc-cert { margin: 0; perspective: 1000px; }
 .vfc-cert-paper {
-	position: relative; background: var(--vfc-paper); color: var(--vfc-ink);
-	padding: 24px 24px 28px; border: 1px solid #f0dfd5;
+	position: relative; aspect-ratio: 842 / 595; container-type: inline-size; overflow: hidden;
+	background: #fffaf4 center / 100% 100% no-repeat; color: #1d110a; text-align: center;
+	font-family: "Source Sans 3", var(--vfc-sans, sans-serif); line-height: 1.2;
 	box-shadow: 0 1px 2px rgba(43, 20, 8, .08), 0 30px 60px -28px rgba(43, 20, 8, .6);
-	background-image: radial-gradient(circle at 100% 0%, rgba(255, 90, 31, .08), transparent 45%), repeating-linear-gradient(135deg, rgba(255, 90, 31, .035) 0 1px, transparent 1px 7px);
-	outline: 1px solid rgba(255, 90, 31, .35); outline-offset: -9px;
-	transition: transform .45s var(--vfc-ease);
-	transform-style: preserve-3d;
+	transition: transform .45s var(--vfc-ease); transform-style: preserve-3d;
 }
-.vfc-cert-paper::before { content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 3px; background: var(--vfc-ember); }
-.vfc-cert p { margin: 0; }
-.vfc-cert-brand { margin: 0 0 2px; line-height: 0; }
-.vfc-cert-brand img { display: block; width: 116px; height: auto; max-width: 100%; }
-.vfc-cert-title { font-family: var(--vfc-display); font-size: 21px; font-weight: 500; letter-spacing: -.01em; margin-top: 4px !important; }
-.vfc-cert-small { font-size: 12.5px; color: var(--vfc-muted); margin-top: 12px !important; line-height: 1.45; padding-right: 66px; }
-.vfc-cert-small strong { color: var(--vfc-ink); font-weight: 600; }
-.vfc-cert-name {
-	font-family: var(--vfc-serif); font-size: 24px; font-style: italic; margin-top: 4px !important; padding-bottom: 4px; min-height: 36px;
-	border-bottom: 1px solid #e2cfc3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.vfc-cert-name.is-placeholder { color: #b5a79e; }
-.vfc-cert-name.is-typing { animation: vfc-ink-in .25s var(--vfc-ease); }
-.vfc-seal { position: absolute; right: 18px; bottom: 18px; width: 56px; height: 56px; color: var(--vfc-ember); opacity: .25; filter: grayscale(.7); transition: opacity .3s, filter .3s; }
-.vfc-cert.is-sealed .vfc-seal { opacity: 1; filter: none; animation: vfc-stamp .6s var(--vfc-spring) both; }
+.vfc-cert p { margin: 0 !important; }
+.vfc-cert-paper > * { position: absolute; left: 7%; right: 7%; }
+.vfc-cert-paper .vfc-cert-logo { top: 9.1%; left: 36.9% !important; width: 26.2%; height: auto; }
+.vfc-cert-paper .vfc-cert-title { top: 22.2%; font-size: 2.85cqw; letter-spacing: .01em; }
+.vfc-cert-paper .vfc-cert-rule { top: 29.2%; left: 45% !important; width: 10%; height: .36cqw; background: #ee5a24; }
+.vfc-cert-paper .vfc-cert-small { font-size: 1.6cqw; color: #5f5049; }
+.vfc-cert-paper .vfc-cert-certify { top: 34.3%; }
+.vfc-cert-paper .vfc-cert-name { top: 39.6%; font-size: 5.46cqw; color: #ee5a24; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vfc-cert-paper .vfc-cert-name.is-placeholder, .vfc-cert-paper .vfc-cert-course.is-placeholder { color: #c9b8ad; }
+.vfc-cert-paper .vfc-cert-name.is-typing { animation: vfc-ink-in .25s var(--vfc-ease); }
+.vfc-cert-paper .vfc-cert-nameline { top: 50.8%; left: 25.06% !important; width: 49.88%; height: 1px; background: #d9cdc4; }
+.vfc-cert-paper .vfc-cert-completed { top: 54.5%; }
+.vfc-cert-paper .vfc-cert-course { top: 59.8%; left: 4% !important; right: 4% !important; font-size: 3.8cqw; }
+.vfc-cert-paper .vfc-cert-date { top: 68.1%; font-size: 1.48cqw; }
+.vfc-cert-paper .vfc-cert-issuer { top: 84%; left: 8.55% !important; right: auto !important; width: 28%; font-size: 1.54cqw; }
+.vfc-cert-paper .vfc-cert-sigcap { top: 87.4%; left: 8.55% !important; right: auto !important; width: 28%; font-size: 1.25cqw; color: #8a7a70; }
+.vfc-cert-paper .vfc-cert-qr { top: 76.6%; left: 76.5% !important; right: auto !important; width: 10.2%; height: auto; }
+.vfc-cert-paper .vfc-cert-id { top: 91.8%; left: 69.7% !important; right: auto !important; width: 23.75%; font-size: 1.07cqw; color: #8a7a70; }
 .vfc-seal-sm { position: static; width: 28px; height: 28px; opacity: 1; filter: none; margin-left: auto; color: var(--vfc-ember); }
 .vfc-seal-xs { width: 26px; height: 26px; color: var(--vfc-ember); }
-.vfc-cert-hero .vfc-cert-paper { transform: rotate(-2.5deg); }
+.vfc-cert-hero .vfc-cert-paper { transform: rotate(-2deg); }
 .vfc-cert-hero { animation: vfc-float-in .9s .15s var(--vfc-ease) both; }
-.vfc-cert-hero .vfc-seal { opacity: 1; filter: none; animation: vfc-stamp .6s 1s var(--vfc-spring) both; }
 .vfc-cert-tilt .vfc-cert-paper { will-change: transform; }
 
 /* ---------- Hub ---------- */
@@ -385,17 +385,12 @@ html:not(.vfc-unlocked) .vfc-main:has(.vfc-gated) .vfc-after-gate { display: non
 .vfc-keys kbd { font: inherit; border: 1px solid var(--vfc-line); border-bottom-width: 2px; padding: 0 5px; background: #fff; }
 
 /* Right rail */
-.vfc-side { position: sticky; top: 96px; display: grid; gap: 18px; }
+.vfc-side { position: sticky; top: 96px; display: grid; gap: 18px; align-content: start; }
 .vfc-side-card { border: 1px solid var(--vfc-rule); padding: 18px; background: #fff; }
+.vfc-side.is-compact .vfc-cert-mini { display: none; }
+.vfc-side.is-compact .vfc-side-card > p { margin-top: 0; }
 .vfc-side-card > p { font-size: 13.5px; color: var(--vfc-muted); margin: 14px 0; }
 .vfc-side-card .vfc-btn { padding: 12px 14px; font-size: 14px; }
-.vfc-cert-mini .vfc-cert-paper { padding: 16px 14px 18px; outline-offset: -6px; }
-.vfc-cert-mini .vfc-cert-paper::before { left: 14px; right: 14px; }
-.vfc-cert-mini .vfc-cert-title { font-size: 15px; }
-.vfc-cert-mini .vfc-cert-brand img { width: 92px; }
-.vfc-cert-mini .vfc-cert-name { font-size: 17px; min-height: 26px; }
-.vfc-cert-mini .vfc-cert-small { font-size: 11px; padding-right: 40px; }
-.vfc-cert-mini .vfc-seal { width: 36px; height: 36px; right: 10px; bottom: 10px; }
 /* Programme card (lesson sidebar): dark admissions bar with a live dot, cream body, four facts. */
 .vfc-prog-card { background: #fbf6f1; border: 1px solid #f0dccd; box-shadow: 0 20px 40px -28px rgba(43, 20, 8, .55); }
 .vfc-prog-bar { display: flex; align-items: center; gap: 9px; margin: 0 !important; padding: 10px 16px; background: #3b1a0a; color: #fff !important; font-size: 11.5px !important; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; }
@@ -497,7 +492,7 @@ html:not(.vfc-unlocked) .vfc-main:has(.vfc-gated) .vfc-after-gate { display: non
 @media (max-width: 860px) {
 	.vfc { padding: 16px 18px 64px; }
 	.vfc-warm-in, .vfc-hub-hero .vfc-warm-in { grid-template-columns: 1fr; gap: 40px; padding: 48px 0 76px; }
-	.vfc-cert-hero { max-width: 330px; }
+	.vfc-cert-hero { max-width: 420px; }
 	.vfc-course-body { grid-template-columns: 1fr; margin-top: 40px; }
 	.vfc-course-aside { position: static; }
 	.vfc-stats { grid-template-columns: repeat(2, 1fr); margin-top: -36px; }
@@ -582,3 +577,10 @@ html:not(.vfc-unlocked) .vfc-lesson:has(.vfc-gate) .vfc-side .vfc-side-card:has(
 .vfc-hub-faq-icon::after { transform: rotate(90deg); }
 .vfc-hub-faq-item[open] .vfc-hub-faq-icon::after { transform: rotate(0deg); }
 .vfc-hub-faq-item p { margin: 0; padding: 0 22px 20px; font-size: 15.5px; line-height: 1.65; color: var(--vfc-muted); max-width: 760px; }
+
+/* Course and lesson FAQs as dropdowns (vfc_faq_dropdowns), same look as the free courses page FAQ. */
+.vfc-faq-list { margin: 8px 0 32px; }
+.vfc-faq-answer { padding: 0 22px 18px; }
+.vfc-faq-answer > :first-child { margin-top: 0; }
+.vfc-faq-answer > :last-child { margin-bottom: 0; }
+.vfc-faq-answer p { padding: 0; font-size: 16px; line-height: 1.65; color: var(--vfc-muted); }

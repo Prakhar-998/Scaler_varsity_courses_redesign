@@ -115,7 +115,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		return;
 	}
 	// Varsity's own typefaces (same as interviewbit.com/varsity): Space Grotesk headings, DM Sans text.
-	wp_enqueue_style( 'vfc-fonts', 'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Space+Grotesk:wght@500;600&display=swap', array(), null );
+	wp_enqueue_style( 'vfc-fonts', 'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Source+Sans+3:wght@400&family=Space+Grotesk:wght@500;600&display=swap', array(), null );
 	wp_enqueue_style( 'vfc', vfc_asset_url( 'vfc.css' ), array( 'vfc-fonts' ), null );
 	wp_enqueue_script( 'vfc', vfc_asset_url( 'vfc.js' ), array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 
@@ -209,20 +209,24 @@ function vfc_gate_form( $course ) {
  * [data-vfc-name] is filled with the learner's name by JS when known.
  */
 function vfc_certificate_html( $name, $course_title, $class = '' ) {
+	// Mirrors the PDF certificate (vfc_cert_layout() in certificate-design.php): same background, positions in % of the A4 page.
 	ob_start();
 	?>
 	<figure class="vfc-cert <?php echo esc_attr( $class ); ?>" aria-label="Sample certificate">
-		<div class="vfc-cert-paper">
-			<p class="vfc-cert-brand"><img src="<?php echo esc_url( VFC_URL . 'assets/img/varsity-logo.png' ); ?>" width="578" height="143" alt="<?php echo esc_attr( vfc_opt( 'issuer' ) ); ?>" loading="lazy" decoding="async"></p>
-			<p class="vfc-cert-title">Certificate of completion</p>
-			<p class="vfc-cert-small">This certifies that</p>
+		<div class="vfc-cert-paper" style="background-image:url(<?php echo esc_url( VFC_URL . 'assets/img/cert-bg-web.jpg' ); ?>)">
+			<img class="vfc-cert-logo" src="<?php echo esc_url( VFC_URL . 'assets/img/varsity-logo.png' ); ?>" width="578" height="143" alt="<?php echo esc_attr( vfc_opt( 'issuer' ) ); ?>" loading="lazy" decoding="async">
+			<p class="vfc-cert-title">CERTIFICATE OF COMPLETION</p>
+			<span class="vfc-cert-rule" aria-hidden="true"></span>
+			<p class="vfc-cert-small vfc-cert-certify">This is to certify that</p>
 			<p class="vfc-cert-name" data-vfc-name data-placeholder="<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $name ); ?></p>
-			<p class="vfc-cert-small">has completed <strong><?php echo esc_html( $course_title ); ?></strong> and passed the final assessment.</p>
-			<svg class="vfc-seal" viewBox="0 0 64 64" aria-hidden="true">
-				<circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>
-				<circle cx="32" cy="32" r="23" fill="currentColor"/>
-				<path d="M22 33l7 7 14-15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-			</svg>
+			<span class="vfc-cert-nameline" aria-hidden="true"></span>
+			<p class="vfc-cert-small vfc-cert-completed">has successfully completed the free online course</p>
+			<p class="vfc-cert-course<?php echo 'Your course name' === $course_title ? ' is-placeholder' : ''; ?>"><?php echo esc_html( $course_title ); ?></p>
+			<p class="vfc-cert-small vfc-cert-date">Issued on <?php echo esc_html( wp_date( 'F j, Y' ) ); ?></p>
+			<p class="vfc-cert-issuer"><?php echo esc_html( vfc_opt( 'issuer' ) ); ?></p>
+			<p class="vfc-cert-sigcap">Authorised signatory</p>
+			<img class="vfc-cert-qr" src="<?php echo esc_url( VFC_URL . 'assets/img/cert-qr.svg' ); ?>" width="25" height="25" alt="" loading="lazy" decoding="async">
+			<p class="vfc-cert-id">ID VRS-XXXX-XXXX</p>
 		</div>
 	</figure>
 	<?php
@@ -261,4 +265,32 @@ function vfc_preview_banner() {
 	if ( ! vfc_is_live() ) {
 		echo '<div class="vfc-preview">Preview mode: only logged-in editors can see this page. It is not indexed.</div>';
 	}
+}
+
+/**
+ * Course and lesson FAQs open on click, like the free courses page FAQ: under an H2 that names FAQs,
+ * each H3 question and the blocks after it (until the next H3 or H2) become a closed <details>.
+ */
+add_filter( 'the_content', 'vfc_faq_dropdowns', 20 );
+function vfc_faq_dropdowns( $html ) {
+	if ( ! is_singular( array( 'vfc_course', 'vfc_lesson' ) ) || false === stripos( $html, '<h3' ) ) {
+		return $html;
+	}
+	if ( ! preg_match( '#<h2\b[^>]*>[^<]*\b(?:FAQs?|frequently asked)\b[^<]*</h2>#i', $html, $m, PREG_OFFSET_CAPTURE ) ) {
+		return $html;
+	}
+	$start = $m[0][1] + strlen( $m[0][0] );
+	$end   = stripos( $html, '<h2', $start );
+	$end   = false === $end ? strlen( $html ) : $end;
+	$items = preg_split( '#(?=<h3\b)#i', substr( $html, $start, $end - $start ) );
+	$out   = array_shift( $items ); // anything before the first question
+	$list  = '';
+	foreach ( $items as $item ) {
+		if ( ! preg_match( '#^(<h3\b[^>]*>.*?</h3>)(.*)$#is', $item, $q ) ) {
+			$list .= $item;
+			continue;
+		}
+		$list .= '<details class="vfc-hub-faq-item"><summary>' . $q[1] . '<span class="vfc-hub-faq-icon" aria-hidden="true"></span></summary><div class="vfc-faq-answer">' . trim( $q[2] ) . '</div></details>';
+	}
+	return substr( $html, 0, $start ) . $out . '<div class="vfc-hub-faq-list vfc-faq-list">' . $list . '</div>' . substr( $html, $end );
 }

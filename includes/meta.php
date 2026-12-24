@@ -12,7 +12,7 @@ function vfc_course_fields() {
 		'format'          => array( 'Format', 'text', 'e.g. Text + video + quizzes' ),
 		'skills'          => array( 'Skills you\'ll gain', 'textarea', 'One per line (shown as chips)' ),
 		'outcomes'        => array( 'What you\'ll learn', 'textarea', 'One outcome per line, shown in a box above the course text' ),
-		'cert_title'      => array( 'Course name on the certificate', 'text', 'e.g. Introduction to Agentic AI (falls back to the course title)' ),
+		'cert_title'      => array( 'Course name on the certificate', 'text', 'e.g. Agentic AI Fundamentals: Build Your First AI Agent (falls back to the course title)' ),
 		'badge'           => array( 'Card badge', 'text', 'e.g. NEW (optional)' ),
 		'programme_url'   => array( 'Programme link', 'url', 'Paid programme this course leads to (with UTMs)' ),
 		'programme_label' => array( 'Programme link text', 'text', 'e.g. Explore the IIT Delhi FDE programme' ),

@@ -19,7 +19,7 @@ global $wp_query;
 				<p class="vfc-lead">Self-paced courses on the skills employers are hiring for. Every lesson is free, each one ends with a quick check, and you earn a verifiable certificate when you pass the final assessment.</p>
 				<?php if ( have_posts() ) : ?><a class="vfc-btn vfc-btn-light" href="#vfc-courses">Browse courses<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M5 11l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a><?php endif; ?>
 			</div>
-			<?php echo vfc_certificate_html( 'Your name', 'a free course', 'vfc-cert-hero vfc-cert-tilt' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
+			<?php echo vfc_certificate_html( 'Your name', 'Your course name', 'vfc-cert-hero vfc-cert-tilt' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 		</div>
 	</header>
 

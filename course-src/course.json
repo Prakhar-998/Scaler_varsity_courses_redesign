@@ -7,7 +7,7 @@
   "duration": "~2 hours",
   "format": "Text lessons, code and quizzes",
   "badge": "NEW",
-  "cert_title": "Introduction to Agentic AI",
+  "cert_title": "Agentic AI Fundamentals: Build Your First AI Agent",
   "outcomes": ["Explain what makes a system agentic, and when a simple workflow is the better choice.", "Trace the agent loop and the ReAct pattern step by step.", "Design tools an LLM can call reliably, with clear names, descriptions and JSON schemas.", "Give an agent short-term and long-term memory, including retrieval (RAG).", "Build a working tool-using agent in plain Python, and see where MCP and frameworks fit.", "Evaluate an agent, add guardrails and human approval, and plan a safe deployment."],
   "order": 1,
   "skills": ["How AI agents work", "The agent loop (ReAct)", "Tool and function calling", "Agent memory and RAG", "Planning and reflection", "Building an agent in Python", "Model Context Protocol (MCP)", "Multi-agent systems", "Agent evaluation", "Guardrails and human approval"],

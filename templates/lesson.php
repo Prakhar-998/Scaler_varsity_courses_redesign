@@ -164,6 +164,7 @@ while ( have_posts() ) :
 			</article>
 
 			<aside class="vfc-side">
+				<?php echo vfc_programme_card( $prog, 'lesson_sidebar' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 				<?php if ( $final && ! $is_final ) : ?>
 					<div class="vfc-side-card">
 						<?php echo vfc_certificate_html( 'Your name', vfc_cert_title( $course ), 'vfc-cert-mini' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
@@ -171,7 +172,6 @@ while ( have_posts() ) :
 						<a class="vfc-btn vfc-btn-block" href="<?php echo esc_url( get_permalink( $final ) ); ?>">Go to the final assessment</a>
 					</div>
 				<?php endif; ?>
-				<?php echo vfc_programme_card( $prog, 'lesson_sidebar' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 			</aside>
 		</div>
 		<div class="vfc-toast" role="status" aria-live="polite"></div>

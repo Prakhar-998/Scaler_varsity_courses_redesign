@@ -73,7 +73,10 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - An update is run by the *installed* version's code, so updater fixes only take effect from the update after they're installed.
   - `tests/updater/run.sh` installs this checkout in a throwaway WordPress (SQLite) and updates it to a fake next release through the real upgrader, with GitHub mocked, with and without Git Updater, using ZipArchive and PclZip. CI runs it; no release is built unless it passes. Locally: `PHP=/path/to/php tests/updater/run.sh` (needs PHP with zip and pdo_sqlite).
 - `templates/hub.php`, `course.php`, `lesson.php`: page templates. A theme can override them in `varsity-free-courses/`.
-- `assets/img/varsity-logo.png` (with name) and `varsity-mark.png` (V only): transparent crops of the brand logos. The certificate preview uses the full logo.
+- `assets/img/varsity-logo.png` (with name) and `varsity-mark.png` (V only): transparent crops of the brand logos.
+- Certificate preview on the site (`vfc_certificate_html()`, hub/course hero, lesson sidebar, gate) mirrors the PDF: `assets/img/cert-bg-web.jpg` (a 1100px copy of cert-bg.jpg; regenerate both after `tools/cert-art.php`), positions in % of the A4 page, Source Sans 3, a decorative `cert-qr.svg`. Change it together with `vfc_cert_layout()`.
+- FAQs in course and lesson content (H3s under an FAQ H2) are turned into closed `<details>` dropdowns by `vfc_faq_dropdowns()` (frontend.php), styled like the hub FAQ.
+- Lesson sidebar: programme card first, then the certificate card. If the sidebar is taller than the window, vfc.js hides the certificate picture (`.is-compact`) and, if needed, sticks it by its bottom edge.
 - `gtm/`: GTM container import and the list of `vfc_*` events (`gtm/README.md`). Every event carries vfc_page_type, vfc_course, vfc_course_id, vfc_lesson; never names or emails.
 - Wide lessons (0.8.1, on trial): body class `vfc-wide` when Settings → Lesson layout is ticked (default on). Above 1100px the lesson grows to 1640px and the text column to 800px; untick to get the 0.8.0 layout back. The CSS is the last block in vfc.css.
 - `assets/vfc.css`, `assets/vfc.js`:

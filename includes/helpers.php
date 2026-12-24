@@ -145,7 +145,7 @@ function vfc_programme_stats( $course_id ) {
 	return array_slice( $out, 0, 4 );
 }
 
-/** Course name as printed on the certificate (e.g. "Introduction to Agentic AI"). */
+/** Course name as printed on the certificate (e.g. "Agentic AI Fundamentals: Build Your First AI Agent"). */
 function vfc_cert_title( $course ) {
 	$course = get_post( $course );
 	if ( ! $course ) {
