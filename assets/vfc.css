@@ -119,22 +119,13 @@ body.vfc-page { overflow-x: clip; }
 }
 .vfc-cert p { margin: 0 !important; }
 .vfc-cert-paper > * { position: absolute; left: 7%; right: 7%; }
-.vfc-cert-paper .vfc-cert-logo { top: 9.1%; left: 36.9% !important; width: 26.2%; height: auto; }
-.vfc-cert-paper .vfc-cert-title { top: 22.2%; font-size: 2.85cqw; letter-spacing: .01em; }
-.vfc-cert-paper .vfc-cert-rule { top: 29.2%; left: 45% !important; width: 10%; height: .36cqw; background: #ee5a24; }
-.vfc-cert-paper .vfc-cert-small { font-size: 1.6cqw; color: #5f5049; }
-.vfc-cert-paper .vfc-cert-certify { top: 34.3%; }
-.vfc-cert-paper .vfc-cert-name { top: 39.6%; font-size: 5.46cqw; color: #ee5a24; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vfc-cert-paper .vfc-cert-name.is-placeholder, .vfc-cert-paper .vfc-cert-course.is-placeholder { color: #c9b8ad; }
+.vfc-cert-paper .vfc-cert-name { top: 36.6%; left: 4% !important; right: 4% !important; font-size: 5.94cqw; font-weight: 700; color: #e8501f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vfc-cert-paper .vfc-cert-name.is-placeholder, .vfc-cert-paper .vfc-cert-course.is-placeholder { color: #f0a586; }
 .vfc-cert-paper .vfc-cert-name.is-typing { animation: vfc-ink-in .25s var(--vfc-ease); }
-.vfc-cert-paper .vfc-cert-nameline { top: 50.8%; left: 25.06% !important; width: 49.88%; height: 1px; background: #d9cdc4; }
-.vfc-cert-paper .vfc-cert-completed { top: 54.5%; }
-.vfc-cert-paper .vfc-cert-course { top: 59.8%; left: 4% !important; right: 4% !important; font-size: 3.8cqw; }
-.vfc-cert-paper .vfc-cert-date { top: 68.1%; font-size: 1.48cqw; }
-.vfc-cert-paper .vfc-cert-issuer { top: 84%; left: 8.55% !important; right: auto !important; width: 28%; font-size: 1.54cqw; }
-.vfc-cert-paper .vfc-cert-sigcap { top: 87.4%; left: 8.55% !important; right: auto !important; width: 28%; font-size: 1.25cqw; color: #8a7a70; }
-.vfc-cert-paper .vfc-cert-qr { top: 76.6%; left: 76.5% !important; right: auto !important; width: 10.2%; height: auto; }
-.vfc-cert-paper .vfc-cert-id { top: 91.8%; left: 69.7% !important; right: auto !important; width: 23.75%; font-size: 1.07cqw; color: #8a7a70; }
+.vfc-cert-paper .vfc-cert-course { top: 56%; left: 3% !important; right: 3% !important; font-size: 3.27cqw; font-weight: 700; }
+.vfc-cert-paper .vfc-cert-date { top: 63.4%; font-size: 1.66cqw; color: #5f5049; }
+.vfc-cert-paper .vfc-cert-qr { top: 77.4%; left: 77.8% !important; right: auto !important; width: 8.8%; height: auto; }
+.vfc-cert-paper .vfc-cert-id { top: 91.3%; left: 70.3% !important; right: auto !important; width: 23.75%; font-size: 1.31cqw; color: #8a7a70; }
 .vfc-seal-sm { position: static; width: 28px; height: 28px; opacity: 1; filter: none; margin-left: auto; color: var(--vfc-ember); }
 .vfc-seal-xs { width: 26px; height: 26px; color: var(--vfc-ember); }
 .vfc-cert-hero .vfc-cert-paper { transform: rotate(-2deg); }

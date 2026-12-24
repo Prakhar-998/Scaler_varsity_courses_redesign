@@ -67,7 +67,6 @@ function vfc_cert_layout( $course_id ) {
 	$ink   = '#1d110a';
 	$muted = '#5f5049';
 	$faint = '#8a7a70';
-	$ember = '#ee5a24';
 	$font  = 'source-sans-3';
 	$cw    = 842;
 
@@ -79,37 +78,20 @@ function vfc_cert_layout( $course_id ) {
 		return array( 'id' => $id, 'type' => 'merge_field', 'x' => $x, 'y' => $y, 'w' => $w, 'h' => $h, 'z' => 10,
 			'props' => array( 'token' => $token, 'font_family' => $font, 'font_size' => $size, 'color' => $color, 'align' => $align, 'line_height' => 1.2, 'bold' => $bold, 'italic' => false ) );
 	};
-	$line = function ( $id, $x, $y, $w, $color, $sw ) {
-		return array( 'id' => $id, 'type' => 'shape', 'x' => $x, 'y' => $y, 'w' => $w, 'h' => 1, 'z' => 2,
-			'props' => array( 'shape' => 'line', 'stroke_color' => $color, 'stroke_width' => $sw, 'fill_color' => '', 'radius' => 0 ) );
-	};
 	$mid = function ( $w ) use ( $cw ) {
 		return ( $cw - $w ) / 2;
 	};
 
-	// Centred layout. Frame and corner brackets come from assets/img/cert-bg.jpg (tools/cert-art.php).
+	// The design (frame, logo, heading, signature, medal, stamp) is the background image
+	// assets/img/cert-bg.jpg, built by tools/cert-bg.php from tools/cert-design.png.
+	// Only the learner-specific parts are live; positions match the gaps left in the image.
 	$el = array(
-		$text( 'el_vheadng1', $mid( 600 ), 132, 600, 30, 'CERTIFICATE OF COMPLETION', 24, $ink ),
-		$line( 'el_vrule001', $mid( 84 ), 174, 84, $ember, 3 ),
-		$text( 'el_vcertif1', $mid( 500 ), 204, 500, 20, 'This is to certify that', 13.5, $muted ),
-		$merge( 'el_vname001', $mid( 700 ), 232, 700, 62, '{{recipient.full_name}}', 46, $ember ),
-		$line( 'el_vnameln1', $mid( 420 ), 302, 420, '#d9cdc4', 0.9 ),
-		$text( 'el_vcompl01', $mid( 600 ), 324, 600, 20, 'has successfully completed the free online course', 13.5, $muted ),
-		$text( 'el_vcourse1', $mid( 720 ), 352, 720, 44, $title, 32, $ink ),
-		$text( 'el_vdate001', $mid( 600 ), 405, 600, 20, 'Issued on {{certificate.issue_date}}', 12.5, $muted ),
-		$line( 'el_vsigln01', 92, 492, 196, $ink, 0.9 ),
-		$merge( 'el_vissuer1', 72, 500, 236, 20, '{{certificate.issuer_name}}', 13, $ink ),
-		$text( 'el_vsigcap1', 72, 520, 236, 16, 'Authorised signatory', 10.5, $faint ),
-		array( 'id' => 'el_vqrcode1', 'type' => 'qr', 'x' => 644, 'y' => 456, 'w' => 86, 'h' => 86, 'z' => 10, 'props' => array( 'dark_color' => $ink, 'light_color' => '' ) ),
-		$text( 'el_vcidval1', 587, 546, 200, 14, 'ID {{certificate.credential_id}}', 9, $faint ),
+		$merge( 'el_vname001', $mid( 760 ), 218, 760, 64, '{{recipient.full_name}}', 50, '#e8501f', true ),
+		$text( 'el_vcourse1', $mid( 780 ), 333, 780, 38, $title, 27.5, $ink, true ),
+		$text( 'el_vdate001', $mid( 400 ), 377, 400, 20, 'Issued on {{certificate.issue_date}}', 14, $muted ),
+		array( 'id' => 'el_vqrcode1', 'type' => 'qr', 'x' => 646, 'y' => 452, 'w' => 92, 'h' => 92, 'z' => 10, 'props' => array( 'dark_color' => $ink, 'light_color' => '' ) ),
+		$text( 'el_vcidval1', 592, 543, 200, 16, 'ID {{certificate.credential_id}}', 11, $faint ),
 	);
-
-	$logo = vfc_brand_attachment( 'logo' );
-	if ( $logo ) {
-		$el[] = array( 'id' => 'el_vlogo001', 'type' => 'image', 'x' => $mid( 220 ), 'y' => 54, 'w' => 220, 'h' => 54, 'z' => 10, 'props' => array( 'attachment_id' => $logo, 'fit' => 'contain', 'opacity' => 1 ) );
-	} else {
-		$el[] = $text( 'el_vlogotx1', $mid( 400 ), 70, 400, 26, 'Varsity by InterviewBit', 20, $ink, true );
-	}
 	$bg = vfc_brand_attachment( 'bg' );
 
 	return array(
@@ -184,7 +166,7 @@ function vfc_cert_design_page() {
 		echo '<div class="card" style="max-width:760px;padding:16px 20px">';
 		echo '<h2 style="margin-top:0">' . esc_html( get_the_title( $row['course'] ) ) . '</h2>';
 		echo '<p>PressPrimer template <strong>#' . esc_html( $row['template'] ) . '</strong>' . ( $tpl ? ': ' . esc_html( $tpl->title ) : ' (not found)' ) . '<br>Course name on the certificate: <strong>' . esc_html( vfc_cert_title( $cid ) ) . '</strong> (course field "Course name on the certificate")<br>Issuer: <strong>' . esc_html( vfc_cert_issuer_name( get_bloginfo( 'name' ) ) ) . '</strong> (Settings → Certificate issuer)</p>';
-		echo '<p class="description">Apply writes the Varsity layout into this template: centred, logo on top, ember frame with corner brackets, the learner\'s name in ember, course, issue date, signatory, QR code and credential ID. The current layout is saved first so you can restore it. Certificates issued before keep their old design; new ones (and the test below) use the new one.</p>';
+		echo '<p class="description">Apply writes the Varsity layout into this template: the Certificate of Excellence design with Abhimanyu Saxena\'s signature, the medal and the stamp, plus the learner\'s name, course, issue date, QR code and credential ID. The current layout is saved first so you can restore it. Certificates issued before keep their old design; new ones (and the test below) use the new one.</p>';
 		$is_varsity = vfc_cert_is_varsity( $tpl );
 		$applied    = get_option( 'vfc_cert_applied_' . $row['template'] );
 		echo '<p><strong>Current design: </strong>' . ( $is_varsity ? '<span style="color:#008a20">Varsity design</span>' . ( $applied ? ' (applied ' . esc_html( wp_date( 'j M Y, H:i', (int) $applied ) ) . ')' : '' ) : '<span style="color:#b32d2e">old design, not yet applied</span>' ) . '</p>';

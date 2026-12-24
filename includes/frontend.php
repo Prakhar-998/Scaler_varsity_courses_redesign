@@ -115,7 +115,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		return;
 	}
 	// Varsity's own typefaces (same as interviewbit.com/varsity): Space Grotesk headings, DM Sans text.
-	wp_enqueue_style( 'vfc-fonts', 'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Source+Sans+3:wght@400&family=Space+Grotesk:wght@500;600&display=swap', array(), null );
+	wp_enqueue_style( 'vfc-fonts', 'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Source+Sans+3:wght@400;700&family=Space+Grotesk:wght@500;600&display=swap', array(), null );
 	wp_enqueue_style( 'vfc', vfc_asset_url( 'vfc.css' ), array( 'vfc-fonts' ), null );
 	wp_enqueue_script( 'vfc', vfc_asset_url( 'vfc.js' ), array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 
@@ -212,19 +212,11 @@ function vfc_certificate_html( $name, $course_title, $class = '' ) {
 	// Mirrors the PDF certificate (vfc_cert_layout() in certificate-design.php): same background, positions in % of the A4 page.
 	ob_start();
 	?>
-	<figure class="vfc-cert <?php echo esc_attr( $class ); ?>" aria-label="Sample certificate">
+	<figure class="vfc-cert <?php echo esc_attr( $class ); ?>" aria-label="Sample certificate: Varsity by InterviewBit Certificate of Excellence, signed by Abhimanyu Saxena, Co-founder">
 		<div class="vfc-cert-paper" style="background-image:url(<?php echo esc_url( VFC_URL . 'assets/img/cert-bg-web.jpg' ); ?>)">
-			<img class="vfc-cert-logo" src="<?php echo esc_url( VFC_URL . 'assets/img/varsity-logo.png' ); ?>" width="578" height="143" alt="<?php echo esc_attr( vfc_opt( 'issuer' ) ); ?>" loading="lazy" decoding="async">
-			<p class="vfc-cert-title">CERTIFICATE OF COMPLETION</p>
-			<span class="vfc-cert-rule" aria-hidden="true"></span>
-			<p class="vfc-cert-small vfc-cert-certify">This is to certify that</p>
 			<p class="vfc-cert-name" data-vfc-name data-placeholder="<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $name ); ?></p>
-			<span class="vfc-cert-nameline" aria-hidden="true"></span>
-			<p class="vfc-cert-small vfc-cert-completed">has successfully completed the free online course</p>
 			<p class="vfc-cert-course<?php echo 'Your course name' === $course_title ? ' is-placeholder' : ''; ?>"><?php echo esc_html( $course_title ); ?></p>
-			<p class="vfc-cert-small vfc-cert-date">Issued on <?php echo esc_html( wp_date( 'F j, Y' ) ); ?></p>
-			<p class="vfc-cert-issuer"><?php echo esc_html( vfc_opt( 'issuer' ) ); ?></p>
-			<p class="vfc-cert-sigcap">Authorised signatory</p>
+			<p class="vfc-cert-date">Issued on <?php echo esc_html( wp_date( 'F j, Y' ) ); ?></p>
 			<img class="vfc-cert-qr" src="<?php echo esc_url( VFC_URL . 'assets/img/cert-qr.svg' ); ?>" width="25" height="25" alt="" loading="lazy" decoding="async">
 			<p class="vfc-cert-id">ID VRS-XXXX-XXXX</p>
 		</div>
