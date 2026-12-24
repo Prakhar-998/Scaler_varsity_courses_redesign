@@ -934,3 +934,16 @@ html body .vfc .vfc-band li { color: rgba(255, 255, 255, .9) !important; }
 .single-vfc_course .vfc-sf, .post-type-archive-vfc_course .vfc-sf { margin-top: 56px; border-top: 1px solid rgba(194, 65, 7, .22); }
 /* Footer: a touch more cream/orange so it doesn't melt into the white page */
 .vfc-sf { background: linear-gradient(to bottom, #fdf3ec, #f6d6c5); }
+
+/* 0.21.6: FAQs in boxes, ember line kept on the left; more room under the FAQ heading */
+.vfc-hub-faq h2 { margin-bottom: 36px; }
+.vfc-xc-prose .vfc-faq-list { margin-top: 28px; }
+.vfc-hub-faq-list { gap: 14px; }
+.vfc-hub-faq-item, .vfc-hub-faq-item[open] { background: #fff; border: 1px solid var(--vfc-rule); border-left: 4px solid var(--vfc-ember); }
+.vfc-hub-faq-item summary { padding: 18px 22px; }
+.vfc-hub-faq-item summary::before { display: none; }
+.vfc-hub-faq-item p, .vfc-faq-answer { padding: 0 22px 20px; }
+.vfc-faq-answer p { padding: 0; }
+/* Footer links: one size everywhere, a little smaller */
+.vfc-sf a, .vfc-sf li { font-size: 12.5px; line-height: 1.45; }
+.vfc-sf li { margin-bottom: 11px; }
