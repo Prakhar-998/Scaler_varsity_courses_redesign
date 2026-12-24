@@ -925,6 +925,12 @@ html body .vfc .vfc-band li { color: rgba(255, 255, 255, .9) !important; }
 .vfc-sf a { font-size: 14px; line-height: 1.35; }
 @media (max-width: 900px) { .vfc-sf-brand { margin-bottom: 26px; } .vfc-sf-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .vfc-sf-cols { grid-template-columns: 1fr; } }
-/* 0.21.4: FAQ list centred on the page, like interviewbit.com/varsity programme pages */
-.vfc-hub-faq-list, .vfc-faq-list { max-width: 900px; margin-left: auto; margin-right: auto; }
+/* 0.21.5: FAQs start at the left as before and run the full width; + at the far right */
+.vfc-hub-faq-list, .vfc-faq-list { max-width: none; margin-left: 0; margin-right: 0; }
 .vfc-hub-faq-item p { max-width: none; }
+.vfc-xc-prose { max-width: none; }
+.vfc-xc-prose > :not(.vfc-faq-list) { max-width: 820px; }
+/* Course page and free courses page: a line and some space between the FAQ and the Varsity footer */
+.single-vfc_course .vfc-sf, .post-type-archive-vfc_course .vfc-sf { margin-top: 56px; border-top: 1px solid rgba(194, 65, 7, .22); }
+/* Footer: a touch more cream/orange so it doesn't melt into the white page */
+.vfc-sf { background: linear-gradient(to bottom, #fdf3ec, #f6d6c5); }
