@@ -897,3 +897,6 @@ html body.vfc-cert-page .ppcert-verify__details dt, html body.vfc-cert-page .ppc
 html body .vfc .vfc-band h2, html body .vfc .vfc-band .vfc-over, html body .vfc .vfc-band li, html body .vfc .vfc-band p { color: #fff !important; }
 html body .vfc .vfc-band .vfc-over { color: rgba(255, 255, 255, .92) !important; }
 html body .vfc .vfc-band li { color: rgba(255, 255, 255, .9) !important; }
+.vfc-xc-name { margin: 40px 0 18px; font: 500 clamp(26px, 3vw, 34px)/1.2 "Space Grotesk", sans-serif; color: #1b1512; }
+.vfc-sf-in { padding-bottom: 48px; }
+.vfc-xc-name + .vfc-xc-boxes { margin-top: 0; }

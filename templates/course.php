@@ -77,6 +77,7 @@ while ( have_posts() ) :
 		</header>
 
 		<?php if ( $who || $outcomes ) : ?>
+			<h2 class="vfc-xc-name"><?php echo esc_html( vfc_cert_title( $cid ) ); ?></h2>
 			<div class="vfc-xc-boxes">
 				<?php if ( $who ) : ?>
 					<section class="vfc-xc-box vfc-xc-who"><h2>Who this is for</h2><div class="vfc-xc-box-text"><?php echo $who; // phpcs:ignore WordPress.Security.EscapeOutput -- post content ?></div></section>

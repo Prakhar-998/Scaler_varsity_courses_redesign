@@ -359,6 +359,7 @@ add_action( 'wp_footer', function () {
 		. '<div class="vfc-sf-brand"><a href="https://www.interviewbit.com/varsity/"><img src="' . esc_url( VFC_URL . 'assets/img/varsity-logo.png' ) . '" alt="Varsity by InterviewBit" width="180" height="48" loading="lazy"></a>'
 		. '<p>AI Programmes offered by India\'s premier institutes.</p></div>'
 		. '<div class="vfc-sf-cols">' . $cols . '</div>'
-		. '<p class="vfc-sf-legal">AI Programmes offered by India\'s premier institute. Certification on completion as per institute criteria. No placement or alumni status is implied. © Varsity by InterviewBit ' . esc_html( gmdate( 'Y' ) ) . '. All rights reserved. <a href="tel:8081318756">Talk to us at 8081318756</a></p>'
-		. '</div></footer>';
+		. '</div></footer>'
+		// Put it above the theme's own footer (its copyright line stays at the very bottom).
+		. '<script>(function(){var s=document.querySelector(".vfc-sf"),f=document.querySelector("#footer, .ct-footer, #colophon, .site-footer");if(s&&f&&f!==s&&!f.contains(s))f.parentNode.insertBefore(s,f);})();</script>';
 }, 5 );
