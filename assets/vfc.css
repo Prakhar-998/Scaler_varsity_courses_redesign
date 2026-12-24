@@ -925,3 +925,6 @@ html body .vfc .vfc-band li { color: rgba(255, 255, 255, .9) !important; }
 .vfc-sf a { font-size: 14px; line-height: 1.35; }
 @media (max-width: 900px) { .vfc-sf-brand { margin-bottom: 26px; } .vfc-sf-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .vfc-sf-cols { grid-template-columns: 1fr; } }
+/* 0.21.4: FAQ list centred on the page, like interviewbit.com/varsity programme pages */
+.vfc-hub-faq-list, .vfc-faq-list { max-width: 900px; margin-left: auto; margin-right: auto; }
+.vfc-hub-faq-item p { max-width: none; }
