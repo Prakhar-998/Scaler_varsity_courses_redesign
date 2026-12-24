@@ -14,25 +14,25 @@ Modules 1 and 2 need no code. From module 3, basic Python helps.
 
 ## Frequently asked questions
 
-### Is this agentic AI course really free?
+### Is this agentic AI course free with a certificate?
 
 Yes. Every lesson and the certificate are free. Many platforms let you study for free and then charge for the certificate; this one doesn't. You fill one short form before the first lesson, and there is no payment and no password.
 
-### How do I get the certificate?
+### How do I get the free agentic AI certification?
 
 Read the lessons, then pass the final assessment: 20 questions across all modules, 30 minutes, pass mark 70%. The certificate arrives by email with a credential ID and a verification link you can add to LinkedIn.
 
-### Do I need to know how to code?
+### Does this course cover AI agents and RAG?
 
-Not for modules 1 and 2. Module 3 includes Python code, which you can read even if you do not run it. If you can write a simple Python function, you can follow every example.
+Yes. The whole course is about AI agents: what makes a system agentic, the agent loop, tool calling, planning, multi-agent systems, evaluation, guardrails and deployment, and in module 3 you build one in Python. RAG (retrieval-augmented generation) is covered in the Memory and Context lesson, where the agent finds the few passages it needs from your documents and puts only those in the prompt, and then uses retrieval as a tool.
 
-### How long does the course take?
+### Can beginners take this agentic AI course without coding?
+
+Yes. Modules 1 and 2 need no code at all. Module 3 includes Python code, which you can read even if you do not run it. If you can write a simple Python function, you can follow every example.
+
+### How long does this free agentic AI course take to complete?
 
 About two hours of reading, plus the time you spend trying the examples and quizzes. You can stop and come back at any time; your progress is saved in your browser.
-
-### What is the difference between agentic AI and generative AI?
-
-Generative AI creates content such as text, images or code in response to a prompt. Agentic AI uses generative models as one part of a system that takes actions towards a goal: it plans, calls tools and checks results across many steps.
 
 ### What should I learn after this course?
 
