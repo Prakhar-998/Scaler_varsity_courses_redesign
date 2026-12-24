@@ -569,8 +569,16 @@ html:not(.vfc-unlocked) .vfc-lesson:has(.vfc-gate) .vfc-side .vfc-side-card:has(
 /* Hub FAQ */
 .vfc-hub-faq { margin: 72px 0 24px; padding-top: 40px; border-top: 1px solid var(--vfc-rule); }
 .vfc-hub-faq h2 { font-size: clamp(24px, 2.6vw, 32px); margin: 0 0 24px; }
-.vfc-hub-faq-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.vfc-hub-faq-item { padding: 22px 24px; background: #fff; border: 1px solid var(--vfc-rule); border-top: 3px solid var(--vfc-ember); }
-.vfc-hub-faq-item h3 { margin: 0 0 8px; font-family: var(--vfc-display); font-weight: 600; line-height: 1.3; color: var(--vfc-ink); }
-.vfc-hub-faq-item p { margin: 0; font-size: 15.5px; line-height: 1.6; color: var(--vfc-muted); }
-@media (max-width: 720px) { .vfc-hub-faq-list { grid-template-columns: 1fr; } }
+.vfc-hub-faq-list { display: flex; flex-direction: column; gap: 10px; max-width: 880px; }
+.vfc-hub-faq-item { background: #fff; border: 1px solid var(--vfc-rule); border-left: 3px solid transparent; transition: border-color .2s; }
+.vfc-hub-faq-item[open] { border-left-color: var(--vfc-ember); }
+.vfc-hub-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; cursor: pointer; list-style: none; }
+.vfc-hub-faq-item summary::-webkit-details-marker { display: none; }
+.vfc-hub-faq-item summary:hover h3 { color: var(--vfc-ember); }
+.vfc-hub-faq-item summary:focus-visible { outline: 2px solid var(--vfc-ember); outline-offset: 2px; }
+.vfc-hub-faq-item h3 { margin: 0; font-family: var(--vfc-display); font-weight: 600; line-height: 1.35; color: var(--vfc-ink); transition: color .15s; }
+.vfc-hub-faq-icon { position: relative; flex: 0 0 18px; width: 18px; height: 18px; }
+.vfc-hub-faq-icon::before, .vfc-hub-faq-icon::after { content: ""; position: absolute; left: 2px; right: 2px; top: 8px; height: 2px; background: var(--vfc-ember); transition: transform .2s; }
+.vfc-hub-faq-icon::after { transform: rotate(90deg); }
+.vfc-hub-faq-item[open] .vfc-hub-faq-icon::after { transform: rotate(0deg); }
+.vfc-hub-faq-item p { margin: 0; padding: 0 22px 20px; font-size: 15.5px; line-height: 1.65; color: var(--vfc-muted); max-width: 760px; }

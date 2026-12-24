@@ -67,10 +67,10 @@ global $wp_query;
 			<h2 id="vfc-hub-faq-h">Frequently asked questions</h2>
 			<div class="vfc-hub-faq-list">
 				<?php foreach ( $faqs as $f ) : ?>
-					<div class="vfc-hub-faq-item">
-						<h3 class="has-medium-font-size"><?php echo esc_html( $f['q'] ); ?></h3>
+					<details class="vfc-hub-faq-item">
+						<summary><h3 class="has-medium-font-size"><?php echo esc_html( $f['q'] ); ?></h3><span class="vfc-hub-faq-icon" aria-hidden="true"></span></summary>
 						<p><?php echo esc_html( $f['a'] ); ?></p>
-					</div>
+					</details>
 				<?php endforeach; ?>
 			</div>
 		</section>

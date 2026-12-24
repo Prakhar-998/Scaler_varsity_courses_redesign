@@ -64,60 +64,85 @@ function vfc_brand_attachment( $which ) {
 function vfc_cert_layout( $course_id ) {
 	$counts = vfc_course_counts( $course_id );
 	$title  = vfc_cert_title( $course_id );
-	$desc   = $counts['lessons']
-		? sprintf( 'A self-paced online course of %d lessons in %d modules, completed with a passing score on the final assessment.', $counts['lessons'], $counts['modules'] )
-		: 'A self-paced online course, completed with a passing score on the final assessment.';
+	$facts  = array();
+	if ( $counts['lessons'] ) {
+		$facts[] = $counts['lessons'] . ' lessons';
+	}
+	$dur = trim( (string) vfc_meta( $course_id, 'duration' ) );
+	if ( '' !== $dur ) {
+		$facts[] = preg_replace( array( '/^~\s*/', '/\s*hours?$/i' ), '', $dur ) . ' learning hours';
+	}
+	// {{source.score}} is filled at issue with "· Score 17/20" (vfc_cert_score_override()); empty otherwise.
+	$facts_line = implode( ' · ', $facts ) . ( $facts ? ' ' : '' ) . '{{source.score}}';
 
 	$ink   = '#1d110a';
-	$muted = '#6b5a50';
+	$muted = '#5f5049';
 	$faint = '#8a7a70';
-	$ember = '#ff5a1f';
-	$deep  = '#d4490f';
+	$ember = '#ee5a24';
+	$font  = 'source-sans-3';
+	$cw    = 842;
 
-	$text = function ( $id, $x, $y, $w, $h, $content, $font, $size, $color, $bold = false, $align = 'left', $lh = 1.2, $italic = false ) {
+	$text = function ( $id, $x, $y, $w, $h, $content, $size, $color, $bold = false, $align = 'center' ) use ( $font ) {
 		return array( 'id' => $id, 'type' => 'text', 'x' => $x, 'y' => $y, 'w' => $w, 'h' => $h, 'z' => 10,
-			'props' => array( 'content' => $content, 'font_family' => $font, 'font_size' => $size, 'color' => $color, 'align' => $align, 'line_height' => $lh, 'bold' => $bold, 'italic' => $italic ) );
+			'props' => array( 'content' => $content, 'font_family' => $font, 'font_size' => $size, 'color' => $color, 'align' => $align, 'line_height' => 1.2, 'bold' => $bold, 'italic' => false ) );
 	};
-	$merge = function ( $id, $x, $y, $w, $h, $token, $font, $size, $color, $bold = false, $align = 'left' ) {
+	$merge = function ( $id, $x, $y, $w, $h, $token, $size, $color, $bold = false, $align = 'center' ) use ( $font ) {
 		return array( 'id' => $id, 'type' => 'merge_field', 'x' => $x, 'y' => $y, 'w' => $w, 'h' => $h, 'z' => 10,
 			'props' => array( 'token' => $token, 'font_family' => $font, 'font_size' => $size, 'color' => $color, 'align' => $align, 'line_height' => 1.2, 'bold' => $bold, 'italic' => false ) );
 	};
-	$shape = function ( $id, $x, $y, $w, $h, $kind, $stroke, $sw, $fill = '', $z = 2 ) {
-		return array( 'id' => $id, 'type' => 'shape', 'x' => $x, 'y' => $y, 'w' => $w, 'h' => $h, 'z' => $z,
-			'props' => array( 'shape' => $kind, 'stroke_color' => $stroke, 'stroke_width' => $sw, 'fill_color' => $fill, 'radius' => 0 ) );
+	$line = function ( $id, $x, $y, $w, $color, $sw ) {
+		return array( 'id' => $id, 'type' => 'shape', 'x' => $x, 'y' => $y, 'w' => $w, 'h' => 1, 'z' => 2,
+			'props' => array( 'shape' => 'line', 'stroke_color' => $color, 'stroke_width' => $sw, 'fill_color' => '', 'radius' => 0 ) );
+	};
+	$mid = function ( $w ) use ( $cw ) {
+		return ( $cw - $w ) / 2;
 	};
 
-	// Left: the live text. Right: the ribbon, seal and frame come from assets/img/cert-bg.jpg (tools/cert-art.php).
+	// Centred layout. Frame and corner brackets come from assets/img/cert-bg.jpg (tools/cert-art.php).
 	$el = array(
-		$merge( 'el_vdate001', 60, 192, 300, 18, '{{certificate.issue_date}}', 'source-sans-3', 12, $muted ),
-		$merge( 'el_vname001', 60, 212, 500, 54, '{{recipient.full_name}}', 'playfair-display', 36, $ink, true ),
-		$shape( 'el_vrule001', 60, 270, 64, 1, 'line', $ember, 2 ),
-		$text( 'el_vcompl01', 60, 284, 500, 18, 'has successfully completed the course', 'source-sans-3', 13, $muted ),
-		$text( 'el_vcourse1', 60, 304, 500, 36, $title, 'playfair-display', 24, $ink, true ),
-		$text( 'el_vdesc001', 60, 346, 470, 34, $desc, 'source-sans-3', 11.5, $muted, false, 'left', 1.4 ),
-		$merge( 'el_vissuer1', 60, 470, 240, 22, '{{certificate.issuer_name}}', 'playfair-display', 14, $ink, true ),
-		$shape( 'el_vsigln01', 60, 494, 240, 1, 'line', '#cbb8aa', 0.75 ),
-		$text( 'el_vsigcap1', 60, 500, 240, 14, 'Issued by', 'source-sans-3', 9.5, $faint ),
-		$text( 'el_vcidlbl1', 380, 498, 240, 12, 'CREDENTIAL ID', 'source-sans-3', 8, $faint, true, 'right' ),
-		$merge( 'el_vcidval1', 380, 511, 240, 16, '{{certificate.credential_id}}', 'source-sans-3', 11, $ink, false, 'right' ),
-		$text( 'el_vverify1', 380, 530, 240, 14, 'Scan the code to verify this certificate', 'source-sans-3', 9, $faint, false, 'right' ),
-		array( 'id' => 'el_vqrcode1', 'type' => 'qr', 'x' => 638, 'y' => 492, 'w' => 52, 'h' => 52, 'z' => 10, 'props' => array( 'dark_color' => $ink, 'light_color' => '' ) ),
+		$text( 'el_vheadng1', $mid( 600 ), 132, 600, 30, 'CERTIFICATE OF COMPLETION', 24, $ink ),
+		$line( 'el_vrule001', $mid( 84 ), 174, 84, $ember, 3 ),
+		$text( 'el_vcertif1', $mid( 500 ), 204, 500, 20, 'This is to certify that', 13.5, $muted ),
+		$merge( 'el_vname001', $mid( 700 ), 232, 700, 62, '{{recipient.full_name}}', 46, $ember ),
+		$line( 'el_vnameln1', $mid( 420 ), 302, 420, '#d9cdc4', 0.9 ),
+		$text( 'el_vcompl01', $mid( 600 ), 324, 600, 20, 'has successfully completed the free online course', 13.5, $muted ),
+		$text( 'el_vcourse1', $mid( 720 ), 352, 720, 44, $title, 32, $ink ),
+		$text( 'el_vfacts01', $mid( 600 ), 405, 600, 20, $facts_line, 12.5, $muted ),
+		$line( 'el_vsigln01', 92, 492, 196, $ink, 0.9 ),
+		$merge( 'el_vissuer1', 72, 500, 236, 20, '{{certificate.issuer_name}}', 13, $ink ),
+		$text( 'el_vsigcap1', 72, 520, 236, 16, 'Authorised signatory', 10.5, $faint ),
+		array( 'id' => 'el_vqrcode1', 'type' => 'qr', 'x' => 644, 'y' => 456, 'w' => 86, 'h' => 86, 'z' => 10, 'props' => array( 'dark_color' => $ink, 'light_color' => '' ) ),
+		$text( 'el_vcidval1', 587, 546, 200, 14, 'ID {{certificate.credential_id}}', 9, $faint ),
 	);
 
 	$logo = vfc_brand_attachment( 'logo' );
 	if ( $logo ) {
-		$el[] = array( 'id' => 'el_vlogo001', 'type' => 'image', 'x' => 60, 'y' => 66, 'w' => 190, 'h' => 47, 'z' => 10, 'props' => array( 'attachment_id' => $logo, 'fit' => 'contain', 'opacity' => 1 ) );
+		$el[] = array( 'id' => 'el_vlogo001', 'type' => 'image', 'x' => $mid( 220 ), 'y' => 54, 'w' => 220, 'h' => 54, 'z' => 10, 'props' => array( 'attachment_id' => $logo, 'fit' => 'contain', 'opacity' => 1 ) );
 	} else {
-		$el[] = $text( 'el_vlogotx1', 60, 76, 300, 24, 'Varsity by InterviewBit', 'playfair-display', 18, $ink, true );
+		$el[] = $text( 'el_vlogotx1', $mid( 400 ), 70, 400, 26, 'Varsity by InterviewBit', 20, $ink, true );
 	}
 	$bg = vfc_brand_attachment( 'bg' );
 
 	return array(
 		'layout_schema_version' => 2,
 		'page'                  => array( 'size' => 'a4', 'orientation' => 'landscape', 'width' => 842, 'height' => 595 ),
-		'background'            => array( 'color' => '#fffdf9', 'attachment_id' => (int) $bg ),
+		'background'            => array( 'color' => '#fffaf4', 'attachment_id' => (int) $bg ),
 		'elements'              => $el,
 	);
+}
+
+/** Merge override that prints the learner's score on the certificate ("· Score 17/20"). */
+function vfc_cert_score_override( $points, $max, $percent = null ) {
+	if ( is_numeric( $points ) && is_numeric( $max ) && (float) $max > 0 ) {
+		$fmt = function ( $n ) {
+			return rtrim( rtrim( number_format( (float) $n, 1, '.', '' ), '0' ), '.' );
+		};
+		return array( 'source.score' => '· Score ' . $fmt( $points ) . '/' . $fmt( $max ) );
+	}
+	if ( is_numeric( $percent ) ) {
+		return array( 'source.score' => '· Score ' . round( (float) $percent ) . '%' );
+	}
+	return array( 'source.score' => '' );
 }
 
 /** True when a template's layout is the Varsity design (it carries our element IDs). */
@@ -184,7 +209,7 @@ function vfc_cert_design_page() {
 		echo '<div class="card" style="max-width:760px;padding:16px 20px">';
 		echo '<h2 style="margin-top:0">' . esc_html( get_the_title( $row['course'] ) ) . '</h2>';
 		echo '<p>PressPrimer template <strong>#' . esc_html( $row['template'] ) . '</strong>' . ( $tpl ? ': ' . esc_html( $tpl->title ) : ' (not found)' ) . '<br>Course name on the certificate: <strong>' . esc_html( vfc_cert_title( $cid ) ) . '</strong> (course field "Course name on the certificate")<br>Issuer: <strong>' . esc_html( vfc_cert_issuer_name( get_bloginfo( 'name' ) ) ) . '</strong> (Settings → Certificate issuer)</p>';
-		echo '<p class="description">Apply writes the Varsity layout into this template: logo top left, ember accents, Playfair Display and Source Sans 3, credential ID, issuer, date and QR code. The current layout is saved first so you can restore it. Certificates issued before keep their old design; new ones (and the test below) use the new one.</p>';
+		echo '<p class="description">Apply writes the Varsity layout into this template: centred, logo on top, ember frame with corner brackets, the learner\'s name in ember, course, lessons, hours and quiz score, signatory, QR code and credential ID. The current layout is saved first so you can restore it. Certificates issued before keep their old design; new ones (and the test below) use the new one.</p>';
 		$is_varsity = vfc_cert_is_varsity( $tpl );
 		$applied    = get_option( 'vfc_cert_applied_' . $row['template'] );
 		echo '<p><strong>Current design: </strong>' . ( $is_varsity ? '<span style="color:#008a20">Varsity design</span>' . ( $applied ? ' (applied ' . esc_html( wp_date( 'j M Y, H:i', (int) $applied ) ) . ')' : '' ) : '<span style="color:#b32d2e">old design, not yet applied</span>' ) . '</p>';
@@ -275,6 +300,7 @@ function vfc_cert_design_action( $action, $course_id, $template_id ) {
 			'source_type'  => 'manual',
 			'issued_by'    => (int) $user->ID,
 			'force'        => true,
+			'merge_overrides' => vfc_cert_score_override( 17, 20 ), // sample score on the test
 		) );
 		remove_filter( 'option_blogname', 'vfc_cert_issuer_name' );
 		if ( is_wp_error( $res ) ) {

@@ -80,6 +80,9 @@ function vfc_issue_certificate_on_pass( $attempt, $quiz ) {
 			'issued_by'    => 0,
 			'context'      => array( 'recipient' => array( 'name' => $name, 'email' => $email ) ),
 		);
+	if ( function_exists( 'vfc_cert_score_override' ) ) {
+		$args['merge_overrides'] = vfc_cert_score_override( $attempt->score_points ?? null, $attempt->max_points ?? null, $attempt->score_percent ?? null );
+	}
 
 	add_filter( 'option_blogname', 'vfc_cert_issuer_name' ); // issuer name in the certificate and its email
 	$result = ppcert_issue_certificate( $args );
