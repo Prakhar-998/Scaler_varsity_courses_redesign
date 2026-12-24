@@ -302,10 +302,11 @@ add_filter( 'the_content', function ( $content ) {
 		return $content;
 	}
 	$img    = PressPrimer_Certificate_Preview_Service::get_or_create( $row );
+	$img    = is_string( $img ) ? vfc_cert_preview_inline( $img ) : $img;
 	$course = vfc_course_for_template( isset( $row->template_id ) ? (int) $row->template_id : 0 );
 	$out    = '<div class="vfc-vf-more">';
 	if ( ! is_wp_error( $img ) && $img ) {
-		$out .= '<figure class="vfc-vf-cert"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( 'Certificate issued to ' . PressPrimer_Certificate_Certificate::recipient_name( $row ) ) . '"></figure>';
+		$out .= '<figure class="vfc-vf-cert"><img src="' . esc_url( $img, array( 'http', 'https', 'data' ) ) . '" alt="' . esc_attr( 'Certificate issued to ' . PressPrimer_Certificate_Certificate::recipient_name( $row ) ) . '"></figure>';
 	}
 	$out .= '<p class="vfc-vf-btns">';
 	if ( $course && 'publish' === get_post_status( $course ) ) {
@@ -314,6 +315,37 @@ add_filter( 'the_content', function ( $content ) {
 	$out .= '<a class="vfc-vf-btn" href="' . esc_url( get_permalink() ) . '">Verify another</a></p></div>';
 	return $content . $out;
 }, 30 );
+
+/**
+ * PressPrimer's certificate picture keeps one static URL, so CloudFront kept the old picture
+ * (with the signature) after the design changed. On the verify and certificate pages the picture
+ * is put into the page itself instead (0.24.2), so it is always the current render.
+ */
+function vfc_cert_preview_inline( $url ) {
+	$up = wp_upload_dir();
+	$base = trailingslashit( $up['baseurl'] ) . 'ppcert/previews/';
+	$u    = strtok( (string) $url, '?' );
+	if ( 0 !== strpos( $u, $base ) && 0 !== strpos( set_url_scheme( $u, 'https' ), set_url_scheme( $base, 'https' ) ) ) {
+		return $url;
+	}
+	$path = trailingslashit( $up['basedir'] ) . 'ppcert/previews/' . basename( $u );
+	if ( ! preg_match( '/^[0-9A-Za-z-]+\.png$/', basename( $u ) ) || ! is_readable( $path ) || filesize( $path ) > 3000000 ) {
+		return $url;
+	}
+	return 'data:image/png;base64,' . base64_encode( (string) file_get_contents( $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+}
+
+/* Certificate page: PressPrimer prints the picture itself, so swap its URL in the page output. */
+add_action( 'template_redirect', function () {
+	if ( ! function_exists( 'vfc_is_cert_page' ) || ! vfc_is_cert_page() ) {
+		return;
+	}
+	ob_start( function ( $html ) {
+		return preg_replace_callback( '#(<figure class="ppcert-view__preview"><img[^>]*?\ssrc=")([^"]+)(")#', function ( $m ) {
+			return $m[1] . vfc_cert_preview_inline( html_entity_decode( $m[2] ) ) . $m[3];
+		}, $html );
+	} );
+}, 1 );
 
 /* ---------- Varsity footer (copied from interviewbit.com/varsity), last thing on every plugin page ---------- */
 
