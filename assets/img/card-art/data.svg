@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="410" height="130" viewBox="0 0 410 130" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="410" y2="130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a1a0c"/><stop offset=".55" stop-color="#6e2c10"/><stop offset="1" stop-color="#a8431a"/></linearGradient>
+    <radialGradient id="glow" cx="205" cy="65" r="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff7a45" stop-opacity=".5"/><stop offset="1" stop-color="#ff7a45" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="410" height="130" fill="url(#bg)"/>
+  <g stroke="#fff" stroke-opacity=".07"><path d="M0 22h410M0 44h410M0 66h410M0 88h410M0 110h410"/><path d="M34 0v130M68 0v130M102 0v130M136 0v130M170 0v130M204 0v130M238 0v130M272 0v130M306 0v130M340 0v130M374 0v130"/></g>
+  <circle cx="205" cy="65" r="80" fill="url(#glow)"/>
+  <circle cx="330" cy="18" r="70" fill="#ff5a1f" opacity=".12"/>
+  <g><rect x="120" y="70" width="22" height="38" fill="#ff9e7b"/><rect x="150" y="50" width="22" height="58" fill="#ff5a1f"/><rect x="180" y="62" width="22" height="46" fill="#fff3ee"/><rect x="210" y="34" width="22" height="74" fill="#ff5a1f"/></g>
+  <path d="M112 108h130" stroke="#fff3ee" stroke-opacity=".6"/>
+  <circle cx="300" cy="68" r="34" fill="#fff3ee"/><path d="M300 68V34a34 34 0 0 1 32 44z" fill="#ff5a1f"/><path d="M300 68l32 10a34 34 0 0 1-20 22z" fill="#ff9e7b"/>
+  <g font-family="Menlo, monospace" font-size="11" fill="#ff9e7b" fill-opacity=".9"><text x="40" y="48">import</text><text x="40" y="64">pandas</text><text x="40" y="80">as pd</text></g>
+</svg>
