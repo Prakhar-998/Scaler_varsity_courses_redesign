@@ -337,6 +337,9 @@ function vfc_site_footer_cols() {
 		'IIIT Hyderabad'      => array(
 			'Online MSc in Data Science with AI Specialisation' => $v . 'iiit-hyderabad/online-msc-data-science',
 		),
+		'Read More'           => array(
+			'Varsity Blogs' => $v . 'blog/?utm_source=footer&utm_medium=free_courses&utm_content=free_courses',
+		),
 	);
 }
 
