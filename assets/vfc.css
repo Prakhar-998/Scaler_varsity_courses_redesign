@@ -926,3 +926,5 @@ html body .vfc .vfc-band li { color: rgba(255, 255, 255, .9) !important; }
 .vfc-faq-answer p { padding: 0; }
 .vfc-sf li { line-height: 1.4; }
 @media (min-width: 1100px) { .vfc-sf-in { grid-template-columns: minmax(0, .8fr) minmax(0, 4fr); } .vfc-sf-cols { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 24px; } }
+/* 0.21.2: IIT Delhi links in two columns side by side; Read More removed */
+@media (min-width: 1100px) { .vfc-sf-cols > .vfc-sf-col:first-child { grid-column: span 2; } .vfc-sf-cols > .vfc-sf-col:first-child ul { columns: 2; column-gap: 24px; } .vfc-sf-cols > .vfc-sf-col:first-child li { break-inside: avoid; } }
