@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="410" height="130" viewBox="0 0 410 130" fill="none" aria-hidden="true">
+<defs><clipPath id="vfcclip"><rect width="410" height="130"/></clipPath></defs><g clip-path="url(#vfcclip)">
+<svg x="0.00" y="0.00" width="410.00" height="130.00" viewBox="0 0 410 130" preserveAspectRatio="none" overflow="visible"><path d="M410 0H0V130H410V0Z" fill="white"/></svg>
+<svg x="0.00" y="0.00" width="410.00" height="130.00" viewBox="0 0 410 130" preserveAspectRatio="none" overflow="visible"><path d="M410 0H0V130H410V0Z" fill="url(#p1_paint0_linear_0_23)"/>
+<defs>
+<linearGradient id="p1_paint0_linear_0_23" x1="0" y1="0" x2="74.9081" y2="236.249" gradientUnits="userSpaceOnUse">
+<stop stop-color="#3A1A0E"/>
+<stop offset="1" stop-color="#8A3410"/>
+</linearGradient>
+</defs></svg>
+<svg x="230.01" y="-59.99" width="179.99" height="180.00" viewBox="0 0 180 180" preserveAspectRatio="none" overflow="visible"><path opacity="0.18" d="M90 180C139.706 180 180 139.706 180 90C180 40.2944 139.706 0 90 0C40.2944 0 0 40.2944 0 90C0 139.706 40.2944 180 90 180Z" fill="#FF5A1F"/></svg>
+<svg x="123.98" y="64.00" width="162.03" height="2.00" viewBox="0 0 162 2" preserveAspectRatio="none" overflow="visible"><g>
+<g>
+<path d="M0 1H46Z" fill="black"/>
+<path d="M0 1H46" stroke-width="2" stroke="#FFB08F"/>
+</g>
+<g>
+<path d="M116 1H162Z" fill="black"/>
+<path d="M116 1H162" stroke-width="2" stroke="#FFB08F"/>
+</g>
+</g></svg>
+<svg x="143.99" y="62.00" width="6.03" height="6.01" viewBox="0 0 6 6" preserveAspectRatio="none" overflow="visible"><path d="M3 6C4.65685 6 6 4.65685 6 3C6 1.34315 4.65685 0 3 0C1.34315 0 0 1.34315 0 3C0 4.65685 1.34315 6 3 6Z" fill="#FF5A1F"/></svg>
+<svg x="259.98" y="62.00" width="6.03" height="6.01" viewBox="0 0 6 6" preserveAspectRatio="none" overflow="visible"><path d="M3 6C4.65685 6 6 4.65685 6 3C6 1.34315 4.65685 0 3 0C1.34315 0 0 1.34315 0 3C0 4.65685 1.34315 6 3 6Z" fill="#FF5A1F"/></svg>
+<svg x="76.01" y="43.00" width="47.97" height="43.99" viewBox="0 0 48 44" preserveAspectRatio="none" overflow="visible"><path d="M40 0H8C3.58172 0 0 3.58172 0 8V36C0 40.4183 3.58172 44 8 44H40C44.4183 44 48 40.4183 48 36V8C48 3.58172 44.4183 0 40 0Z" fill="#FF5A1F"/></svg>
+<svg x="89.52" y="54.51" width="21.00" height="20.99" viewBox="0 0 21 21" preserveAspectRatio="none" overflow="visible"><path d="M19.5 10.5C19.5 15.4706 15.4706 19.5 10.5 19.5C5.52944 19.5 1.5 15.4706 1.5 10.5C1.5 5.52944 5.52944 1.5 10.5 1.5C15.4706 1.5 19.5 5.52944 19.5 10.5Z" stroke-width="3" stroke="white"/></svg>
+<svg x="97.01" y="62.00" width="5.99" height="6.01" viewBox="0 0 6 6" preserveAspectRatio="none" overflow="visible"><path d="M3 6C4.65685 6 6 4.65685 6 3C6 1.34315 4.65685 0 3 0C1.34315 0 0 1.34315 0 3C0 4.65685 1.34315 6 3 6Z" fill="white"/></svg>
+<svg x="286.02" y="43.00" width="47.97" height="43.99" viewBox="0 0 48 44" preserveAspectRatio="none" overflow="visible"><path d="M40 0H8C3.58172 0 0 3.58172 0 8V36C0 40.4183 3.58172 44 8 44H40C44.4183 44 48 40.4183 48 36V8C48 3.58172 44.4183 0 40 0Z" fill="#FF5A1F"/></svg>
+<svg x="297.76" y="50.75" width="24.47" height="28.50" viewBox="0 0 24.5 28.5" preserveAspectRatio="none" overflow="visible"><path d="M1.25 1.25H23.25V27.25H1.25V1.25Z" stroke-width="2.5" stroke="white"/></svg>
+<svg x="302.99" y="61.00" width="14.02" height="9.01" viewBox="0 0 14 9" preserveAspectRatio="none" overflow="visible"><g>
+<path d="M0 1H14ZM0 8H14Z" fill="black"/>
+<path d="M0 1H14M0 8H14" stroke-width="2" stroke="white"/>
+</g></svg>
+<svg x="203.50" y="18.00" width="3.00" height="15.99" viewBox="0 0 3 16" preserveAspectRatio="none" overflow="visible"><g>
+<path d="M1.5 0V16Z" fill="black"/>
+<path d="M1.5 0V16" stroke-width="3" stroke="#FFD2BE"/>
+</g></svg>
+<svg x="200.00" y="11.00" width="10.00" height="10.00" viewBox="0 0 10 10" preserveAspectRatio="none" overflow="visible"><path d="M5 10C7.76142 10 10 7.76142 10 5C10 2.23858 7.76142 0 5 0C2.23858 0 0 2.23858 0 5C0 7.76142 2.23858 10 5 10Z" fill="#FF5A1F"/></svg>
+<svg x="169.99" y="34.00" width="70.03" height="62.01" viewBox="0 0 70 62" preserveAspectRatio="none" overflow="visible"><path d="M54 0H16C7.16344 0 0 7.16344 0 16V46C0 54.8366 7.16344 62 16 62H54C62.8366 62 70 54.8366 70 46V16C70 7.16344 62.8366 0 54 0Z" fill="#FFF3EE"/></svg>
+<svg x="161.99" y="56.00" width="7.99" height="17.99" viewBox="0 0 8 18" preserveAspectRatio="none" overflow="visible"><path d="M5 0H3C1.34315 0 0 1.34315 0 3V15C0 16.6569 1.34315 18 3 18H5C6.65685 18 8 16.6569 8 15V3C8 1.34315 6.65685 0 5 0Z" fill="#FFB08F"/></svg>
+<svg x="240.01" y="56.00" width="7.99" height="17.99" viewBox="0 0 8 18" preserveAspectRatio="none" overflow="visible"><path d="M5 0H3C1.34315 0 0 1.34315 0 3V15C0 16.6569 1.34315 18 3 18H5C6.65685 18 8 16.6569 8 15V3C8 1.34315 6.65685 0 5 0Z" fill="#FFB08F"/></svg>
+<svg x="182.00" y="50.00" width="15.99" height="16.00" viewBox="0 0 16 16" preserveAspectRatio="none" overflow="visible"><path d="M8 16C12.4183 16 16 12.4183 16 8C16 3.58172 12.4183 0 8 0C3.58172 0 0 3.58172 0 8C0 12.4183 3.58172 16 8 16Z" fill="#3A1A0E"/></svg>
+<svg x="212.01" y="50.00" width="15.99" height="16.00" viewBox="0 0 16 16" preserveAspectRatio="none" overflow="visible"><path d="M8 16C12.4183 16 16 12.4183 16 8C16 3.58172 12.4183 0 8 0C3.58172 0 0 3.58172 0 8C0 12.4183 3.58172 16 8 16Z" fill="#3A1A0E"/></svg>
+<svg x="189.50" y="53.49" width="5.00" height="5.00" viewBox="0 0 5 5" preserveAspectRatio="none" overflow="visible"><path d="M2.5 5C3.88071 5 5 3.88071 5 2.5C5 1.11929 3.88071 0 2.5 0C1.11929 0 0 1.11929 0 2.5C0 3.88071 1.11929 5 2.5 5Z" fill="white"/></svg>
+<svg x="219.51" y="53.49" width="5.00" height="5.00" viewBox="0 0 5 5" preserveAspectRatio="none" overflow="visible"><path d="M2.5 5C3.88071 5 5 3.88071 5 2.5C5 1.11929 3.88071 0 2.5 0C1.11929 0 0 1.11929 0 2.5C0 3.88071 1.11929 5 2.5 5Z" fill="white"/></svg>
+<svg x="190.50" y="77.50" width="28.99" height="7.50" viewBox="0 0 29.0003 7.50014" preserveAspectRatio="none" overflow="visible"><path d="M1.50014 1.50014C10.1668 7.50014 18.8335 7.50014 27.5001 1.50014" stroke-width="3" stroke-linecap="round" stroke="#FF5A1F"/></svg>
+</g></svg>

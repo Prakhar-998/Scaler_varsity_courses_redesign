@@ -11,6 +11,8 @@ return <<<'VFC_COURSE_JSON'
   "duration": "~2 hours",
   "format": "Text lessons, code and quizzes",
   "badge": "NEW",
+  "category": "Agentic AI",
+  "card_art": "agentic",
   "cert_title": "Agentic AI Fundamentals: Build Your First AI Agent",
   "outcomes": [
    "Explain what makes a system agentic, and when a simple workflow is the better choice.",

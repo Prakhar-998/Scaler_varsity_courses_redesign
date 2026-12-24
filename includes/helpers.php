@@ -108,6 +108,58 @@ function vfc_course_counts( $course_id ) {
 	return array( 'modules' => count( $mods ), 'lessons' => $n );
 }
 
+/** Course title without "Free … with Certificate", for the hub card (the card already says both). */
+function vfc_short_title( $course_id ) {
+	$t = get_the_title( $course_id );
+	$s = preg_replace( array( '/^Free\s+/i', '/\s+with\s+(?:a\s+)?(?:free\s+)?certificate.*$/i' ), '', $t );
+	return '' !== trim( $s ) ? $s : $t;
+}
+
+/** Category on the hub card and filter chips. */
+function vfc_course_category( $course_id ) {
+	$cat = vfc_meta( $course_id, 'category' );
+	if ( '' !== $cat ) {
+		return $cat;
+	}
+	$slug = get_post_field( 'post_name', $course_id );
+	if ( false !== strpos( $slug, 'forward-deployed' ) ) {
+		return 'AI Engineering';
+	}
+	return false !== strpos( $slug, 'agentic' ) ? 'Agentic AI' : 'AI';
+}
+
+/** URL of the banner picture on the hub card (assets/img/card-art/<key>.svg). */
+function vfc_card_art_url( $course_id ) {
+	$key  = sanitize_key( vfc_meta( $course_id, 'card_art' ) );
+	$slug = get_post_field( 'post_name', $course_id );
+	if ( '' === $key ) {
+		$key = false !== strpos( $slug, 'forward-deployed' ) ? 'fde' : ( false !== strpos( $slug, 'agentic' ) ? 'agentic' : 'default' );
+	}
+	if ( ! file_exists( VFC_DIR . 'assets/img/card-art/' . $key . '.svg' ) ) {
+		$key = 'default';
+	}
+	return VFC_URL . 'assets/img/card-art/' . $key . '.svg';
+}
+
+/** Number in the course's reading time, e.g. "~2 hours" gives "2". */
+function vfc_course_hours( $course_id ) {
+	return preg_match( '/(\d+(?:\.\d+)?)/', vfc_meta( $course_id, 'duration' ), $m ) ? $m[1] : '';
+}
+
+/** A lesson's H2 headings (its chapters), leaving out FAQs, exercises and wrap-ups. */
+function vfc_lesson_chapters( $lesson_id ) {
+	preg_match_all( '#<h2\b[^>]*>(.*?)</h2>#is', (string) get_post_field( 'post_content', $lesson_id ), $m );
+	$out = array();
+	foreach ( $m[1] as $h ) {
+		$h = trim( wp_strip_all_tags( html_entity_decode( $h, ENT_QUOTES, 'UTF-8' ) ) );
+		if ( '' === $h || preg_match( '/^(faqs?|frequently|try this|quick check|key takeaways|summary|recap|what.s next|before you start|make it better)/i', $h ) ) {
+			continue;
+		}
+		$out[] = $h;
+	}
+	return $out;
+}
+
 function vfc_programme_link( $course_id ) {
 	$url   = vfc_meta( $course_id, 'programme_url' );
 	$label = vfc_meta( $course_id, 'programme_label' );

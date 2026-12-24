@@ -1,63 +1,76 @@
 <?php
 /**
- * Hub: /{base}/
+ * Hub: /{base}/  (layout from the Figma "01 Free courses hub" frame)
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
 global $wp_query;
-?>
-<div class="vfc vfc-hub">
-	<?php vfc_preview_banner(); ?>
-	<?php vfc_breadcrumbs( array( array( 'Blog', home_url( '/' ) ), array( 'Free courses', '' ) ) ); ?>
 
-	<header class="vfc-warm vfc-hub-hero">
-		<?php echo vfc_contours(); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?>
-		<div class="vfc-warm-in">
-			<div class="vfc-hero-copy">
-				<p class="vfc-over">Free courses from <?php echo esc_html( vfc_opt( 'brand' ) ); ?></p>
-				<h1>Learn it free. Prove it with a certificate.</h1>
-				<p class="vfc-lead">Self-paced courses on the skills employers are hiring for. Every lesson is free, each one ends with a quick check, and you earn a verifiable certificate when you pass the final assessment.</p>
-				<?php if ( have_posts() ) : ?><a class="vfc-btn vfc-btn-light" href="#vfc-courses">Browse courses<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M5 11l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a><?php endif; ?>
+$vfc_cats = array();
+foreach ( $wp_query->posts as $vfc_p ) {
+	$vfc_cats[ vfc_course_category( $vfc_p->ID ) ] = true;
+}
+?>
+<div class="vfc vfc-hub vfc-x">
+	<?php vfc_preview_banner(); ?>
+
+	<header class="vfc-xh-hero">
+		<div class="vfc-xh-hero-in">
+			<div class="vfc-xh-hero-copy">
+				<p class="vfc-xh-over">Free certification courses</p>
+				<h1>Learn AI skills for free.<br>Earn a <?php echo esc_html( vfc_opt( 'brand' ) ); ?> certificate.</h1>
+				<p class="vfc-xh-lead">Short, self-paced courses by <?php echo esc_html( vfc_opt( 'brand' ) ); ?>. Start in minutes, finish in a weekend.</p>
+				<?php if ( have_posts() ) : ?><a class="vfc-xbtn vfc-xbtn-white" href="#vfc-courses">Browse all courses</a><?php endif; ?>
 			</div>
-			<?php echo vfc_certificate_html( 'Your name', 'Your course name', 'vfc-cert-hero vfc-cert-tilt' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
+			<?php echo vfc_certificate_html( 'Your name', 'Your course name', 'vfc-cert-hero vfc-xh-cert' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 		</div>
 	</header>
 
 	<?php if ( have_posts() ) : ?>
-		<div class="vfc-section-head" id="vfc-courses"><h2>All free courses</h2><p><?php echo esc_html( sprintf( _n( '%d course', '%d courses', $wp_query->found_posts ), $wp_query->found_posts ) ); ?>, each with a free certificate.</p></div>
-		<div class="vfc-cards">
-			<?php
-			while ( have_posts() ) :
-				the_post();
-				$cid    = get_the_ID();
-				$counts = vfc_course_counts( $cid );
-				$badge  = vfc_meta( $cid, 'badge' );
-				$facts  = array_filter( array(
-					vfc_meta( $cid, 'level' ),
-					$counts['lessons'] ? sprintf( _n( '%d lesson', '%d lessons', $counts['lessons'] ), $counts['lessons'] ) : '',
-					vfc_meta( $cid, 'duration' ),
-				) );
-				?>
-				<a class="vfc-card" href="<?php the_permalink(); ?>" data-course="<?php echo esc_attr( $cid ); ?>" data-total="<?php echo esc_attr( $counts['lessons'] ); ?>">
-					<div class="vfc-card-img">
-						<?php
-						if ( has_post_thumbnail() ) {
-							the_post_thumbnail( 'medium_large', array( 'loading' => 'lazy' ) );
-						}
-						?>
-						<?php if ( $badge ) : ?><span class="vfc-badge"><?php echo esc_html( $badge ); ?></span><?php endif; ?>
-					</div>
-					<span class="vfc-card-label"><svg class="vfc-seal-xs" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="3 3"/><circle cx="32" cy="32" r="22" fill="currentColor"/><path d="M22 33l7 7 14-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong><?php echo esc_html( vfc_opt( 'brand' ) ); ?></strong><small>Free course with certificate</small></span></span>
-					<div class="vfc-card-body">
-						<h2><?php the_title(); ?></h2>
-						<p><?php echo esc_html( wp_trim_words( get_the_excerpt(), 18 ) ); ?></p>
-						<ul class="vfc-facts"><?php foreach ( $facts as $f ) : ?><li><?php echo esc_html( $f ); ?></li><?php endforeach; ?></ul>
-						<div class="vfc-card-progress" hidden><span class="vfc-meter"><span></span></span><small></small></div>
-						<span class="vfc-card-go">Start for free<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></span>
-					</div>
-				</a>
-			<?php endwhile; ?>
-		</div>
+		<section class="vfc-xh-all" id="vfc-courses" aria-labelledby="vfc-courses-h">
+			<div class="vfc-xh-all-head">
+				<div>
+					<p class="vfc-x-over">All courses</p>
+					<h2 id="vfc-courses-h">Pick a course and start learning</h2>
+				</div>
+				<label class="vfc-xh-search"><span class="screen-reader-text">Search free courses</span><input type="search" placeholder="Search free courses" data-vfc-search autocomplete="off"></label>
+			</div>
+			<?php if ( count( $vfc_cats ) > 1 ) : ?>
+				<div class="vfc-xh-chips" role="group" aria-label="Filter by category">
+					<button type="button" class="is-on" data-vfc-cat="" aria-pressed="true">All</button>
+					<?php foreach ( array_keys( $vfc_cats ) as $vfc_c ) : ?>
+						<button type="button" data-vfc-cat="<?php echo esc_attr( $vfc_c ); ?>" aria-pressed="false"><?php echo esc_html( $vfc_c ); ?></button>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+			<div class="vfc-xh-cards">
+				<?php
+				while ( have_posts() ) :
+					the_post();
+					$cid    = get_the_ID();
+					$counts = vfc_course_counts( $cid );
+					$cat    = vfc_course_category( $cid );
+					$hours  = vfc_course_hours( $cid );
+					$facts  = array_filter( array(
+						$counts['lessons'] ? sprintf( _n( '%d lesson', '%d lessons', $counts['lessons'] ), $counts['lessons'] ) : '',
+						$hours ? $hours . ' ' . ( '1' === $hours ? 'hr' : 'hrs' ) : vfc_meta( $cid, 'duration' ),
+						vfc_meta( $cid, 'level' ),
+					) );
+					?>
+					<a class="vfc-card vfc-xcard" href="<?php the_permalink(); ?>" data-course="<?php echo esc_attr( $cid ); ?>" data-total="<?php echo esc_attr( $counts['lessons'] ); ?>" data-cat="<?php echo esc_attr( $cat ); ?>">
+						<span class="vfc-xcard-art"><img src="<?php echo esc_url( vfc_card_art_url( $cid ) ); ?>" width="410" height="130" alt="" loading="lazy" decoding="async"><span class="vfc-xcard-free">Free</span><?php $badge = vfc_meta( $cid, 'badge' ); if ( $badge ) : ?><span class="vfc-xcard-new"><?php echo esc_html( $badge ); ?></span><?php endif; ?></span>
+						<span class="vfc-xcard-body">
+							<span class="vfc-xcard-cat"><?php echo esc_html( $cat ); ?></span>
+							<h3><?php echo esc_html( vfc_short_title( $cid ) ); ?></h3>
+							<span class="vfc-xcard-facts"><?php echo esc_html( implode( ' · ', $facts ) ); ?></span>
+							<span class="vfc-card-progress" hidden><span class="vfc-meter"><span></span></span><small></small></span>
+							<span class="vfc-xcard-foot"><span class="vfc-xcard-cert">✓ Certificate included</span><span class="vfc-card-go">Start course<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg></span></span>
+						</span>
+					</a>
+				<?php endwhile; ?>
+			</div>
+			<p class="vfc-xh-none" hidden>No course matches that search yet.</p>
+		</section>
 	<?php else : ?>
 		<p class="vfc-empty">New free courses are being written. Check back soon, or explore the blog in the meantime.</p>
 	<?php endif; ?>
@@ -75,13 +88,6 @@ global $wp_query;
 			</div>
 		</section>
 	<?php endif; ?>
-
-	<?php
-	// Same orange programme band as the course and lesson pages, for the first course on the page.
-	$vfc_first = ! empty( $wp_query->posts ) ? $wp_query->posts[0] : null;
-	$vfc_prog  = $vfc_first ? vfc_programme_link( $vfc_first->ID ) : null;
-	echo vfc_programme_band( $vfc_prog, 'hub_band' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside.
-	?>
 </div>
 <?php
 get_footer();

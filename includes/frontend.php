@@ -115,7 +115,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		return;
 	}
 	// Varsity's own typefaces (same as interviewbit.com/varsity): Space Grotesk headings, DM Sans text.
-	wp_enqueue_style( 'vfc-fonts', 'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Source+Sans+3:wght@400;700&family=Space+Grotesk:wght@500;600&display=swap', array(), null );
+	wp_enqueue_style( 'vfc-fonts', 'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Source+Sans+3:wght@400;700&family=Space+Grotesk:wght@400;500;600&display=swap', array(), null );
 	wp_enqueue_style( 'vfc', vfc_asset_url( 'vfc.css' ), array( 'vfc-fonts' ), null );
 	wp_enqueue_script( 'vfc', vfc_asset_url( 'vfc.js' ), array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 
@@ -236,14 +236,14 @@ function vfc_contours() {
 }
 
 /** Small reusable bits for templates. */
-function vfc_breadcrumbs( $items ) {
+function vfc_breadcrumbs( $items, $sep = ' › ' ) {
 	echo '<nav class="vfc-crumbs" aria-label="Breadcrumb">';
 	$last = count( $items ) - 1;
 	foreach ( $items as $i => $it ) {
 		if ( $i === $last || empty( $it[1] ) ) {
 			echo '<span>' . esc_html( $it[0] ) . '</span>';
 		} else {
-			echo '<a href="' . esc_url( $it[1] ) . '">' . esc_html( $it[0] ) . '</a><span aria-hidden="true"> › </span>';
+			echo '<a href="' . esc_url( $it[1] ) . '">' . esc_html( $it[0] ) . '</a><span aria-hidden="true">' . esc_html( $sep ) . '</span>';
 		}
 	}
 	echo '</nav>';

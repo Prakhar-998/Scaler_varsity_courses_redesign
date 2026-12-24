@@ -131,7 +131,7 @@
 			var setStart = function (href, label) {
 				starts.forEach(function (st) { st.href = href; var l = $('.vfc-btn-label', st) || st; l.textContent = label; });
 			};
-			if (next) { var a = $('a', next); setStart(a.href, 'Continue: ' + a.textContent.trim()); }
+			if (next) { var a = $('a', next); setStart(a.href, 'Continue: ' + (($('strong', a) || a).textContent || '').trim()); }
 			else { var fin = $('.vfc-module-final', coursePage); if (fin) setStart(fin.href, 'Take the final assessment'); }
 			// Open the module the learner is in.
 			if (next) { var mod = next.closest('details'); if (mod) mod.open = true; }
@@ -488,4 +488,32 @@
 		window.addEventListener('load', fitSide);
 		if (window.ResizeObserver) new ResizeObserver(function () { window.requestAnimationFrame(fitSide); }).observe(document.querySelector('.vfc-main') || side);
 	}
+
+	/* ---------- Free courses page: search box and category chips ---------- */
+	(function () {
+		var grid = $('.vfc-xh-cards');
+		if (!grid) return;
+		var cards = $$('.vfc-xcard', grid), input = $('[data-vfc-search]'), chips = $$('[data-vfc-cat]'), none = $('.vfc-xh-none'), cat = '', timer;
+		function apply() {
+			var q = input ? input.value.trim().toLowerCase() : '', shown = 0;
+			cards.forEach(function (c) {
+				var ok = (!cat || c.dataset.cat === cat) && (!q || c.textContent.toLowerCase().indexOf(q) > -1);
+				c.hidden = !ok; if (ok) shown++;
+			});
+			if (none) none.hidden = shown > 0;
+		}
+		chips.forEach(function (b) {
+			b.addEventListener('click', function () {
+				cat = b.dataset.vfcCat;
+				chips.forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+				apply();
+				track('hub_filter', { vfc_target: cat || 'All' });
+			});
+		});
+		if (input) input.addEventListener('input', function () {
+			apply();
+			clearTimeout(timer);
+			timer = setTimeout(function () { if (input.value.trim()) track('hub_search', { vfc_target: 'typed' }); }, 1200);
+		});
+	})();
 })();

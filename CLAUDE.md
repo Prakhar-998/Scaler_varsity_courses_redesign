@@ -44,8 +44,8 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - Lesson slugs only need to be unique within their course.
 - `includes/meta.php`: meta boxes, with keys `_vfc_<key>`.
   - Course: level, duration, format, skills, badge, programme_url/label/title/org/badge/hook/points, ppq_quiz_id, cert_template_id. Programme title/org/points come from `course-src/course.json` and fill the ember programme card in the lesson sidebar, the end-of-lesson pitch (`vfc_programme_strip`, above the pager) and the course-page band.
-  - Course page: the outline is printed just above the content's "Who this course is for" H2 (after the content if that heading is missing).
-  - Course page: "Skills you'll gain" chips (skills) and "What you'll learn" box (outcomes) above the editor content; aside is the short free-certificate card. cert_title is the course name on certificate previews.
+  - Course page (since 0.15.0, Figma "02 Course landing page"): peach hero with breadcrumb, FREE/CERTIFICATE tags, 4 stats (lessons, modules or chapters, hours from duration, level) and the certificate preview; then a "Who this is for" box (the content's "Who this course is for" section, moved out of the text) next to "What you'll learn" (outcomes); then "Course content", one row per lesson with its H2s as chapters (`vfc_lesson_chapters()`), and the final assessment row; then the rest of the editor content (intro, FAQs). Skills are no longer shown. cert_title is the course name on certificate previews.
+  - category and card_art: the hub card's category label and filter chip, and its banner picture (`assets/img/card-art/<key>.svg`: agentic, fde, default; drawn in Figma). Both fall back to a guess from the slug.
   - Programme card fields: programme_org/org_sub/monogram/badge/stats (`value|label` lines). `vfc_programme_band()` is the orange band at the bottom of course and lesson pages.
   - Bylines say "By <brand>" (Settings → brand, "Varsity"), not the WP author.
   - Lesson: course, module_no/title, order, read_time, summary, media_url, is_final, quick_check.
@@ -76,7 +76,9 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - `assets/img/varsity-logo.png` (with name) and `varsity-mark.png` (V only): transparent crops of the brand logos.
 - Certificate preview on the site (`vfc_certificate_html()`, hub/course hero, lesson sidebar, gate) mirrors the PDF: `assets/img/cert-bg-web.jpg` with the live parts (name, course, date, a decorative `cert-qr.svg`, ID) placed in % of the A4 page, Source Sans 3. Change it together with `vfc_cert_layout()`.
 - FAQs in course and lesson content (H3s under an FAQ H2) are turned into closed `<details>` dropdowns by `vfc_faq_dropdowns()` (frontend.php), styled like the hub FAQ.
-- The free courses page ends with the same orange programme band, using the first course's programme.
+- Free courses page (since 0.15.0, Figma "01 Free courses hub"): gradient hero with the certificate preview, "Pick a course" with a search box and category chips (shown when there are 2+ categories; vfc.js filters the cards), Figma cards (short title via `vfc_short_title()`), then the FAQ. No programme band on this page (removed 0.15.0, it showed one course's programme).
+- Design checkpoint: git tag `checkpoint-design-v0.14.4` is the site before the Figma redesign. The new CSS is the last block of vfc.css (`.vfc-x`, `vfc-xh-*` hub, `vfc-xc-*` course), followed by the PressPrimer quiz colours (`--ppq-*` variables set to the brand guide colours, square corners, DM Sans).
+- Brand colours (Downloads/varsity-brand-colors-guide.pdf): orange #FF5A1F, ink #1B1512, stone #F7F5F3, white; small orange text on white uses orange 75 #C24107.
 - Lesson sidebar: programme card first, then the certificate card. If the sidebar is taller than the window, vfc.js hides the certificate picture (`.is-compact`) and, if needed, sticks it by its bottom edge.
 - `gtm/`: GTM container import and the list of `vfc_*` events (`gtm/README.md`). Every event carries vfc_page_type, vfc_course, vfc_course_id, vfc_lesson; never names or emails.
 - Wide lessons (0.8.1, on trial): body class `vfc-wide` when Settings → Lesson layout is ticked (default on). Above 1100px the lesson grows to 1640px and the text column to 800px; untick to get the 0.8.0 layout back. The CSS is the last block in vfc.css.
