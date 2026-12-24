@@ -128,6 +128,29 @@ function vfc_course_category( $course_id ) {
 	return false !== strpos( $slug, 'agentic' ) ? 'Agentic AI' : 'AI';
 }
 
+/** Coming soon cards from Settings: [ [ title, category, art key ], ... ], minus any that are already real courses. */
+function vfc_hub_coming( array $real_titles = array() ) {
+	$real = array_map( 'strtolower', $real_titles );
+	$out  = array();
+	foreach ( vfc_lines( vfc_opt( 'hub_coming' ) ) as $line ) {
+		$p = array_map( 'trim', explode( '|', $line ) );
+		if ( '' === $p[0] || in_array( strtolower( $p[0] ), $real, true ) ) {
+			continue;
+		}
+		$out[] = array( $p[0], isset( $p[1] ) && '' !== $p[1] ? $p[1] : 'More courses', sanitize_key( $p[2] ?? 'default' ) );
+	}
+	return $out;
+}
+
+/** URL of a card picture by its key (assets/img/card-art/<key>.svg). */
+function vfc_card_art_src( $key ) {
+	$key = sanitize_key( $key );
+	if ( '' === $key || ! file_exists( VFC_DIR . 'assets/img/card-art/' . $key . '.svg' ) ) {
+		$key = 'default';
+	}
+	return vfc_asset_url( 'img/card-art/' . $key . '.svg' ); // renamed copy, so CloudFront never serves an old picture
+}
+
 /** URL of the banner picture on the hub card (assets/img/card-art/<key>.svg). */
 function vfc_card_art_url( $course_id ) {
 	$key  = sanitize_key( vfc_meta( $course_id, 'card_art' ) );

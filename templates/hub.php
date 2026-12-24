@@ -6,9 +6,16 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 global $wp_query;
 
-$vfc_cats = array();
+$vfc_cats  = array();
+$vfc_names = array();
 foreach ( $wp_query->posts as $vfc_p ) {
 	$vfc_cats[ vfc_course_category( $vfc_p->ID ) ] = true;
+	$vfc_names[] = vfc_short_title( $vfc_p->ID );
+	$vfc_names[] = $vfc_p->post_title;
+}
+$vfc_soon = vfc_hub_coming( $vfc_names );
+foreach ( $vfc_soon as $vfc_s ) {
+	$vfc_cats[ $vfc_s[1] ] = true;
 }
 ?>
 <div class="vfc vfc-hub vfc-x">
@@ -68,6 +75,17 @@ foreach ( $wp_query->posts as $vfc_p ) {
 						</span>
 					</a>
 				<?php endwhile; ?>
+				<?php foreach ( $vfc_soon as $vfc_s ) : ?>
+					<div class="vfc-card vfc-xcard is-soon" data-cat="<?php echo esc_attr( $vfc_s[1] ); ?>" aria-disabled="true">
+						<span class="vfc-xcard-art"><img src="<?php echo esc_url( vfc_card_art_src( $vfc_s[2] ) ); ?>" width="410" height="130" alt="" loading="lazy" decoding="async"><span class="vfc-xcard-free">Free</span><span class="vfc-xcard-new">Coming soon</span></span>
+						<span class="vfc-xcard-body">
+							<span class="vfc-xcard-cat"><?php echo esc_html( $vfc_s[1] ); ?></span>
+							<h3><?php echo esc_html( $vfc_s[0] ); ?></h3>
+							<span class="vfc-xcard-facts">Free course with certificate, launching soon</span>
+							<span class="vfc-xcard-foot"><span class="vfc-xcard-cert">✓ Certificate included</span><span class="vfc-card-go">Coming soon</span></span>
+						</span>
+					</div>
+				<?php endforeach; ?>
 			</div>
 			<p class="vfc-xh-none" hidden>No course matches that search yet.</p>
 		</section>

@@ -58,7 +58,8 @@ while ( have_posts() ) :
 				<div class="vfc-xc-hero-copy">
 					<?php vfc_breadcrumbs( array( array( vfc_opt( 'brand' ), $varsity ), array( 'Free Courses', vfc_hub_url() ), array( get_the_title(), '' ) ), ' / ' ); ?>
 					<p class="vfc-xc-tags"><span class="vfc-xc-tag-free">Free</span><span class="vfc-xc-tag-cert">Certificate</span></p>
-					<h1><?php the_title(); ?></h1>
+					<h1 class="vfc-xc-h1"><?php the_title(); ?></h1>
+					<p class="vfc-xc-display" aria-hidden="true"><?php echo esc_html( vfc_cert_title( $cid ) ); ?></p>
 					<?php if ( has_excerpt() ) : ?><p class="vfc-xc-lead"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
 					<?php if ( $stats ) : ?>
 						<dl class="vfc-xc-stats">

@@ -355,7 +355,7 @@ add_action( 'wp_footer', function () {
 		}
 		$cols .= '</ul></div>';
 	}
-	echo '<footer class="vfc-sf" aria-label="Varsity programmes"><div class="vfc-sf-in">'
+	echo '<footer class="vfc-sf" aria-label="Varsity programmes">' . vfc_contours() . '<div class="vfc-sf-in">'
 		. '<div class="vfc-sf-brand"><a href="https://www.interviewbit.com/varsity/"><img src="' . esc_url( VFC_URL . 'assets/img/varsity-logo.png' ) . '" alt="Varsity by InterviewBit" width="180" height="48" loading="lazy"></a>'
 		. '<p>AI Programmes offered by India\'s premier institutes.</p></div>'
 		. '<div class="vfc-sf-cols">' . $cols . '</div>'

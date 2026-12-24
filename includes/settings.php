@@ -12,6 +12,7 @@ function vfc_defaults() {
 		'gate_after'      => 4,
 		'gate_enabled'    => 1,
 		'wide_lessons'    => 1,
+		'hub_coming'      => "Forward Deployed Engineering | AI Engineering | fde",
 		'hub_faq'         => "Q: Are these courses really free?\nA: Yes. Every lesson, the final assessment and the certificate are free. There is no card, trial or subscription. You share your name and email once to unlock the full lessons, and that is where your certificate is sent.\n\nQ: Is the certificate free too?\nA: Yes. Pass the final assessment with 70% or more and your certificate arrives by email, with your name, a credential ID and a verification link you can add to LinkedIn. Many platforms make the course free and charge for the certificate; here both are free.\n\nQ: How long does a course take?\nA: Most take about two hours. Lessons are short and self-paced, and your progress is saved in your browser, so you can stop and pick up where you left off.\n\nQ: Do I need any experience?\nA: No. The courses are written for students, working professionals and anyone curious about the topic. If a course needs something first, such as basic Python, its page says so.",
 		'base_slug'       => 'free-courses',
 		'brand'           => 'Varsity',
@@ -78,6 +79,7 @@ function vfc_sanitize_settings( $in ) {
 	$out['live']            = empty( $in['live'] ) ? 0 : 1;
 	$out['gate_enabled']    = empty( $in['gate_enabled'] ) ? 0 : 1;
 	$out['wide_lessons']    = empty( $in['wide_lessons'] ) ? 0 : 1;
+	$out['hub_coming']      = sanitize_textarea_field( $in['hub_coming'] ?? $d['hub_coming'] );
 	$out['hub_faq']         = sanitize_textarea_field( $in['hub_faq'] ?? $d['hub_faq'] );
 	$out['lead_endpoint']   = esc_url_raw( trim( $in['lead_endpoint'] ?? '' ) );
 	$out['gate_after']      = max( 0, min( 50, absint( $in['gate_after'] ?? $d['gate_after'] ) ) );
@@ -137,6 +139,7 @@ function vfc_render_settings_page() {
 				<tr><th scope="row"><label for="vfc-issuer">Certificate issuer</label></th><td><input id="vfc-issuer" type="text" name="<?php echo esc_attr( $f( 'issuer' ) ); ?>" value="<?php echo esc_attr( $o['issuer'] ); ?>"><p class="description">Shown as the issuer on the certificate verification page and in certificate emails, instead of the site name.</p></td></tr>
 				<tr><th scope="row"><label for="vfc-prov">Course provider (schema)</label></th><td><input id="vfc-prov" type="text" name="<?php echo esc_attr( $f( 'provider' ) ); ?>" value="<?php echo esc_attr( $o['provider'] ); ?>"></td></tr>
 				<tr><th scope="row"><label for="vfc-pu">Default programme link</label></th><td><input id="vfc-pu" class="regular-text" type="url" name="<?php echo esc_attr( $f( 'programme_url' ) ); ?>" value="<?php echo esc_attr( $o['programme_url'] ); ?>"><br><input class="regular-text" type="text" name="<?php echo esc_attr( $f( 'programme_label' ) ); ?>" value="<?php echo esc_attr( $o['programme_label'] ); ?>"><p class="description">Used when a course has no programme link of its own. Add UTMs here.</p></td></tr>
+				<tr><th scope="row"><label for="vfc-hub-coming">Coming soon cards</label></th><td><textarea id="vfc-hub-coming" rows="4" class="large-text" name="<?php echo esc_attr( $f( 'hub_coming' ) ); ?>"><?php echo esc_textarea( $o['hub_coming'] ); ?></textarea><p class="description">One card per line: <code>Course name | Category | picture</code> (picture: agentic, fde or default). A card disappears by itself once a published course has the same name. Leave empty for none.</p></td></tr>
 				<tr><th scope="row"><label for="vfc-hub-faq">Free courses page FAQ</label></th><td><textarea id="vfc-hub-faq" rows="12" class="large-text" name="<?php echo esc_attr( $f( 'hub_faq' ) ); ?>"><?php echo esc_textarea( $o['hub_faq'] ); ?></textarea><p class="description">Shown at the bottom of the free courses page. Start each question with <code>Q:</code> and its answer with <code>A:</code>, with a blank line between questions. Leave empty to hide the section.</p></td></tr>
 				<tr><th scope="row"><label for="vfc-roles">"I am a…" options</label></th><td><textarea id="vfc-roles" rows="5" class="regular-text" name="<?php echo esc_attr( $f( 'roles' ) ); ?>"><?php echo esc_textarea( $o['roles'] ); ?></textarea><p class="description">One per line.</p></td></tr>
 				<tr><th scope="row"><label for="vfc-consent">Consent text</label></th><td><input id="vfc-consent" class="large-text" type="text" name="<?php echo esc_attr( $f( 'consent_text' ) ); ?>" value="<?php echo esc_attr( $o['consent_text'] ); ?>"></td></tr>
