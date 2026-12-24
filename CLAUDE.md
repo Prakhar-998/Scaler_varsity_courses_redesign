@@ -37,7 +37,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 
 ## Code map
 - `varsity-free-courses.php`: header, constants, requires.
-- 0.19.0: course page hero shows the certificate name (`vfc_cert_title()`) as the big heading; the real H1 (post title, for SEO) is small above it. Hub hero certificate is as large as the course page's (500px). Varsity footer uses the orange band look. Settings → "Coming soon cards" (`hub_coming`: `Name | Category | picture` per line, `vfc_hub_coming()`) adds non-clickable cards to the hub; a card hides itself when a published course has the same name. New `agentic.svg` card art (agent loop: plan, tools, act, observe).
+- 0.19.0: course page hero shows the certificate name (`vfc_cert_title()`) as the big heading; the real H1 (post title, for SEO) is small above it. Hub hero certificate is as large as the course page's (500px). The programme band (IIT Delhi, bottom of course and lesson pages) forces white text over the theme's dark h2 (0.19.1); the Varsity footer below it keeps its light look. Settings → "Coming soon cards" (`hub_coming`: `Name | Category | picture` per line, `vfc_hub_coming()`) adds non-clickable cards to the hub; a card hides itself when a published course has the same name. New `agentic.svg` card art (agent loop: plan, tools, act, observe).
 - `includes/settings.php`: `vfc_settings` option (live, lead_endpoint, gate_after=4, brand, programme link, consent text, hub_faq); `vfc_opt()`.
   - hub_faq: the FAQ at the bottom of the free courses page (closed `<details>` dropdowns, question only until clicked), `Q:`/`A:` blocks separated by blank lines (`vfc_hub_faqs()`); empty hides it.
 - `includes/post-types.php`: CPTs `vfc_course` (archive `free-courses`) and `vfc_lesson`.
