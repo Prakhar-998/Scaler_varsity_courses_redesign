@@ -115,6 +115,18 @@ function vfc_cert_is_varsity( $tpl ) {
 	return false;
 }
 
+/** Issued certificates of a template whose frozen copy differs from the template's current design. */
+function vfc_cert_old_issued( $template_id ) {
+	global $wpdb;
+	$tpl = class_exists( 'PressPrimer_Certificate_Template' ) ? PressPrimer_Certificate_Template::get( $template_id ) : null;
+	if ( ! $tpl || empty( $tpl->layout_json ) || ! class_exists( 'PressPrimer_Certificate_Certificate' ) ) {
+		return array();
+	}
+	$table = PressPrimer_Certificate_Certificate::table();
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	return $wpdb->get_results( $wpdb->prepare( "SELECT id, credential_id, title, layout_schema_version, layout_snapshot_json FROM {$table} WHERE template_id = %d AND status <> 'revoked' AND layout_snapshot_json <> %s", $template_id, (string) $tpl->layout_json ) );
+}
+
 /** Courses that have a certificate template. */
 function vfc_cert_courses() {
 	$out = array();
@@ -175,6 +187,10 @@ function vfc_cert_design_page() {
 			'apply'   => array( $is_varsity ? 'Re-apply Varsity design' : 'Apply Varsity design', 'button button-primary', '' ),
 			'test'    => array( 'Email me a test certificate', 'button', $is_varsity ? '' : ' disabled title="Apply the design first"' ),
 		);
+		$old_n = $is_varsity ? count( vfc_cert_old_issued( (int) $row['template'] ) ) : 0;
+		if ( $old_n ) {
+			$buttons['upgrade'] = array( 'Move ' . $old_n . ' older certificate' . ( 1 === $old_n ? '' : 's' ) . ' to this design', 'button', ' onclick="return confirm(\'Their PDFs, previews and resent emails will show the Varsity design. Name, date and ID stay the same. Continue?\')"' );
+		}
 		if ( $backup ) {
 			$buttons['restore'] = array( 'Restore previous design', 'button', ' onclick="return confirm(\'Put the previous design back?\')"' );
 		}
@@ -243,6 +259,37 @@ function vfc_cert_design_action( $action, $course_id, $template_id ) {
 		}
 		update_option( 'vfc_cert_applied_' . $template_id, time(), false );
 		return $ok( 'Varsity design applied to template #' . $template_id . ' ("' . $title . '"). Use "Email me a test certificate" to see it.' );
+	}
+
+	if ( 'upgrade' === $action ) {
+		if ( ! vfc_cert_is_varsity( $tpl ) ) {
+			return $bad( 'Apply the Varsity design first.' );
+		}
+		global $wpdb;
+		$rows   = vfc_cert_old_issued( $template_id );
+		$backup = get_option( 'vfc_cert_snapshot_backup_' . $template_id, array() );
+		$done   = 0;
+		foreach ( $rows as $r ) {
+			if ( ! isset( $backup[ $r->id ] ) ) { // first copy kept, so the original can always be put back
+				$backup[ $r->id ] = array( 'layout' => $r->layout_snapshot_json, 'schema' => (int) $r->layout_schema_version, 'title' => $r->title );
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$ok_row = $wpdb->update(
+				PressPrimer_Certificate_Certificate::table(),
+				array( 'layout_snapshot_json' => (string) $tpl->layout_json, 'layout_schema_version' => (int) $tpl->layout_schema_version, 'title' => $tpl->title ),
+				array( 'id' => (int) $r->id ),
+				array( '%s', '%d', '%s' ),
+				array( '%d' )
+			);
+			if ( false !== $ok_row ) {
+				$done++;
+				if ( class_exists( 'PressPrimer_Certificate_Preview_Service' ) ) {
+					PressPrimer_Certificate_Preview_Service::delete( (string) $r->credential_id ); // the cached picture is redrawn on next view
+				}
+			}
+		}
+		update_option( 'vfc_cert_snapshot_backup_' . $template_id, $backup, false );
+		return $ok( $done . ' older certificate' . ( 1 === $done ? '' : 's' ) . ' moved to the Varsity design. Their name, date and ID did not change. The original designs are kept in option vfc_cert_snapshot_backup_' . $template_id . '.' );
 	}
 
 	if ( 'test' === $action ) {
