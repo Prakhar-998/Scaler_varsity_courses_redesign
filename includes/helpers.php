@@ -156,7 +156,17 @@ add_action( 'init', function () {
 function vfc_hub_coming( array $real_titles = array() ) {
 	$real = array_map( 'strtolower', $real_titles );
 	$out  = array();
-	foreach ( vfc_lines( vfc_opt( 'hub_coming' ) ) as $line ) {
+	// A list saved before 0.22.0 (FDE only, or an old built-in list) is ignored and the current built-in
+	// list is used, so the 8 coming soon cards show without editing Settings. A list typed by hand is kept.
+	$saved = trim( str_replace( "\r", '', (string) vfc_opt( 'hub_coming' ) ) );
+	$keys  = array_map( function ( $l ) { return strtolower( trim( explode( '|', $l )[0] ) ); }, vfc_lines( $saved ) );
+	$old   = array( array(), array( 'forward deployed engineering' ),
+		array( 'forward deployed engineering', 'generative ai and prompt engineering', 'machine learning foundations', 'ai product management', 'python for data science', 'ai for marketing and growth', 'ai for operations and process automation' ),
+		array( 'forward deployed engineering', 'ai for business analysts', 'ai evals for everyone', 'ai product management', 'ai automation' ) );
+	if ( in_array( $keys, $old, true ) ) {
+		$saved = vfc_defaults()['hub_coming'];
+	}
+	foreach ( vfc_lines( $saved ) as $line ) {
 		$p = array_map( 'trim', explode( '|', $line ) );
 		if ( '' === $p[0] || in_array( strtolower( $p[0] ), $real, true ) ) {
 			continue;

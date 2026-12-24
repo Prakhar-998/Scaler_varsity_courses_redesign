@@ -1,3 +1,1 @@
-Card pictures (.jpg, since 0.23.1) are free photos from Unsplash (Unsplash License: free for commercial use, no attribution required), cropped to 960x304 with imgix (`?w=960&h=304&fit=crop&crop=entropy`).
-agentic photo-1677442135703-1787eea5ce01 · fde photo-1451187580459-43490279c0fa · data photo-1551288049-bebda4e38f71 · quantum photo-1782330298761-3e41cd894295 · ml photo-1555066931-4365d14bab8c · genai photo-1762330470070-249e7c23c8c0 · product photo-1532622785990-d2c36a76f5a6 · mcp photo-1544197150-b99a580bb7a8 · ops photo-1716191299980-a6e8827ba10b
-Open one at https://images.unsplash.com/<photo-id>.
+Card pictures (.jpg, since 0.24.0) are 3D renders in the interviewbit.com/varsity homepage style (warm peach dunes, glass and clay objects on pedestals, a glowing light trail), made with Figma AI in the Figma file "Varsity free course card art" (Prakhar's drafts), 1920x640 resized to 960x320. The .svg files are the fallback.
