@@ -314,3 +314,51 @@ add_filter( 'the_content', function ( $content ) {
 	$out .= '<a class="vfc-vf-btn" href="' . esc_url( get_permalink() ) . '">Verify another</a></p></div>';
 	return $content . $out;
 }, 30 );
+
+/* ---------- Varsity footer (copied from interviewbit.com/varsity), last thing on every plugin page ---------- */
+
+function vfc_site_footer_cols() {
+	$v = 'https://www.interviewbit.com/varsity/';
+	return array(
+		'IIT Delhi'           => array(
+			'Advanced Certification in AI: From ML to Agentic AI' => $v . 'iit-delhi/ml-to-agentic-ai',
+			'Advanced Certification in AI Product Management and Leadership' => $v . 'iit-delhi/ai-product-management',
+			'Advanced Certificate in Generative & Agentic AI with a Specialization in FDE (Batch-04)' => $v . 'iit-delhi/generative-ai',
+			'Advanced Certificate in AI Forward Deployed Engineering (Batch-02)' => $v . 'iit-delhi/ai-engineering',
+			'Certification in Applied Quantum Computing and AI' => $v . 'iit-delhi/quantum-computing',
+		),
+		'IIM Tiruchirappalli' => array(
+			'Certificate Programme in AI-Powered Operations & Process Transformation' => $v . 'iim-trichy/ai-operations',
+			'Certificate Programme in AI-Powered Marketing & Growth Strategy' => $v . 'iim-trichy/ai-marketing',
+		),
+		'IIT Kharagpur'       => array(
+			'Advanced Certification in Forward Deployed Engineering: Building Agentic AI Systems' => $v . 'iit-kharagpur/forward-deployed-engineering',
+		),
+		'IIIT Hyderabad'      => array(
+			'Online MSc in Data Science with AI Specialisation' => $v . 'iiit-hyderabad/online-msc-data-science',
+		),
+		'Read More'           => array(
+			'Varsity Blogs' => $v . 'blog/?utm_source=footer&utm_medium=free_courses&utm_content=free_courses',
+		),
+	);
+}
+
+add_action( 'wp_footer', function () {
+	if ( ! vfc_is_course_page() && ! vfc_is_cert_page() ) {
+		return;
+	}
+	$cols = '';
+	foreach ( vfc_site_footer_cols() as $head => $links ) {
+		$cols .= '<div class="vfc-sf-col"><p class="vfc-sf-head">' . esc_html( $head ) . '</p><ul>';
+		foreach ( $links as $label => $url ) {
+			$cols .= '<li><a href="' . esc_url( $url ) . '" data-vfc-cta="site_footer">' . esc_html( $label ) . '</a></li>';
+		}
+		$cols .= '</ul></div>';
+	}
+	echo '<footer class="vfc-sf" aria-label="Varsity programmes"><div class="vfc-sf-in">'
+		. '<div class="vfc-sf-brand"><a href="https://www.interviewbit.com/varsity/"><img src="' . esc_url( VFC_URL . 'assets/img/varsity-logo.png' ) . '" alt="Varsity by InterviewBit" width="180" height="48" loading="lazy"></a>'
+		. '<p>AI Programmes offered by India\'s premier institutes.</p></div>'
+		. '<div class="vfc-sf-cols">' . $cols . '</div>'
+		. '<p class="vfc-sf-legal">AI Programmes offered by India\'s premier institute. Certification on completion as per institute criteria. No placement or alumni status is implied. © Varsity by InterviewBit ' . esc_html( gmdate( 'Y' ) ) . '. All rights reserved. <a href="tel:8081318756">Talk to us at 8081318756</a></p>'
+		. '</div></footer>';
+}, 5 );
