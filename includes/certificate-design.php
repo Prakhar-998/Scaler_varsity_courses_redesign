@@ -91,8 +91,9 @@ function vfc_cert_layout( $course_id ) {
 		$text( 'el_vdate001', $mid( 400 ), 377, 400, 20, 'Issued on {{certificate.issue_date}}', 14, $muted ),
 		array( 'id' => 'el_vqrcode1', 'type' => 'qr', 'x' => 646, 'y' => 452, 'w' => 92, 'h' => 92, 'z' => 10, 'props' => array( 'dark_color' => $ink, 'light_color' => '' ) ),
 		$text( 'el_vcidval1', 592, 543, 200, 16, 'ID {{certificate.credential_id}}', 11, $faint ),
-		// 0.23.2: the brand under the signature line, in place of the co-founder's signature and name.
-		$text( 'el_vissuer1', 101, 503, 168, 20, 'Varsity by InterviewBit', 14, $ink, true ),
+		// 0.23.3: the brand sits on the signature line like a signature, "Issued by" under the line.
+		$text( 'el_vissuer1', 101, 472, 168, 20, 'Varsity by InterviewBit', 14, $ink, true ),
+		$text( 'el_vissuedb', 101, 504, 168, 16, 'Issued by', 11, $muted ),
 	);
 	$bg = vfc_brand_attachment( 'bg' );
 

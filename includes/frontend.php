@@ -227,6 +227,7 @@ function vfc_certificate_html( $name, $course_title, $class = '' ) {
 			<img class="vfc-cert-qr" src="<?php echo esc_url( vfc_asset_url( 'img/cert-qr.svg' ) ); ?>" width="25" height="25" alt="" loading="lazy" decoding="async">
 			<p class="vfc-cert-id">ID VRS-XXXX-XXXX</p>
 			<p class="vfc-cert-issuer">Varsity by InterviewBit</p>
+			<p class="vfc-cert-issued-by">Issued by</p>
 		</div>
 	</figure>
 	<?php

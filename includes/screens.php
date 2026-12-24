@@ -362,5 +362,5 @@ add_action( 'wp_footer', function () {
 		. '<div class="vfc-sf-cols">' . $cols . '</div>'
 		. '</div></footer>'
 		// Above the theme's own footer; if that footer is only a copyright line, hide it (ours carries the copyright).
-		. '<script>(function(){var s=document.querySelector(".vfc-sf"),f=document.querySelector("#footer, .ct-footer, #colophon, .site-footer");if(s&&f&&f!==s&&!f.contains(s)){var t=(f.innerText||"").trim();if(t.length<160&&/\u00a9|copyright|rights reserved/i.test(t))f.style.display="none";else f.parentNode.insertBefore(s,f);}})();</script>';
+		. '<script>(function(){var s=document.querySelector(".vfc-sf"),f=document.querySelector("#footer, .ct-footer, #colophon, .site-footer");if(s&&f&&f!==s&&!f.contains(s)){var t=(f.innerText||"").trim();if(t.length<160&&/\u00a9|copyright|rights reserved/i.test(t)){var b=f.querySelector(".ct-back-to-top");if(b)document.body.appendChild(b);f.style.display="none";}else f.parentNode.insertBefore(s,f);}})();</script>';
 }, 5 );

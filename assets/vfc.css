@@ -956,3 +956,14 @@ html body .vfc .vfc-band li { color: rgba(255, 255, 255, .9) !important; }
 
 /* 0.23.2: brand under the signature line on certificate previews (same spot as on the PDF) */
 .vfc-cert-paper .vfc-cert-issuer { top: 84.6%; left: 12% !important; right: auto !important; width: 20%; font-size: 1.7cqw; font-weight: 700; color: #1d110a; white-space: nowrap; }
+
+/* 0.23.3: brand above the signature line, "Issued by" below it */
+.vfc-cert-paper .vfc-cert-issuer { top: 79.3%; }
+.vfc-cert-paper .vfc-cert-issued-by { top: 84.9%; left: 12% !important; right: auto !important; width: 20%; font-size: 1.31cqw; color: #5f5049; }
+/* Phones: course stats wrap instead of running off the page; back-to-top arrow stays bottom-right */
+@media (max-width: 700px) {
+	.vfc-xc-stats dd { white-space: normal; overflow-wrap: anywhere; font-size: 18px; }
+	.vfc-x, .vfc-xc-hero { overflow-wrap: anywhere; }
+	.vfc-xc-hero * { max-width: 100%; }
+}
+.ct-back-to-top { position: fixed !important; right: 16px !important; left: auto !important; bottom: 16px !important; margin: 0 !important; }
