@@ -92,13 +92,13 @@ function vfc_asset_url( $file ) {
 		return $cache[ $file ] = $fallback;
 	}
 	$dir  = trailingslashit( $up['basedir'] ) . 'vfc-assets';
-	$name = preg_replace( '/\.(\w+)$/', '.' . $hash . '.$1', $file );
+	$name = preg_replace( '/\.(\w+)$/', '.' . $hash . '.$1', basename( $file ) ); // images live in a subfolder
 	$dst  = $dir . '/' . $name;
 	if ( ! file_exists( $dst ) ) {
 		if ( ! wp_mkdir_p( $dir ) || ! @copy( $src, $dst . '.tmp' ) || ! @rename( $dst . '.tmp', $dst ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
 			return $cache[ $file ] = $fallback;
 		}
-		$base = pathinfo( $file, PATHINFO_FILENAME );
+		$base = pathinfo( basename( $file ), PATHINFO_FILENAME );
 		$ext  = pathinfo( $file, PATHINFO_EXTENSION );
 		// Cached pages (NitroPack) still point at older copies for a while.
 		foreach ( (array) glob( $dir . '/' . $base . '.*.' . $ext ) as $old ) {
@@ -213,11 +213,11 @@ function vfc_certificate_html( $name, $course_title, $class = '' ) {
 	ob_start();
 	?>
 	<figure class="vfc-cert <?php echo esc_attr( $class ); ?>" aria-label="Sample certificate: Varsity by InterviewBit Certificate of Excellence, signed by Abhimanyu Saxena, Co-founder">
-		<div class="vfc-cert-paper" style="background-image:url(<?php echo esc_url( VFC_URL . 'assets/img/cert-bg-web.jpg' ); ?>)">
+		<div class="vfc-cert-paper" style="background-image:url(<?php echo esc_url( vfc_asset_url( 'img/cert-bg-web.jpg' ) ); ?>)">
 			<p class="vfc-cert-name" data-vfc-name data-placeholder="<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $name ); ?></p>
 			<p class="vfc-cert-course<?php echo 'Your course name' === $course_title ? ' is-placeholder' : ''; ?>"><?php echo esc_html( $course_title ); ?></p>
 			<p class="vfc-cert-date">Issued on <?php echo esc_html( wp_date( 'F j, Y' ) ); ?></p>
-			<img class="vfc-cert-qr" src="<?php echo esc_url( VFC_URL . 'assets/img/cert-qr.svg' ); ?>" width="25" height="25" alt="" loading="lazy" decoding="async">
+			<img class="vfc-cert-qr" src="<?php echo esc_url( vfc_asset_url( 'img/cert-qr.svg' ) ); ?>" width="25" height="25" alt="" loading="lazy" decoding="async">
 			<p class="vfc-cert-id">ID VRS-XXXX-XXXX</p>
 		</div>
 	</figure>

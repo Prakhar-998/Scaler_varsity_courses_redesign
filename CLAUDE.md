@@ -31,7 +31,7 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - Mail goes through WP Mail SMTP with the Gmail mailer, sending as Prakhar's work account. A noreply address from IT is still pending.
 - Leads go to the Google Sheet "Varsity Free Courses – Leads" (tab "Leads") through the Apps Script in `apps-script/Code.gs`. The deployed `/exec` URL is saved in Free Courses → Settings.
 - NitroPack caches pages, and its WP plugin can only exclude whole post types. That's why `vfc_fresh_nonces` (admin-ajax) gives the final-assessment page fresh PressPrimer nonces.
-- CloudFront in front of the blog ignores `?ver=` and keeps its own Brotli copy of static files: after 0.6.x it kept serving the 0.5.1 `vfc.css` to browsers. So `vfc_asset_url()` (frontend.php) copies `assets/vfc.css`/`vfc.js` to `uploads/vfc-assets/vfc.<hash>.css|js` and links those; a changed file gets a new name, so no purge is needed. Copies older than 30 days are deleted.
+- CloudFront in front of the blog ignores `?ver=` and keeps its own Brotli copy of static files: after 0.6.x it kept serving the 0.5.1 `vfc.css` to browsers. So `vfc_asset_url()` (frontend.php) copies `assets/vfc.css`/`vfc.js` and the site images (certificate preview background and QR, card art; since 0.15.1, after the old preview background kept showing) to `uploads/vfc-assets/<name>.<hash>.<ext>` and links those; a changed file gets a new name, so no purge is needed. Copies older than 30 days are deleted.
 - The blog theme (Blocksy) colours links green via `--theme-link-*`; vfc.css resets those inside `.vfc` to ember.
 - Preview mode: until "live" is ticked in Free Courses → Settings, visitors get a 404, pages are noindex, and courses are left out of the sitemap and site search.
 

@@ -556,8 +556,8 @@ html:not(.vfc-unlocked) .vfc-lesson:has(.vfc-gate) .vfc-side .vfc-side-card:has(
 .vfc-hub-faq { margin: 72px 0 24px; padding-top: 40px; border-top: 1px solid var(--vfc-rule); }
 .vfc-hub-faq h2 { font-size: clamp(24px, 2.6vw, 32px); margin: 0 0 24px; }
 .vfc-hub-faq-list { display: flex; flex-direction: column; gap: 10px; max-width: 880px; }
-.vfc-hub-faq-item { background: #fff; border: 1px solid var(--vfc-rule); border-left: 3px solid transparent; transition: border-color .2s; }
-.vfc-hub-faq-item[open] { border-left-color: var(--vfc-ember); }
+.vfc-hub-faq-item { background: #fff; border: 1px solid var(--vfc-rule); transition: box-shadow .2s; }
+.vfc-hub-faq-item[open] { box-shadow: inset 3px 0 0 var(--vfc-ember); }
 .vfc-hub-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; cursor: pointer; list-style: none; }
 .vfc-hub-faq-item summary::-webkit-details-marker { display: none; }
 .vfc-hub-faq-item summary:hover h3 { color: var(--vfc-ember); }

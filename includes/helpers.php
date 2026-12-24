@@ -138,7 +138,7 @@ function vfc_card_art_url( $course_id ) {
 	if ( ! file_exists( VFC_DIR . 'assets/img/card-art/' . $key . '.svg' ) ) {
 		$key = 'default';
 	}
-	return VFC_URL . 'assets/img/card-art/' . $key . '.svg';
+	return vfc_asset_url( 'img/card-art/' . $key . '.svg' ); // renamed copy, so CloudFront never serves an old picture
 }
 
 /** Number in the course's reading time, e.g. "~2 hours" gives "2". */
