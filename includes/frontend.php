@@ -219,13 +219,14 @@ function vfc_certificate_html( $name, $course_title, $class = '' ) {
 	// Mirrors the PDF certificate (vfc_cert_layout() in certificate-design.php): same background, positions in % of the A4 page.
 	ob_start();
 	?>
-	<figure class="vfc-cert <?php echo esc_attr( $class ); ?>" aria-label="Sample certificate: Varsity by InterviewBit Certificate of Excellence, signed by Abhimanyu Saxena, Co-founder">
+	<figure class="vfc-cert <?php echo esc_attr( $class ); ?>" aria-label="Sample certificate: Varsity by InterviewBit Certificate of Excellence">
 		<div class="vfc-cert-paper" style="background-image:url(<?php echo esc_url( vfc_asset_url( 'img/cert-bg-web.jpg' ) ); ?>)">
 			<p class="vfc-cert-name" data-vfc-name data-placeholder="<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $name ); ?></p>
 			<p class="vfc-cert-course<?php echo 'Your course name' === $course_title ? ' is-placeholder' : ''; ?>"><?php echo esc_html( $course_title ); ?></p>
 			<p class="vfc-cert-date">Issued on <?php echo esc_html( wp_date( 'F j, Y' ) ); ?></p>
 			<img class="vfc-cert-qr" src="<?php echo esc_url( vfc_asset_url( 'img/cert-qr.svg' ) ); ?>" width="25" height="25" alt="" loading="lazy" decoding="async">
 			<p class="vfc-cert-id">ID VRS-XXXX-XXXX</p>
+			<p class="vfc-cert-issuer">Varsity by InterviewBit</p>
 		</div>
 	</figure>
 	<?php

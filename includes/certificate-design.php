@@ -91,6 +91,8 @@ function vfc_cert_layout( $course_id ) {
 		$text( 'el_vdate001', $mid( 400 ), 377, 400, 20, 'Issued on {{certificate.issue_date}}', 14, $muted ),
 		array( 'id' => 'el_vqrcode1', 'type' => 'qr', 'x' => 646, 'y' => 452, 'w' => 92, 'h' => 92, 'z' => 10, 'props' => array( 'dark_color' => $ink, 'light_color' => '' ) ),
 		$text( 'el_vcidval1', 592, 543, 200, 16, 'ID {{certificate.credential_id}}', 11, $faint ),
+		// 0.23.2: the brand under the signature line, in place of the co-founder's signature and name.
+		$text( 'el_vissuer1', 101, 503, 168, 20, 'Varsity by InterviewBit', 14, $ink, true ),
 	);
 	$bg = vfc_brand_attachment( 'bg' );
 
@@ -178,7 +180,7 @@ function vfc_cert_design_page() {
 		echo '<div class="card" style="max-width:760px;padding:16px 20px">';
 		echo '<h2 style="margin-top:0">' . esc_html( get_the_title( $row['course'] ) ) . '</h2>';
 		echo '<p>PressPrimer template <strong>#' . esc_html( $row['template'] ) . '</strong>' . ( $tpl ? ': ' . esc_html( $tpl->title ) : ' (not found)' ) . '<br>Course name on the certificate: <strong>' . esc_html( vfc_cert_title( $cid ) ) . '</strong> (course field "Course name on the certificate")<br>Issuer: <strong>' . esc_html( vfc_cert_issuer_name( get_bloginfo( 'name' ) ) ) . '</strong> (Settings → Certificate issuer)</p>';
-		echo '<p class="description">Apply writes the Varsity layout into this template: the Certificate of Excellence design with Abhimanyu Saxena\'s signature, the medal and the stamp, plus the learner\'s name, course, issue date, QR code and credential ID. The current layout is saved first so you can restore it. Certificates issued before keep their old design; new ones (and the test below) use the new one.</p>';
+		echo '<p class="description">Apply writes the Varsity layout into this template: the Certificate of Excellence design with "Varsity by InterviewBit" under the signature line, the medal and the stamp, plus the learner\'s name, course, issue date, QR code and credential ID. The current layout is saved first so you can restore it. Certificates issued before keep their old design; new ones (and the test below) use the new one.</p>';
 		$is_varsity = vfc_cert_is_varsity( $tpl );
 		$applied    = get_option( 'vfc_cert_applied_' . $row['template'] );
 		echo '<p><strong>Current design: </strong>' . ( $is_varsity ? '<span style="color:#008a20">Varsity design</span>' . ( $applied ? ' (applied ' . esc_html( wp_date( 'j M Y, H:i', (int) $applied ) ) . ')' : '' ) : '<span style="color:#b32d2e">old design, not yet applied</span>' ) . '</p>';

@@ -135,7 +135,7 @@ function vfc_course_category( $course_id ) {
  * so a site that never edited the list gets the new cards without a Settings change.
  */
 add_action( 'init', function () {
-	if ( get_option( 'vfc_coming_v' ) === '0.22.0' ) {
+	if ( get_option( 'vfc_coming_v' ) === '0.23.2' ) {
 		return;
 	}
 	$o   = get_option( 'vfc_settings', array() );
@@ -150,7 +150,7 @@ add_action( 'init', function () {
 		$o['hub_coming'] = vfc_defaults()['hub_coming'];
 		update_option( 'vfc_settings', $o );
 	}
-	update_option( 'vfc_coming_v', '0.22.0', false );
+	update_option( 'vfc_coming_v', '0.23.2', false );
 }, 5 );
 
 function vfc_hub_coming( array $real_titles = array() ) {

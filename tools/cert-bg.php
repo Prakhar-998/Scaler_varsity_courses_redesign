@@ -15,8 +15,8 @@ $H    = 1785;
 $im   = imagecreatetruecolor( $W, $H );
 imagecopyresampled( $im, $src, 0, 0, 0, 0, $W, $H, imagesx( $src ), imagesy( $src ) );
 
-// Boxes to erase, in px of the resized image: name, course, date, QR + ID.
-$rects = array( array( 759, 677, 1771, 826 ), array( 352, 998, 2178, 1109 ), array( 1012, 1129, 1507, 1189 ), array( 1947, 1365, 2206, 1677 ) );
+// Boxes to erase, in px of the resized image: name, course, date, QR + ID, and (0.23.2) the signature and the signer name and title above and below the signature line.
+$rects = array( array( 759, 677, 1771, 826 ), array( 352, 998, 2178, 1109 ), array( 1012, 1129, 1507, 1189 ), array( 1947, 1365, 2206, 1677 ), array( 370, 1312, 770, 1472 ), array( 395, 1456, 480, 1481 ), array( 300, 1500, 812, 1625 ) );
 $is_text = function ( $c ) {
 	$r = ( $c >> 16 ) & 255; $g = ( $c >> 8 ) & 255; $b = $c & 255;
 	return ( $r + $g + $b ) < 640 || ( $r - $b ) > 70;

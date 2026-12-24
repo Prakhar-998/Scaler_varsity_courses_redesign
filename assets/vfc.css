@@ -953,3 +953,6 @@ html body .vfc .vfc-band li { color: rgba(255, 255, 255, .9) !important; }
 
 /* 0.23.0: illustrated card pictures stay in full colour on coming soon cards */
 .vfc-xcard.is-soon .vfc-xcard-art img { filter: none; }
+
+/* 0.23.2: brand under the signature line on certificate previews (same spot as on the PDF) */
+.vfc-cert-paper .vfc-cert-issuer { top: 84.6%; left: 12% !important; right: auto !important; width: 20%; font-size: 1.7cqw; font-weight: 700; color: #1d110a; white-space: nowrap; }
