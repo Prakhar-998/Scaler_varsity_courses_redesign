@@ -81,7 +81,7 @@ foreach ( $vfc_soon as $vfc_s ) {
 						<span class="vfc-xcard-body">
 							<span class="vfc-xcard-cat"><?php echo esc_html( $vfc_s[1] ); ?></span>
 							<h3><?php echo esc_html( $vfc_s[0] ); ?></h3>
-							<span class="vfc-xcard-facts">Free course with certificate, launching soon</span>
+							<span class="vfc-xcard-facts"><?php echo esc_html( $vfc_s[3] ? $vfc_s[3] : 'Free course with certificate, launching soon' ); ?></span>
 							<span class="vfc-xcard-foot"><span class="vfc-xcard-cert">✓ Certificate included</span><span class="vfc-card-go">Coming soon</span></span>
 						</span>
 					</div>

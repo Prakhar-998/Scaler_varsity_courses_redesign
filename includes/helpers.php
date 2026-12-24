@@ -129,6 +129,30 @@ function vfc_course_category( $course_id ) {
 }
 
 /** Coming soon cards from Settings: [ [ title, category, art key ], ... ], minus any that are already real courses. */
+/**
+ * Coming soon cards: "Name | Category | picture | description" per line.
+ * Old built-in lists (0.19.0 to 0.21.8) are swapped for the current one once,
+ * so a site that never edited the list gets the new cards without a Settings change.
+ */
+add_action( 'init', function () {
+	if ( get_option( 'vfc_coming_v' ) === '0.22.0' ) {
+		return;
+	}
+	$o   = get_option( 'vfc_settings', array() );
+	$cur = isset( $o['hub_coming'] ) ? trim( str_replace( "\r", '', (string) $o['hub_coming'] ) ) : '';
+	$old = array(
+		'',
+		'Forward Deployed Engineering | AI Engineering | fde',
+		"Forward Deployed Engineering | AI Engineering | fde\nGenerative AI and Prompt Engineering | Generative AI | genai\nMachine Learning Foundations | Machine Learning | ml\nAI Product Management | Product Management | product\nPython for Data Science | Data Science | data\nAI for Marketing and Growth | AI for Business | marketing\nAI for Operations and Process Automation | AI for Business | ops",
+		"Forward Deployed Engineering | AI Engineering | fde\nAI for Business Analysts | AI for Business | data\nAI Evals for Everyone | AI Engineering | ml\nAI Product Management | Product Management | product\nAI Automation | AI for Business | ops",
+	);
+	if ( is_array( $o ) && in_array( $cur, $old, true ) ) {
+		$o['hub_coming'] = vfc_defaults()['hub_coming'];
+		update_option( 'vfc_settings', $o );
+	}
+	update_option( 'vfc_coming_v', '0.22.0', false );
+}, 5 );
+
 function vfc_hub_coming( array $real_titles = array() ) {
 	$real = array_map( 'strtolower', $real_titles );
 	$out  = array();
@@ -137,7 +161,7 @@ function vfc_hub_coming( array $real_titles = array() ) {
 		if ( '' === $p[0] || in_array( strtolower( $p[0] ), $real, true ) ) {
 			continue;
 		}
-		$out[] = array( $p[0], isset( $p[1] ) && '' !== $p[1] ? $p[1] : 'More courses', sanitize_key( $p[2] ?? 'default' ) );
+		$out[] = array( $p[0], isset( $p[1] ) && '' !== $p[1] ? $p[1] : 'More courses', sanitize_key( $p[2] ?? 'default' ), $p[3] ?? '' );
 	}
 	return $out;
 }
