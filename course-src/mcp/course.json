@@ -1,0 +1,110 @@
+{
+ "course": {
+  "title": "Free Model Context Protocol (MCP) Course with Certificate",
+  "slug": "mcp",
+  "excerpt": "Learn what the Model Context Protocol (MCP) is and how it connects AI models to tools and data, then build, test and secure your own MCP server and client in Python. Every lesson is free, and you earn a certificate when you pass the final assessment.",
+  "level": "Beginner to intermediate",
+  "duration": "~2 hours",
+  "format": "Text lessons, Python code and quizzes",
+  "badge": "NEW",
+  "category": "AI Engineering",
+  "card_art": "mcp",
+  "cert_title": "Model Context Protocol (MCP): Build and Connect AI Tools",
+  "outcomes": [
+   "Explain what MCP is, the problem it solves, and how it differs from a plain API or function calling.",
+   "Describe MCP's architecture: hosts, clients, servers, JSON-RPC messages and transports.",
+   "Use the three server building blocks, tools, resources and prompts, and know who controls each.",
+   "Connect existing MCP servers to AI apps and judge which ones to trust.",
+   "Build an MCP server and a client in Python, and test them with the MCP Inspector.",
+   "Run a remote MCP server with authentication, and defend against tool poisoning and prompt injection."
+  ],
+  "order": 4,
+  "skills": [
+   "Model Context Protocol (MCP)",
+   "MCP servers",
+   "MCP clients",
+   "Tool design",
+   "MCP Inspector",
+   "Python",
+   "Remote MCP and OAuth",
+   "MCP security"
+  ],
+  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ml-to-agentic-ai/?utm_source=varsity_blog&utm_medium=free_course&utm_content=mcp",
+  "programme_label": "Explore the IIT Delhi ML to Agentic AI programme",
+  "programme_title": "Advanced Certification in AI: From ML Foundations to Agentic AI",
+  "programme_org": "IIT Delhi",
+  "programme_org_sub": "Continuing Education Programme",
+  "programme_monogram": "IITD",
+  "programme_badge": "Admissions open · 14 Feb batch",
+  "programme_stats": [
+   "6|Months, online live",
+   "100+|Live teaching hours",
+   "1|Capstone project",
+   "CEP|Certificate, IIT Delhi"
+  ],
+  "programme_hook": "Liked this lesson? Learn to build AI agents live from IIT Delhi faculty, from ML foundations to multi-agent systems.",
+  "programme_points": [
+   "Live classes with IIT Delhi AI faculty",
+   "6 months online, 100+ live hours plus labs",
+   "Maths and ML through LLMs, RAG and multi-agent systems",
+   "Capstone project, optional 2-day IIT Delhi campus immersion",
+   "Certificate from CEP, IIT Delhi"
+  ],
+  "seo": {
+   "title": "Free MCP Course with Certificate | Varsity",
+   "description": "Free Model Context Protocol (MCP) course: learn MCP architecture, tools, resources and prompts, build an MCP server and client in Python, then earn a free certificate.",
+   "focus_keyword": "mcp course"
+  }
+ },
+ "modules": [
+  {
+   "title": "Understanding MCP",
+   "files": [
+    "01-what-is-mcp.md",
+    "02-mcp-vs-api.md",
+    "03-mcp-architecture.md"
+   ]
+  },
+  {
+   "title": "MCP building blocks",
+   "files": [
+    "04-mcp-tools.md",
+    "05-mcp-resources-and-prompts.md",
+    "06-using-mcp-servers.md"
+   ]
+  },
+  {
+   "title": "Building with MCP",
+   "files": [
+    "07-build-an-mcp-server.md",
+    "08-mcp-inspector-and-debugging.md",
+    "09-build-an-mcp-client.md"
+   ]
+  },
+  {
+   "title": "MCP in production",
+   "files": [
+    "10-remote-mcp-servers.md",
+    "11-mcp-security.md"
+   ]
+  }
+ ],
+ "final": {
+  "title": "MCP Final Assessment and Free Certificate",
+  "slug": "final-assessment",
+  "read_time": "30 min",
+  "summary": "Answer 20 multiple-choice questions drawn from all four modules. Score 70% or more and your certificate is emailed to you with a verification link for LinkedIn.",
+  "seo": {
+   "title": "MCP Course Final Assessment and Free Certificate | Varsity",
+   "description": "Take the free MCP course final assessment: 20 questions, 30 minutes. Pass with 70% to get a verifiable Model Context Protocol certificate by email."
+  },
+  "content_md": "## Before you start\n\n- **20 questions**, drawn at random from a larger bank, so each attempt is different.\n- **30 minutes.** Your answers are submitted automatically when time runs out.\n- **Pass mark: 70%** (14 of 20).\n- Your certificate is issued in the name you gave in the course form and emailed to the same address.\n\n## What the assessment covers\n\nAll four modules: what MCP is and how it compares with APIs, its architecture and transports, tools, resources and prompts, using MCP servers, building a server and a client in Python, the MCP Inspector, remote servers and authentication, and MCP security.\n\nIf you have not finished the lessons yet, [go back to the course outline](../) and come back when you are ready.",
+  "quiz": {
+   "title": "MCP course final assessment",
+   "question_count": 20,
+   "pass_percent": 70,
+   "time_limit_minutes": 30,
+   "max_attempts": 0
+  }
+ }
+}
