@@ -22,7 +22,7 @@ function vfc_robots_rule() {
 		return 'noindex, nofollow';
 	}
 	if ( is_singular( 'vfc_lesson' ) ) {
-		return 'noindex, follow'; // every lesson (/<course>/lesson/<slug>/): only the hub and course pages are indexed
+		return 'noindex, follow'; // every lesson, final assessment included, by post type (not URL): only the hub and course pages are indexed
 	}
 	return '';
 }

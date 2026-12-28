@@ -370,8 +370,30 @@ function vfc_site_footer_cols() {
 			'Online MSc in Data Science with AI Specialisation' => $v . 'iiit-hyderabad/online-msc-data-science',
 		),
 		'Read More'           => array(
-			'Varsity Blogs' => $v . 'blog/?utm_source=footer&utm_medium=free_courses&utm_content=free_courses',
+			'Varsity Blogs' => $v . 'blog/',
 		),
+	);
+}
+
+/**
+ * UTMs on every footer link, in the same scheme as the programme links (source varsity_blog, medium free_course),
+ * with campaign footer; content = the course slug, or free-courses on the hub, certificate on certificate pages.
+ */
+function vfc_site_footer_utm() {
+	$content = 'free-courses';
+	if ( vfc_is_cert_page() ) {
+		$content = 'certificate';
+	} elseif ( is_singular( 'vfc_course' ) ) {
+		$content = get_queried_object()->post_name;
+	} elseif ( is_singular( 'vfc_lesson' ) ) {
+		$course  = vfc_lesson_course( get_queried_object_id() );
+		$content = $course ? $course->post_name : 'free-courses';
+	}
+	return array(
+		'utm_source'   => 'varsity_blog',
+		'utm_medium'   => 'free_course',
+		'utm_campaign' => 'footer',
+		'utm_content'  => $content,
 	);
 }
 
@@ -380,15 +402,16 @@ add_action( 'wp_footer', function () {
 		return;
 	}
 	$cols = '';
+	$utm  = vfc_site_footer_utm();
 	foreach ( vfc_site_footer_cols() as $head => $links ) {
 		$cols .= '<div class="vfc-sf-col"><p class="vfc-sf-head">' . esc_html( $head ) . '</p><ul>';
 		foreach ( $links as $label => $url ) {
-			$cols .= '<li><a href="' . esc_url( $url ) . '" data-vfc-cta="site_footer">' . esc_html( $label ) . '</a></li>';
+			$cols .= '<li><a href="' . esc_url( add_query_arg( $utm, $url ) ) . '" data-vfc-cta="site_footer">' . esc_html( $label ) . '</a></li>';
 		}
 		$cols .= '</ul></div>';
 	}
 	echo '<footer class="vfc-sf" aria-label="Varsity programmes"><div class="vfc-sf-in">'
-		. '<div class="vfc-sf-brand"><a href="https://www.interviewbit.com/varsity/"><img src="' . esc_url( VFC_URL . 'assets/img/varsity-logo.png' ) . '" alt="Varsity by InterviewBit" width="180" height="48" loading="lazy"></a>'
+		. '<div class="vfc-sf-brand"><a href="' . esc_url( add_query_arg( $utm, 'https://www.interviewbit.com/varsity/' ) ) . '"><img src="' . esc_url( VFC_URL . 'assets/img/varsity-logo.png' ) . '" alt="Varsity by InterviewBit" width="180" height="48" loading="lazy"></a>'
 		. '<p>AI Programmes offered by India\'s premier institutes.</p>'
 		. '<p class="vfc-sf-copy">&copy; ' . esc_html( gmdate( 'Y' ) ) . ' InterviewBit Varsity &mdash; All rights reserved.</p></div>'
 		. '<div class="vfc-sf-cols">' . $cols . '</div>'

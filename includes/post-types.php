@@ -47,16 +47,17 @@ function vfc_register_post_types() {
 
 	add_rewrite_tag( '%vfc_course_slug%', '([^/]+)' );
 	add_rewrite_tag( '%vfc_old_url%', '([01])' );
-	// Lessons live under /<base>/<course>/lesson/<lesson>/ (since 0.12.0), so "/lesson/" marks every noindexed lesson URL.
+	// Lessons live at /<base>/<course>/<lesson>/ (again since 0.26.0). Indexing doesn't depend on the URL:
+	// seo.php noindexes every lesson by post type. The 0.12.0-0.25.x address /<base>/<course>/lesson/<lesson>/
+	// only redirects (301) to the lesson's address. This more specific rule must stay first.
 	add_rewrite_rule(
 		'^' . preg_quote( $base, '#' ) . '/([^/]+)/' . VFC_LESSON_SEGMENT . '/([^/]+)/?$',
-		'index.php?vfc_lesson=$matches[2]&vfc_course_slug=$matches[1]',
+		'index.php?vfc_lesson=$matches[2]&vfc_course_slug=$matches[1]&vfc_old_url=1',
 		'top'
 	);
-	// The old /<base>/<course>/<lesson>/ address only redirects (301) to the new one.
 	add_rewrite_rule(
 		'^' . preg_quote( $base, '#' ) . '/([^/]+)/([^/]+)/?$',
-		'index.php?vfc_lesson=$matches[2]&vfc_course_slug=$matches[1]&vfc_old_url=1',
+		'index.php?vfc_lesson=$matches[2]&vfc_course_slug=$matches[1]',
 		'top'
 	);
 }
@@ -86,7 +87,7 @@ add_filter( 'post_type_link', function ( $link, $post ) {
 	if ( ! $course || ! $post->post_name ) {
 		return $link; // Falls back to ?vfc_lesson=… until assigned/saved.
 	}
-	return home_url( user_trailingslashit( vfc_opt( 'base_slug' ) . '/' . $course->post_name . '/' . VFC_LESSON_SEGMENT . '/' . $post->post_name ) );
+	return home_url( user_trailingslashit( vfc_opt( 'base_slug' ) . '/' . $course->post_name . '/' . $post->post_name ) );
 }, 10, 2 );
 
 /** A lesson opened under the wrong course slug is a 404 (no duplicate URLs). */
