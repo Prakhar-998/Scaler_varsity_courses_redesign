@@ -1,0 +1,112 @@
+{
+ "course": {
+  "title": "Free Prompt Engineering Course with Certificate",
+  "slug": "prompt-engineering",
+  "excerpt": "Learn how to write prompts that get reliable, useful answers from any AI model: few-shot examples, step-by-step reasoning, system prompts, structured output, context engineering, testing and prompt injection. Every lesson is free, and you earn a certificate when you pass the final assessment.",
+  "level": "Beginner",
+  "duration": "~2 hours",
+  "format": "Text lessons, examples and quizzes",
+  "badge": "NEW",
+  "category": "Generative AI",
+  "card_art": "genai",
+  "cert_title": "Prompt Engineering Fundamentals: Write Prompts That Work",
+  "outcomes": [
+   "Explain what prompt engineering is, how a model reads a prompt, and why the same prompt can give different answers.",
+   "Write clear prompts with a task, context, examples, output format and constraints.",
+   "Use zero-shot, few-shot and step-by-step prompting, and know when each one helps.",
+   "Write system prompts and get structured output, such as JSON, that code can check.",
+   "Break big tasks into prompt chains and choose what context the model should see.",
+   "Test and improve prompts with a small test set, and defend against prompt injection."
+  ],
+  "order": 3,
+  "skills": [
+   "Prompt engineering",
+   "Few-shot prompting",
+   "Chain-of-thought prompting",
+   "System prompts",
+   "Structured output",
+   "Prompt chaining",
+   "Context engineering",
+   "Prompt testing",
+   "Prompt injection defence"
+  ],
+  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ml-to-agentic-ai/?utm_source=varsity_blog&utm_medium=free_course&utm_content=prompt-engineering",
+  "programme_label": "Explore the IIT Delhi ML to Agentic AI programme",
+  "programme_title": "Advanced Certification in AI: From ML Foundations to Agentic AI",
+  "programme_org": "IIT Delhi",
+  "programme_org_sub": "Continuing Education Programme",
+  "programme_monogram": "IITD",
+  "programme_badge": "Admissions open · 14 Feb batch",
+  "programme_stats": [
+   "6|Months, online live",
+   "100+|Live teaching hours",
+   "1|Capstone project",
+   "CEP|Certificate, IIT Delhi"
+  ],
+  "programme_hook": "Liked this lesson? Learn generative AI live from IIT Delhi faculty, from ML foundations to LLMs and agents.",
+  "programme_points": [
+   "Live classes with IIT Delhi AI faculty",
+   "6 months online, 100+ live hours plus labs",
+   "Maths and ML through LLMs, RAG and multi-agent systems",
+   "Capstone project, optional 2-day IIT Delhi campus immersion",
+   "Certificate from CEP, IIT Delhi"
+  ],
+  "seo": {
+   "title": "Free Prompt Engineering Course with Certificate | Varsity",
+   "description": "Free prompt engineering course: learn few-shot and chain-of-thought prompting, system prompts, structured output, context engineering and testing, then earn a free certificate.",
+   "focus_keyword": "prompt engineering course"
+  }
+ },
+ "modules": [
+  {
+   "title": "How prompts work",
+   "files": [
+    "01-what-is-prompt-engineering.md",
+    "02-how-llms-read-prompts.md",
+    "03-anatomy-of-a-good-prompt.md"
+   ]
+  },
+  {
+   "title": "Core prompting techniques",
+   "files": [
+    "04-zero-shot-and-few-shot-prompting.md",
+    "05-chain-of-thought-prompting.md",
+    "06-system-prompts-and-roles.md"
+   ]
+  },
+  {
+   "title": "Building with prompts",
+   "files": [
+    "07-structured-output.md",
+    "08-prompt-chaining.md",
+    "09-context-engineering.md"
+   ]
+  },
+  {
+   "title": "Testing, safety and careers",
+   "files": [
+    "10-testing-and-improving-prompts.md",
+    "11-prompt-injection-and-safety.md",
+    "12-how-to-become-a-prompt-engineer.md"
+   ]
+  }
+ ],
+ "final": {
+  "title": "Prompt Engineering Final Assessment and Free Certificate",
+  "slug": "final-assessment",
+  "read_time": "30 min",
+  "summary": "Answer 20 multiple-choice questions drawn from all four modules. Score 70% or more and your certificate is emailed to you with a verification link for LinkedIn.",
+  "seo": {
+   "title": "Prompt Engineering Final Assessment and Free Certificate | Varsity",
+   "description": "Take the free prompt engineering course final assessment: 20 questions, 30 minutes. Pass with 70% to get a verifiable certificate by email."
+  },
+  "content_md": "## Before you start\n\n- **20 questions**, drawn at random from a larger bank, so each attempt is different.\n- **30 minutes.** Your answers are submitted automatically when time runs out.\n- **Pass mark: 70%** (14 of 20).\n- Your certificate is issued in the name you gave in the course form and emailed to the same address.\n\n## What the assessment covers\n\nAll four modules: how models read prompts, the parts of a good prompt, zero-shot and few-shot prompting, step-by-step reasoning, system prompts, structured output, prompt chaining, context engineering, testing prompts and prompt injection.\n\nIf you have not finished the lessons yet, [go back to the course outline](../) and come back when you are ready.",
+  "quiz": {
+   "title": "Prompt engineering course final assessment",
+   "question_count": 20,
+   "pass_percent": 70,
+   "time_limit_minutes": 30,
+   "max_attempts": 0
+  }
+ }
+}
