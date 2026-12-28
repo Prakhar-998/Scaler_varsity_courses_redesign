@@ -265,6 +265,16 @@ function vfc_programme_stats( $course_id ) {
 }
 
 /** Course name as printed on the certificate (e.g. "Agentic AI Fundamentals: Build Your First AI Agent"). */
+/**
+ * A two-part certificate name ("Forward Deployed Engineering: Take AI from Demo to Production") as
+ * [ main, subtitle ], split at the first ": " and without the colon. One-part names give [ name, '' ].
+ * The certificate and its previews print the subtitle on its own, smaller line (0.26.2).
+ */
+function vfc_cert_title_parts( $title ) {
+	$p = preg_split( '/:\s+/', trim( (string) $title ), 2 );
+	return ( 2 === count( $p ) && '' !== trim( $p[0] ) && '' !== trim( $p[1] ) ) ? array( trim( $p[0] ), trim( $p[1] ) ) : array( trim( (string) $title ), '' );
+}
+
 function vfc_cert_title( $course ) {
 	$course = get_post( $course );
 	if ( ! $course ) {

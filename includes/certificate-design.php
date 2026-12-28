@@ -63,6 +63,7 @@ function vfc_brand_attachment( $which ) {
 /** The Varsity certificate layout for a course (A4 landscape, 842 x 595 pt). */
 function vfc_cert_layout( $course_id ) {
 	$title = vfc_cert_title( $course_id );
+	list( $main, $sub ) = vfc_cert_title_parts( $title );
 
 	$ink   = '#1d110a';
 	$muted = '#5f5049';
@@ -87,14 +88,23 @@ function vfc_cert_layout( $course_id ) {
 	// Only the learner-specific parts are live; positions match the gaps left in the image.
 	$el = array(
 		$merge( 'el_vname001', $mid( 760 ), 218, 760, 64, '{{recipient.full_name}}', 50, '#e8501f', true ),
-		$text( 'el_vcourse1', $mid( 780 ), 333, 780, 38, $title, 27.5, $ink, true ),
-		$text( 'el_vdate001', $mid( 400 ), 377, 400, 20, 'Issued on {{certificate.issue_date}}', 14, $muted ),
+	);
+	if ( '' === $sub ) {
+		$el[] = $text( 'el_vcourse1', $mid( 780 ), 333, 780, 38, $title, 27.5, $ink, true );
+		$el[] = $text( 'el_vdate001', $mid( 400 ), 377, 400, 20, 'Issued on {{certificate.issue_date}}', 14, $muted );
+	} else {
+		// 0.26.2: two-part names on two lines, the part after the colon smaller and without the colon.
+		$el[] = $text( 'el_vcourse1', $mid( 780 ), 326, 780, 30, $main, 25, $ink, true );
+		$el[] = $text( 'el_vcourse2', $mid( 780 ), 357, 780, 20, $sub, 15.5, $ink, true );
+		$el[] = $text( 'el_vdate001', $mid( 400 ), 383, 400, 18, 'Issued on {{certificate.issue_date}}', 13, $muted );
+	}
+	$el = array_merge( $el, array(
 		array( 'id' => 'el_vqrcode1', 'type' => 'qr', 'x' => 646, 'y' => 452, 'w' => 92, 'h' => 92, 'z' => 10, 'props' => array( 'dark_color' => $ink, 'light_color' => '' ) ),
 		$text( 'el_vcidval1', 592, 543, 200, 16, 'ID {{certificate.credential_id}}', 11, $faint ),
 		// 0.23.3: the brand sits on the signature line like a signature, "Issued by" under the line.
 		$text( 'el_vissuer1', 101, 472, 168, 20, 'Varsity by InterviewBit', 14, $ink, true ),
 		$text( 'el_vissuedb', 101, 504, 168, 16, 'Issued by', 11, $muted ),
-	);
+	) );
 	$bg = vfc_brand_attachment( 'bg' );
 
 	return array(
@@ -324,7 +334,7 @@ function vfc_cert_design_action( $action, $course_id, $template_id ) {
  * with the buttons. Templates still on PressPrimer's own design are left alone.
  */
 add_action( 'admin_init', function () {
-	$want = '0.24.1:' . substr( (string) md5_file( VFC_DIR . 'assets/img/cert-bg.jpg' ), 0, 8 );
+	$want = '0.26.2:' . substr( (string) md5_file( VFC_DIR . 'assets/img/cert-bg.jpg' ), 0, 8 );
 	if ( get_option( 'vfc_cert_auto_v' ) === $want || ! current_user_can( 'manage_options' ) || wp_doing_ajax() || ! vfc_ppcert_ready() ) {
 		return;
 	}

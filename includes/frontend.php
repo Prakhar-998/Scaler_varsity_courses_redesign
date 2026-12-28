@@ -222,8 +222,9 @@ function vfc_certificate_html( $name, $course_title, $class = '' ) {
 	<figure class="vfc-cert <?php echo esc_attr( $class ); ?>" aria-label="Sample certificate: Varsity by InterviewBit Certificate of Excellence">
 		<div class="vfc-cert-paper" style="background-image:url(<?php echo esc_url( vfc_asset_url( 'img/cert-bg-web.jpg' ) ); ?>)">
 			<p class="vfc-cert-name" data-vfc-name data-placeholder="<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $name ); ?></p>
-			<p class="vfc-cert-course<?php echo 'Your course name' === $course_title ? ' is-placeholder' : ''; ?>"><?php echo esc_html( $course_title ); ?></p>
-			<p class="vfc-cert-date">Issued on <?php echo esc_html( wp_date( 'F j, Y' ) ); ?></p>
+			<?php list( $vfc_main, $vfc_sub ) = vfc_cert_title_parts( $course_title ); ?>
+			<p class="vfc-cert-course<?php echo 'Your course name' === $course_title ? ' is-placeholder' : ''; ?><?php echo '' !== $vfc_sub ? ' is-split' : ''; ?>"><?php echo esc_html( $vfc_main ); ?><?php if ( '' !== $vfc_sub ) : ?><span class="vfc-cert-course-sub"><?php echo esc_html( $vfc_sub ); ?></span><?php endif; ?></p>
+			<p class="vfc-cert-date<?php echo '' !== $vfc_sub ? ' is-split' : ''; ?>">Issued on <?php echo esc_html( wp_date( 'F j, Y' ) ); ?></p>
 			<img class="vfc-cert-qr" src="<?php echo esc_url( vfc_asset_url( 'img/cert-qr.svg' ) ); ?>" width="25" height="25" alt="" loading="lazy" decoding="async">
 			<p class="vfc-cert-id">ID VRS-XXXX-XXXX</p>
 			<p class="vfc-cert-issuer">Varsity by InterviewBit</p>
