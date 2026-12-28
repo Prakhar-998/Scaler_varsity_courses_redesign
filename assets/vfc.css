@@ -971,3 +971,11 @@ html body .vfc .vfc-band li { color: rgba(255, 255, 255, .9) !important; }
 	.vfc-xc-hero * { max-width: 100%; }
 }
 .ct-back-to-top { position: fixed !important; right: 16px !important; left: auto !important; bottom: 16px !important; margin: 0 !important; }
+
+/* 0.26.4: the course page's programme band matches the lesson pages': it sits straight on the
+   Varsity footer (the theme gives the footer a 56px top margin on course pages) and, with the wide
+   layout on, its text and button use the lesson page's 1640px width instead of the 1248px column. */
+body.vfc-page:has(.vfc-band:last-child) .vfc-sf { margin-top: 0 !important; }
+@media (min-width: 1101px) {
+	.vfc-wide .vfc-course .vfc-band { padding-inline: calc(max(0px, 50vw - 820px) + clamp(24px, 2.5vw, 48px)); }
+}
