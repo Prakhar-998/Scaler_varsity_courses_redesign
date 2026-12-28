@@ -348,6 +348,30 @@ add_action( 'admin_init', function () {
  * design (so email and other settings match), published, linked to the course, with the course's
  * certificate title written in by "Apply Varsity design". Returns a line for the import log.
  */
+/**
+ * The course's certificate name changed on import (0.26.1): put the new name on its template (title and
+ * certificate_name) and, if the template is on the Varsity design, re-apply it so the name printed on the
+ * certificate changes too. Certificates already issued keep their own snapshot.
+ */
+function vfc_cert_rename_template( $course_id, $template_id ) {
+	if ( ! vfc_ppcert_ready() || ! $template_id ) {
+		return '';
+	}
+	$tpl = PressPrimer_Certificate_Template::get( $template_id );
+	if ( ! $tpl ) {
+		return 'Certificate template #' . $template_id . ' was not found, so its name was not changed.';
+	}
+	$name     = vfc_cert_title( $course_id );
+	$settings = is_array( $tpl->settings ) ? $tpl->settings : array();
+	$settings['certificate_name'] = $name;
+	PressPrimer_Certificate_Template::update( $template_id, array( 'title' => $name, 'settings' => $settings ) );
+	if ( vfc_cert_is_varsity( $tpl ) ) {
+		vfc_cert_design_action( 'apply', $course_id, $template_id );
+		return 'Certificate template #' . $template_id . ' renamed to "' . $name . '" and the Varsity design re-applied with the new name.';
+	}
+	return 'Certificate template #' . $template_id . ' renamed to "' . $name . '". It is not on the Varsity design, so check the course name printed on it.';
+}
+
 function vfc_cert_auto_template( $course_id ) {
 	if ( ! vfc_ppcert_ready() || ! method_exists( 'PressPrimer_Certificate_Template', 'duplicate' ) ) {
 		return 'Certificate template not created: PressPrimer Certificate is not active.';

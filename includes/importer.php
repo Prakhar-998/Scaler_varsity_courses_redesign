@@ -183,7 +183,8 @@ function vfc_import_course( array $d, array $opts ) {
 		return $cid;
 	}
 	$log[] = ( $new ? 'Created' : 'Updated' ) . ' course: ' . $c['title'];
-	foreach ( array( 'level', 'duration', 'format', 'badge', 'programme_label', 'programme_title', 'programme_org', 'programme_org_sub', 'programme_monogram', 'programme_badge', 'programme_hook', 'cert_title', 'category', 'card_art' ) as $k ) {
+	$old_cert_title = $new ? '' : vfc_cert_title( $cid );
+	foreach ( array( 'card_title', 'coming_name', 'level', 'duration', 'format', 'badge', 'programme_label', 'programme_title', 'programme_org', 'programme_org_sub', 'programme_monogram', 'programme_badge', 'programme_hook', 'cert_title', 'category', 'card_art' ) as $k ) {
 		if ( isset( $c[ $k ] ) ) {
 			update_post_meta( $cid, '_vfc_' . $k, sanitize_text_field( $c[ $k ] ) );
 		}
@@ -295,6 +296,8 @@ function vfc_import_course( array $d, array $opts ) {
 	}
 	if ( ! vfc_meta( $cid, 'cert_template_id' ) && function_exists( 'vfc_cert_auto_template' ) ) {
 		$log[] = vfc_cert_auto_template( $cid );
+	} elseif ( '' !== $old_cert_title && $old_cert_title !== vfc_cert_title( $cid ) && function_exists( 'vfc_cert_rename_template' ) ) {
+		$log[] = vfc_cert_rename_template( $cid, (int) vfc_meta( $cid, 'cert_template_id' ) );
 	}
 	if ( ! vfc_meta( $cid, 'cert_template_id' ) ) {
 		$log[] = 'Next: design and publish a certificate template, then put its ID in the course\'s "Certificate template ID" field.';

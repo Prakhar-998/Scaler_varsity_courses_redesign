@@ -13,6 +13,8 @@ function vfc_course_fields() {
 		'skills'          => array( 'Skills you\'ll gain', 'textarea', 'One per line (shown as chips)' ),
 		'outcomes'        => array( 'What you\'ll learn', 'textarea', 'One outcome per line, shown in a box above the course text' ),
 		'cert_title'      => array( 'Course name on the certificate', 'text', 'e.g. Agentic AI Fundamentals: Build Your First AI Agent (falls back to the course title)' ),
+		'card_title'      => array( 'Name on the course card', 'text', 'Short name on the free courses page, e.g. Prompt Engineering Fundamentals (falls back to the title without "Free" and "with Certificate")' ),
+		'coming_name'     => array( 'Replaces coming soon card', 'text', 'Name of a coming soon card this course replaces, if it differs from the course names (optional)' ),
 		'badge'           => array( 'Card badge', 'text', 'e.g. NEW (optional)' ),
 		'category'        => array( 'Category', 'text', 'Shown on the card and used by the filter chips on the free courses page, e.g. Agentic AI' ),
 		'card_art'        => array( 'Card picture', 'text', 'agentic, fde or default (pictures in assets/img/card-art). Empty: picked from the course slug.' ),

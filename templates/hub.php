@@ -13,6 +13,7 @@ foreach ( $wp_query->posts as $vfc_p ) {
 	$vfc_names[] = vfc_short_title( $vfc_p->ID );
 	$vfc_names[] = $vfc_p->post_title;
 	$vfc_names[] = vfc_cert_title( $vfc_p->ID );
+	$vfc_names[] = (string) vfc_meta( $vfc_p->ID, 'coming_name' );
 }
 $vfc_soon = vfc_hub_coming( $vfc_names );
 foreach ( $vfc_soon as $vfc_s ) {

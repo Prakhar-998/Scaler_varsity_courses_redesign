@@ -9,7 +9,7 @@
   "badge": "NEW",
   "category": "AI Engineering",
   "card_art": "ml",
-  "cert_title": "AI Evals for Everyone: Test AI Quality Before Users Do",
+  "cert_title": "AI Evals Fundamentals: Test AI Quality Before Users Do",
   "outcomes": [
    "Explain what AI evals are, why AI needs different testing, and what public benchmarks can and can't tell you.",
    "Find what goes wrong in an AI product through error analysis of real outputs.",
@@ -30,32 +30,34 @@
    "Agent evaluation",
    "AI red teaming"
   ],
-  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ml-to-agentic-ai/?utm_source=varsity_blog&utm_medium=free_course&utm_content=ai-evals",
-  "programme_label": "Explore the IIT Delhi ML to Agentic AI programme",
-  "programme_title": "Advanced Certification in AI: From ML Foundations to Agentic AI",
+  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ai-product-management/?utm_source=varsity_blog&utm_medium=free_course&utm_content=ai-evals",
+  "programme_label": "Explore the IIT Delhi AI Product Management programme",
+  "programme_title": "Advanced Certification in AI Product Management and Leadership",
   "programme_org": "IIT Delhi",
   "programme_org_sub": "Continuing Education Programme",
   "programme_monogram": "IITD",
-  "programme_badge": "Admissions open · 14 Feb batch",
+  "programme_badge": "New batch: register interest",
   "programme_stats": [
-   "6|Months, online live",
-   "100+|Live teaching hours",
-   "1|Capstone project",
+   "8|Months, weekends",
+   "130|Hours, online live",
+   "10|Practicals",
    "CEP|Certificate, IIT Delhi"
   ],
-  "programme_hook": "Liked this lesson? Learn to build and evaluate AI systems live from IIT Delhi faculty, from ML foundations to agents.",
+  "programme_hook": "Liked this lesson? Learn to decide what AI ships, live with IIT Delhi faculty and industry experts, from product discovery to AI economics and governance.",
   "programme_points": [
-   "Live classes with IIT Delhi AI faculty",
-   "6 months online, 100+ live hours plus labs",
-   "Maths and ML through LLMs, RAG and multi-agent systems",
-   "Capstone project, optional 2-day IIT Delhi campus immersion",
+   "Product craft from IIT Delhi faculty, the AI stack from industry experts",
+   "LLMs and RAG, evaluation and guardrails, AI UX and AI economics",
+   "10 practicals, plus an IIT Delhi campus immersion",
+   "8 months on weekends, 130 hours, online live",
    "Certificate from CEP, IIT Delhi"
   ],
   "seo": {
    "title": "Free AI Evals Course with Certificate | Varsity",
-   "description": "Free AI evals course: learn LLM evaluation, error analysis, test sets, metrics, LLM-as-a-judge, RAG and agent evaluation, then earn a free certificate.",
+   "description": "Learn how to test AI products and catch failures before users do. Free AI evals course on LLM evaluation with a certificate. No coding needed.",
    "focus_keyword": "ai evals course"
   },
+  "card_title": "AI Evals Fundamentals",
+  "coming_name": "AI Evals for Everyone",
   "content": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">What are AI evals?</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>AI evals are repeatable tests of what an AI system produces. You choose a set of inputs, decide what a good answer must do, run the system and record what passed. When something changes, you run the same test again and compare.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Ordinary software tests expect one exact result. An AI model can word a right answer many ways, give a different answer on the next run, and state a wrong one fluently. This course teaches you to test for that by following one fictional product, an HR assistant built by a payroll software company in Pune.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Who this course is for</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li><strong>Product managers</strong> who have to decide whether an AI feature is ready to release.</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li><strong>QA engineers and testers</strong> who need to test output that has more than one right answer.</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li><strong>Analysts</strong> who want to turn a pile of AI answers into counts a team can act on.</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li><strong>Developers</strong> who build with models and want to know if a change made things better or worse.</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li><strong>Students and freshers</strong> who want to learn how AI products are checked before and after launch.</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n<!-- wp:paragraph -->\n<p>No coding is needed. Lessons 5 and 7 each have a short Python snippet, and both are optional.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Frequently asked questions</h2>\n<!-- /wp:heading -->\n\n<!-- wp:heading {\"level\":3,\"fontSize\":\"medium\"} -->\n<h3 class=\"wp-block-heading has-medium-font-size\">Is this AI evals course free with a certificate?</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Yes. Every lesson and the certificate are free. You fill in one short form to unlock the full lessons, and there is no payment and no password.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading {\"level\":3,\"fontSize\":\"medium\"} -->\n<h3 class=\"wp-block-heading has-medium-font-size\">How do I get the AI evals certificate?</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Pass the final assessment: 20 questions drawn from a bank of 40, with a 30-minute limit and a 70% pass mark. The certificate arrives by email with a credential ID and a verification link you can add to LinkedIn.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading {\"level\":3,\"fontSize\":\"medium\"} -->\n<h3 class=\"wp-block-heading has-medium-font-size\">What is LLM evaluation?</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>LLM evaluation is checking how well a large language model, or a product built on one, does a given job. It uses code checks for fixed rules, people for judgements of meaning, and sometimes a second model as a grader. The test should use inputs like the ones your own users send.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading {\"level\":3,\"fontSize\":\"medium\"} -->\n<h3 class=\"wp-block-heading has-medium-font-size\">Do I need coding to learn AI evals?</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>No. Every idea is shown with examples and tables, and you can do the exercises with a chat model and a spreadsheet. The two Python snippets are for readers who code, and you can skip them.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading {\"level\":3,\"fontSize\":\"medium\"} -->\n<h3 class=\"wp-block-heading has-medium-font-size\">What is LLM-as-a-judge?</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>It means asking a language model to grade another model's answer against written criteria, for example whether every claim is supported by a policy document. It can grade far more answers than a person can, but it makes mistakes. You check its verdicts against human labels before you rely on them.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading {\"level\":3,\"fontSize\":\"medium\"} -->\n<h3 class=\"wp-block-heading has-medium-font-size\">How are AI evals different from LLM benchmarks?</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A benchmark is a public set of tasks used to compare models with one another. An eval of your own tests your whole system, including its prompt, documents and tools, on your users' questions. Benchmarks help you shortlist models, and your evals tell you whether the product is good enough.</p>\n<!-- /wp:paragraph -->"
  },
  "modules": [

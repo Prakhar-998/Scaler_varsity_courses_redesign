@@ -9,7 +9,7 @@
   "badge": "NEW",
   "category": "AI for Business",
   "card_art": "ops",
-  "cert_title": "AI Automation: Automate Everyday Work with AI Workflows",
+  "cert_title": "AI Automation with n8n: Build Your First AI Workflow",
   "outcomes": [
    "Explain what AI automation is and how it differs from rule-based automation and RPA.",
    "Find the tasks in a business worth automating and estimate the time they save.",
@@ -29,32 +29,33 @@
    "WhatsApp automation",
    "Human in the loop"
   ],
-  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ml-to-agentic-ai/?utm_source=varsity_blog&utm_medium=free_course&utm_content=ai-automation",
-  "programme_label": "Explore the IIT Delhi ML to Agentic AI programme",
-  "programme_title": "Advanced Certification in AI: From ML Foundations to Agentic AI",
+  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/generative-ai/?utm_source=varsity_blog&utm_medium=free_course&utm_content=ai-automation",
+  "programme_label": "Explore the IIT Delhi Generative & Agentic AI programme",
+  "programme_title": "Advanced Certificate in Generative & Agentic AI with a Specialization in FDE",
   "programme_org": "IIT Delhi",
   "programme_org_sub": "Continuing Education Programme",
   "programme_monogram": "IITD",
-  "programme_badge": "Admissions open · 14 Feb batch",
+  "programme_badge": "Admissions open · 27 Feb batch",
   "programme_stats": [
    "6|Months, online live",
-   "100+|Live teaching hours",
-   "1|Capstone project",
+   "100+|Live hours",
+   "6+1|Graded builds and capstone",
    "CEP|Certificate, IIT Delhi"
   ],
-  "programme_hook": "Liked this lesson? Learn to build AI systems and agents live from IIT Delhi faculty, from ML foundations to agentic AI.",
+  "programme_hook": "Liked this lesson? Go further with IIT Delhi CEP: generative and agentic AI, live online, with graded builds and a capstone.",
   "programme_points": [
-   "Live classes with IIT Delhi AI faculty",
-   "6 months online, 100+ live hours plus labs",
-   "Maths and ML through LLMs, RAG and multi-agent systems",
-   "Capstone project, optional 2-day IIT Delhi campus immersion",
+   "Learn from IIT Delhi faculty, live online",
+   "Generative AI, agentic AI and an FDE specialisation",
+   "6 graded builds and a final capstone, using 21 industry tools",
+   "6 months, 100+ live hours, optional IIT Delhi immersion",
    "Certificate from CEP, IIT Delhi"
   ],
   "seo": {
-   "title": "Free AI Automation Course with Certificate | Varsity",
-   "description": "Free AI automation course: learn workflow automation, AI steps, n8n, AI agents, WhatsApp automation and human-in-the-loop, then earn a free certificate.",
+   "title": "Free AI Automation Course with Certificate (n8n) | Varsity",
+   "description": "Learn to automate everyday work with AI workflows and agents in n8n. Free AI automation course for beginners with a certificate. No coding needed.",
    "focus_keyword": "ai automation course"
-  }
+  },
+  "card_title": "AI Automation with n8n"
  },
  "modules": [
   {

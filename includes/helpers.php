@@ -111,6 +111,10 @@ function vfc_course_counts( $course_id ) {
 
 /** Course title without "Free … with Certificate", for the hub card (the card already says both). */
 function vfc_short_title( $course_id ) {
+	$card = trim( (string) vfc_meta( $course_id, 'card_title' ) );
+	if ( '' !== $card ) {
+		return $card; // since 0.26.1: the listing name set in course.json
+	}
 	$t = get_the_title( $course_id );
 	$s = preg_replace( array( '/^Free\s+/i', '/\s+with\s+(?:a\s+)?(?:free\s+)?certificate.*$/i' ), '', $t );
 	return '' !== trim( $s ) ? $s : $t;

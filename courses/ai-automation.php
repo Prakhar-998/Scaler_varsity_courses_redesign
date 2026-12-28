@@ -13,7 +13,7 @@ return <<<'VFC_COURSE_JSON'
   "badge": "NEW",
   "category": "AI for Business",
   "card_art": "ops",
-  "cert_title": "AI Automation: Automate Everyday Work with AI Workflows",
+  "cert_title": "AI Automation with n8n: Build Your First AI Workflow",
   "outcomes": [
    "Explain what AI automation is and how it differs from rule-based automation and RPA.",
    "Find the tasks in a business worth automating and estimate the time they save.",
@@ -33,32 +33,33 @@ return <<<'VFC_COURSE_JSON'
    "WhatsApp automation",
    "Human in the loop"
   ],
-  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ml-to-agentic-ai/?utm_source=varsity_blog&utm_medium=free_course&utm_content=ai-automation",
-  "programme_label": "Explore the IIT Delhi ML to Agentic AI programme",
-  "programme_title": "Advanced Certification in AI: From ML Foundations to Agentic AI",
+  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/generative-ai/?utm_source=varsity_blog&utm_medium=free_course&utm_content=ai-automation",
+  "programme_label": "Explore the IIT Delhi Generative & Agentic AI programme",
+  "programme_title": "Advanced Certificate in Generative & Agentic AI with a Specialization in FDE",
   "programme_org": "IIT Delhi",
   "programme_org_sub": "Continuing Education Programme",
   "programme_monogram": "IITD",
-  "programme_badge": "Admissions open · 14 Feb batch",
+  "programme_badge": "Admissions open · 27 Feb batch",
   "programme_stats": [
    "6|Months, online live",
-   "100+|Live teaching hours",
-   "1|Capstone project",
+   "100+|Live hours",
+   "6+1|Graded builds and capstone",
    "CEP|Certificate, IIT Delhi"
   ],
-  "programme_hook": "Liked this lesson? Learn to build AI systems and agents live from IIT Delhi faculty, from ML foundations to agentic AI.",
+  "programme_hook": "Liked this lesson? Go further with IIT Delhi CEP: generative and agentic AI, live online, with graded builds and a capstone.",
   "programme_points": [
-   "Live classes with IIT Delhi AI faculty",
-   "6 months online, 100+ live hours plus labs",
-   "Maths and ML through LLMs, RAG and multi-agent systems",
-   "Capstone project, optional 2-day IIT Delhi campus immersion",
+   "Learn from IIT Delhi faculty, live online",
+   "Generative AI, agentic AI and an FDE specialisation",
+   "6 graded builds and a final capstone, using 21 industry tools",
+   "6 months, 100+ live hours, optional IIT Delhi immersion",
    "Certificate from CEP, IIT Delhi"
   ],
   "seo": {
-   "title": "Free AI Automation Course with Certificate | Varsity",
-   "description": "Free AI automation course: learn workflow automation, AI steps, n8n, AI agents, WhatsApp automation and human-in-the-loop, then earn a free certificate.",
+   "title": "Free AI Automation Course with Certificate (n8n) | Varsity",
+   "description": "Learn to automate everyday work with AI workflows and agents in n8n. Free AI automation course for beginners with a certificate. No coding needed.",
    "focus_keyword": "ai automation course"
   },
+  "card_title": "AI Automation with n8n",
   "content": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">What is AI automation?</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>AI automation is automation where some steps use an AI model to read, classify, extract or draft text. Ordinary steps such as saving a file or adding a row still follow fixed rules, and people check the cases that are unsure or costly to get wrong.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>This course follows one fictional chartered accountancy firm in Ahmedabad as it automates its inbox, invoice typing, client questions and document reminders. You start by choosing what to automate and which tool to use, then build workflows with AI steps, invoice extraction and an n8n tutorial. After that come AI agents and WhatsApp automation, and the last module covers human approval, testing, security and return on investment.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Who this course is for</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li><strong>Operations and admin staff</strong> who sort emails, type in documents or send the same reminders every month.</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li><strong>Small-business owners</strong> who want to know which jobs are worth automating before they pay for a tool.</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li><strong>Marketers</strong> who move leads, forms and messages between apps by hand.</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li><strong>Analysts</strong> who want data to reach their sheets with fewer typing mistakes.</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li><strong>Students and freshers</strong> who want to learn how workflows with AI steps are built and checked.</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n<!-- wp:paragraph -->\n<p>No coding is needed. Lesson 6 has a short Python snippet, and it is optional.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Frequently asked questions</h2>\n<!-- /wp:heading -->\n\n<!-- wp:heading {\"level\":3,\"fontSize\":\"medium\"} -->\n<h3 class=\"wp-block-heading has-medium-font-size\">Is this AI automation course free with a certificate?</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Yes. Every lesson and the certificate are free. You fill in one short form to open the full lessons, and there is no payment and no password.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading {\"level\":3,\"fontSize\":\"medium\"} -->\n<h3 class=\"wp-block-heading has-medium-font-size\">How do I get the AI automation certificate?</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Pass the final assessment: 20 questions drawn from a bank of 40, with a 30-minute limit and a 70% pass mark. The certificate arrives by email with a credential ID and a verification link you can add to LinkedIn.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading {\"level\":3,\"fontSize\":\"medium\"} -->\n<h3 class=\"wp-block-heading has-medium-font-size\">What is workflow automation?</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Workflow automation means writing down the steps of a repeated job so that software runs them each time something happens. A trigger, such as a new email or a set time, starts the run, and actions follow. AI automation adds steps where a model reads or writes text.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading {\"level\":3,\"fontSize\":\"medium\"} -->\n<h3 class=\"wp-block-heading has-medium-font-size\">Do I need coding to learn AI automation?</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>No. Workflows are explained step by step with the data that passes through them, and you build them in no-code tools. The one Python snippet is for readers who code, and you can skip it.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading {\"level\":3,\"fontSize\":\"medium\"} -->\n<h3 class=\"wp-block-heading has-medium-font-size\">Which AI automation tools does the course use?</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The hands-on build uses n8n. The course also compares it with Zapier, Make, Power Automate, RPA and scripts, so you can choose for your own job. You can practise on free plans or trials, but limits and prices change, so check each tool's current pricing. A chat model used through its API may cost money.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading {\"level\":3,\"fontSize\":\"medium\"} -->\n<h3 class=\"wp-block-heading has-medium-font-size\">How is AI automation different from RPA?</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>RPA uses software robots that click and type through screens the way a person would. AI automation adds models that work from the meaning of text or a document. RPA helps when a system gives you no other way in, and a redesigned screen can stop it.</p>\n<!-- /wp:paragraph -->"
  },
  "modules": [

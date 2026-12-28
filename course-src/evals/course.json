@@ -9,7 +9,7 @@
   "badge": "NEW",
   "category": "AI Engineering",
   "card_art": "ml",
-  "cert_title": "AI Evals for Everyone: Test AI Quality Before Users Do",
+  "cert_title": "AI Evals Fundamentals: Test AI Quality Before Users Do",
   "outcomes": [
    "Explain what AI evals are, why AI needs different testing, and what public benchmarks can and can't tell you.",
    "Find what goes wrong in an AI product through error analysis of real outputs.",
@@ -30,32 +30,34 @@
    "Agent evaluation",
    "AI red teaming"
   ],
-  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ml-to-agentic-ai/?utm_source=varsity_blog&utm_medium=free_course&utm_content=ai-evals",
-  "programme_label": "Explore the IIT Delhi ML to Agentic AI programme",
-  "programme_title": "Advanced Certification in AI: From ML Foundations to Agentic AI",
+  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ai-product-management/?utm_source=varsity_blog&utm_medium=free_course&utm_content=ai-evals",
+  "programme_label": "Explore the IIT Delhi AI Product Management programme",
+  "programme_title": "Advanced Certification in AI Product Management and Leadership",
   "programme_org": "IIT Delhi",
   "programme_org_sub": "Continuing Education Programme",
   "programme_monogram": "IITD",
-  "programme_badge": "Admissions open · 14 Feb batch",
+  "programme_badge": "New batch: register interest",
   "programme_stats": [
-   "6|Months, online live",
-   "100+|Live teaching hours",
-   "1|Capstone project",
+   "8|Months, weekends",
+   "130|Hours, online live",
+   "10|Practicals",
    "CEP|Certificate, IIT Delhi"
   ],
-  "programme_hook": "Liked this lesson? Learn to build and evaluate AI systems live from IIT Delhi faculty, from ML foundations to agents.",
+  "programme_hook": "Liked this lesson? Learn to decide what AI ships, live with IIT Delhi faculty and industry experts, from product discovery to AI economics and governance.",
   "programme_points": [
-   "Live classes with IIT Delhi AI faculty",
-   "6 months online, 100+ live hours plus labs",
-   "Maths and ML through LLMs, RAG and multi-agent systems",
-   "Capstone project, optional 2-day IIT Delhi campus immersion",
+   "Product craft from IIT Delhi faculty, the AI stack from industry experts",
+   "LLMs and RAG, evaluation and guardrails, AI UX and AI economics",
+   "10 practicals, plus an IIT Delhi campus immersion",
+   "8 months on weekends, 130 hours, online live",
    "Certificate from CEP, IIT Delhi"
   ],
   "seo": {
    "title": "Free AI Evals Course with Certificate | Varsity",
-   "description": "Free AI evals course: learn LLM evaluation, error analysis, test sets, metrics, LLM-as-a-judge, RAG and agent evaluation, then earn a free certificate.",
+   "description": "Learn how to test AI products and catch failures before users do. Free AI evals course on LLM evaluation with a certificate. No coding needed.",
    "focus_keyword": "ai evals course"
-  }
+  },
+  "card_title": "AI Evals Fundamentals",
+  "coming_name": "AI Evals for Everyone"
  },
  "modules": [
   {

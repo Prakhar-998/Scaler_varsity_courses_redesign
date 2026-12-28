@@ -9,7 +9,7 @@
   "badge": "NEW",
   "category": "AI Engineering",
   "card_art": "mcp",
-  "cert_title": "Model Context Protocol (MCP): Build and Connect AI Tools",
+  "cert_title": "Model Context Protocol (MCP): Build Your First MCP Server",
   "outcomes": [
    "Explain what MCP is, the problem it solves, and how it differs from a plain API or function calling.",
    "Describe MCP's architecture: hosts, clients, servers, JSON-RPC messages and transports.",
@@ -51,10 +51,11 @@
    "Certificate from CEP, IIT Delhi"
   ],
   "seo": {
-   "title": "Free MCP Course with Certificate | Varsity",
-   "description": "Free Model Context Protocol (MCP) course: learn MCP architecture, tools, resources and prompts, build an MCP server and client in Python, then earn a free certificate.",
+   "title": "Free MCP Course with Certificate: Build a Server | Varsity",
+   "description": "Free Model Context Protocol course with 11 short lessons and a certificate that teaches you building your own MCP server in Python",
    "focus_keyword": "mcp course"
-  }
+  },
+  "card_title": "Model Context Protocol (MCP)"
  },
  "modules": [
   {

@@ -7,7 +7,7 @@
   "duration": "~2 hours",
   "format": "Text lessons, short code and quizzes",
   "badge": "NEW",
-  "cert_title": "Introduction to AI Forward Deployed Engineering",
+  "cert_title": "Forward Deployed Engineering: Take AI from Demo to Production",
   "outcomes": [
    "Explain what a forward deployed engineer does, and how the role differs from software, solutions and consulting roles.",
    "Turn a vague customer request into a scoped problem with a clear definition of done.",
@@ -51,12 +51,13 @@
    "Certificate from CEP, IIT Delhi"
   ],
   "seo": {
-   "title": "Free Forward Deployed Engineer Course with Certificate | Varsity",
-   "description": "Free forward deployed engineer (FDE) course: learn the role, customer discovery, data, AI prototypes, integrations, evaluation and handover, then earn a free certificate.",
+   "title": "Free Forward Deployed Engineer (FDE) Course | Varsity",
+   "description": "Learn what a forward deployed engineer does and how to take AI from demo to production. Free FDE course with 12 short lessons and a certificate.",
    "focus_keyword": "forward deployed engineer course"
   },
   "category": "AI Engineering",
-  "card_art": "fde"
+  "card_art": "fde",
+  "card_title": "Forward Deployed Engineering"
  },
  "modules": [
   {
