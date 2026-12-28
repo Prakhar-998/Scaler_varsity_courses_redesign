@@ -1,0 +1,113 @@
+{
+ "course": {
+  "title": "Free AI Forward Deployed Engineer Course with Certificate",
+  "slug": "forward-deployed-engineering",
+  "excerpt": "Learn what a forward deployed engineer does and how they take AI from a customer's problem to a working deployment: scoping, data, prototypes, integrations, evaluation and handover. Every lesson is free, and you earn a certificate when you pass the final assessment.",
+  "level": "Beginner to intermediate",
+  "duration": "~2 hours",
+  "format": "Text lessons, short code and quizzes",
+  "badge": "NEW",
+  "cert_title": "Introduction to AI Forward Deployed Engineering",
+  "outcomes": [
+   "Explain what a forward deployed engineer does, and how the role differs from software, solutions and consulting roles.",
+   "Turn a vague customer request into a scoped problem with a clear definition of done.",
+   "Work safely with a customer's data and systems, including access, security and compliance.",
+   "Choose between a prompt, RAG, an agent or no AI at all for a given problem.",
+   "Build a quick prototype on an LLM API, connect it to real systems and evaluate it with a test set.",
+   "Take a deployment from demo to production, hand it over, and plan your own path into an FDE role."
+  ],
+  "order": 2,
+  "skills": [
+   "Forward deployed engineering",
+   "Customer discovery and scoping",
+   "Working with customer data",
+   "Prompting, RAG and agents",
+   "Rapid prototyping with LLM APIs",
+   "Integrations and APIs",
+   "Evaluating AI deployments",
+   "Production handover",
+   "Product feedback",
+   "FDE interview preparation"
+  ],
+  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ai-engineering/?utm_source=varsity_blog&utm_medium=free_course&utm_content=forward-deployed-engineering",
+  "programme_label": "Explore the IIT Delhi AI Forward Deployed Engineering programme",
+  "programme_title": "Advanced Certificate in AI Forward Deployed Engineering",
+  "programme_org": "IIT Delhi",
+  "programme_org_sub": "Continuing Education Programme",
+  "programme_monogram": "IITD",
+  "programme_badge": "Admissions open",
+  "programme_stats": [
+   "6|Months, live and self-paced",
+   "145|Learning hours",
+   "4+1|Mini-capstones and final project",
+   "CEP|Certificate, IIT Delhi"
+  ],
+  "programme_hook": "Liked this lesson? Learn to own AI solutions end to end with IIT Delhi CEP: 70% AI engineering, 30% client-facing delivery.",
+  "programme_points": [
+   "Hands-on RAG, agentic AI, MCP, LLMOps and cloud deployment",
+   "70% AI engineering, 30% client-facing delivery",
+   "4 mini-capstones and 1 final industry deployment project",
+   "6 months, 145 hours, live and self-paced",
+   "Certificate from CEP, IIT Delhi"
+  ],
+  "seo": {
+   "title": "Free Forward Deployed Engineer Course with Certificate | Varsity",
+   "description": "Free forward deployed engineer (FDE) course: learn the role, customer discovery, data, AI prototypes, integrations, evaluation and handover, then earn a free certificate.",
+   "focus_keyword": "forward deployed engineer course"
+  },
+  "category": "AI Engineering",
+  "card_art": "fde"
+ },
+ "modules": [
+  {
+   "title": "The forward deployed engineer role",
+   "files": [
+    "01-what-is-a-forward-deployed-engineer.md",
+    "02-fde-vs-other-roles.md",
+    "03-a-week-in-the-job.md"
+   ]
+  },
+  {
+   "title": "Discovery: understanding the customer problem",
+   "files": [
+    "04-scoping-a-customer-problem.md",
+    "05-customer-data-and-security.md",
+    "06-choosing-the-approach.md"
+   ]
+  },
+  {
+   "title": "Building in the field",
+   "files": [
+    "07-first-prototype.md",
+    "08-integrations.md",
+    "09-evaluating-a-deployment.md"
+   ]
+  },
+  {
+   "title": "Shipping and the FDE career",
+   "files": [
+    "10-demo-to-production.md",
+    "11-feeding-back-to-product.md",
+    "12-becoming-an-fde.md"
+   ]
+  }
+ ],
+ "final": {
+  "title": "Forward Deployed Engineering Final Assessment and Free Certificate",
+  "slug": "final-assessment",
+  "read_time": "30 min",
+  "summary": "Answer 20 multiple-choice questions drawn from all four modules. Score 70% or more and your certificate is emailed to you with a verification link for LinkedIn.",
+  "seo": {
+   "title": "Forward Deployed Engineer Course Final Assessment | Varsity",
+   "description": "Take the free forward deployed engineer course final assessment: 20 questions, 30 minutes. Pass with 70% to get a verifiable certificate by email."
+  },
+  "content_md": "## Before you start\n\n- **20 questions**, drawn at random from a larger bank, so each attempt is different.\n- **30 minutes.** Your answers are submitted automatically when time runs out.\n- **Pass mark: 70%** (14 of 20).\n- Your certificate is issued in the name you gave in the course form and emailed to the same address.\n\n## What the assessment covers\n\nAll four modules: the FDE role, scoping a customer problem, working with customer data, choosing the approach, prototyping, integrations, evaluation, production handover, product feedback and the FDE career.\n\nIf you have not finished the lessons yet, [go back to the course outline](../../) and come back when you are ready.",
+  "quiz": {
+   "title": "Forward deployed engineering course final assessment",
+   "question_count": 20,
+   "pass_percent": 70,
+   "time_limit_minutes": 30,
+   "max_attempts": 0
+  }
+ }
+}

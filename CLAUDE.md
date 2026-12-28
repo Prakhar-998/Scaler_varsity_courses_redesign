@@ -102,8 +102,8 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
   - `build.py` refuses to build if the final quiz or any lesson quick check is guessable: right answer longest in over 30% of questions, unbalanced positions, or one right answer much longer than the rest.
 
 ## How content ships
-1. Edit `course-src/`, run `python3 course-src/build.py`, then release as in "How a change ships".
-2. After Prakhar updates the plugin: Free Courses → Import course → pick the bundled course → Import. Tick "Replace the quiz questions" only when `questions.json` changed.
+1. Edit `course-src/`, run `python3 course-src/build.py` (Agentic AI) or `python3 course-src/build.py course-src/<folder>` (other courses, e.g. `course-src/fde`), then release as in "How a change ships".
+2. After Prakhar updates the plugin: Free Courses → Import course → pick the bundled course → choose Published, or Private to check it on the live site first (since 0.25.0 only logged-in admins and editors see a Private course, at its real URLs; visitors get a 404 and still see its coming-soon card; import again with Published to launch) → Import. A course with no certificate template gets one on import (`vfc_cert_auto_template()`: a copy of another course's Varsity template, published, with this course's certificate title). Tick "Replace the quiz questions" only when `questions.json` changed.
 
 ## Open items
 - Step 8: tick "live", and add a "Free Courses" item to the header menu pointing to `/varsity/blog/free-courses/`.
@@ -112,4 +112,5 @@ Owner: Prakhar Jaiswal (SEO, Varsity / Scaler). No tech team involved, so this r
 - Video embeds will come later from the content team (lesson field `media_url`).
 - GTM: import `gtm/varsity-free-courses-gtm.json` into GTM-KL7SJVHZ and set up GA4 custom definitions/key events (steps in `gtm/README.md`).
 - Certificate template ID 1: Prakhar to click Free Courses → Certificate design → Apply Varsity design, then send a test.
-- More courses later. Copy `course-src/`, build the JSON, and import it.
+- Course 2, Forward Deployed Engineering (`course-src/fde/`, slug `forward-deployed-engineering`, certificate "Introduction to AI Forward Deployed Engineering", programme card links to `/varsity/iit-delhi/ai-engineering/`): written 2026-12-24 by Sonnet from `course-src/fde/BRIEF.md` (running case: Sahyadri Freight, Pune). Shipped in 0.25.0.
+- Next courses (decided 2026-12-28), one at a time: Prompt Engineering, Model Context Protocol (MCP), AI Evals for Everyone, AI Automation. 10–12 lessons each as the topic needs, not a fixed count. Opus writes the brief and outline, Sonnet subagents write the lessons, Opus reviews. Make a folder like `course-src/fde/` (BRIEF.md, course.json, landing.md, questions.json, lessons/). A coming-soon card hides itself once a published course has the card's name inside its title or certificate title.

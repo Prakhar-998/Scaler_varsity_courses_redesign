@@ -1,4 +1,9 @@
-"""Build the Agentic AI course JSON for the Varsity Free Courses importer.
+"""Build a course JSON for the Varsity Free Courses importer.
+
+  python3 course-src/build.py              # Agentic AI (files in course-src/)
+  python3 course-src/build.py <folder>     # another course, e.g. course-src/fde
+Each course folder holds course.json, landing.md, questions.json and lessons/.
+Output: courses/<course slug>.json and .php.
 
 Lesson files: lessons/NN-*.md with a front-matter block, a body in light
 markup, and an optional "=== quick check" section in the plugin's format.
@@ -6,6 +11,9 @@ markup, and an optional "=== quick check" section in the plugin's format.
 import html, json, re, glob, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+if len(sys.argv) > 1:
+    HERE = os.path.abspath(sys.argv[1])
 
 
 def inline(t):
@@ -161,7 +169,7 @@ def main():
         print('\n'.join('ERROR ' + e for e in errors), file=sys.stderr)
         sys.exit('Build stopped: fix the answer options above.')
     out = {'course': c, 'modules': modules, 'final': f}
-    dst = os.path.join(HERE, '..', 'courses', 'agentic-ai-course.json')
+    dst = os.path.join(ROOT, 'courses', c['slug'] + '.json')
     json.dump(out, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     # Same course as PHP, shipped in the plugin zip for Import course's
     # "course in this plugin version" option. Opened from the web it prints

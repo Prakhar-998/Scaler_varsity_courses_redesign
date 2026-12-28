@@ -342,3 +342,37 @@ add_action( 'admin_init', function () {
 	}
 	update_option( 'vfc_cert_auto_v', $want, false );
 }, 20 );
+
+/**
+ * A new course gets its own certificate template on import: a copy of a template already on the Varsity
+ * design (so email and other settings match), published, linked to the course, with the course's
+ * certificate title written in by "Apply Varsity design". Returns a line for the import log.
+ */
+function vfc_cert_auto_template( $course_id ) {
+	if ( ! vfc_ppcert_ready() || ! method_exists( 'PressPrimer_Certificate_Template', 'duplicate' ) ) {
+		return 'Certificate template not created: PressPrimer Certificate is not active.';
+	}
+	$source = 0;
+	foreach ( vfc_cert_courses() as $cid => $row ) {
+		if ( (int) $cid !== (int) $course_id && vfc_cert_is_varsity( PressPrimer_Certificate_Template::get( $row['template'] ) ) ) {
+			$source = (int) $row['template'];
+			break;
+		}
+	}
+	if ( ! $source ) {
+		return 'Certificate template not created: no other course has a template on the Varsity design to copy.';
+	}
+	$new = PressPrimer_Certificate_Template::duplicate( $source, get_current_user_id() );
+	if ( is_wp_error( $new ) ) {
+		return 'Certificate template not created: ' . $new->get_error_message();
+	}
+	$copy     = PressPrimer_Certificate_Template::get( (int) $new );
+	$settings = $copy && is_array( $copy->settings ) ? $copy->settings : array();
+	$settings['certificate_name'] = vfc_cert_title( $course_id );
+	PressPrimer_Certificate_Template::update( (int) $new, array( 'status' => 'published', 'title' => vfc_cert_title( $course_id ), 'settings' => $settings ) );
+	update_post_meta( $course_id, '_vfc_cert_template_id', (int) $new );
+	vfc_cert_design_action( 'apply', $course_id, (int) $new );
+	$after = PressPrimer_Certificate_Template::get( (int) $new );
+	return 'Created certificate template #' . (int) $new . ' (copy of #' . $source . ') for this course' . ( vfc_cert_is_varsity( $after ) ? ', with the Varsity design.' : '. Open Free Courses → Certificate design and click Apply Varsity design.' );
+}
+

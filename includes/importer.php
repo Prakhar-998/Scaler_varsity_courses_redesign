@@ -32,7 +32,7 @@ function vfc_render_import_page() {
 		$data = json_decode( (string) $raw, true );
 		$report = is_array( $data )
 			? vfc_import_course( $data, array(
-				'status'            => empty( $_POST['vfc_publish'] ) ? 'draft' : 'publish',
+				'status'            => isset( $_POST['vfc_status'] ) ? sanitize_key( wp_unslash( $_POST['vfc_status'] ) ) : ( empty( $_POST['vfc_publish'] ) ? 'draft' : 'publish' ),
 				'create_quiz'       => ! empty( $_POST['vfc_quiz'] ),
 				'replace_questions' => ! empty( $_POST['vfc_replace_questions'] ),
 			) )
@@ -63,7 +63,7 @@ function vfc_render_import_page() {
 				<p>
 			<?php endif; ?>
 			<input type="file" name="vfc_json" id="vfc_json" accept=".json,application/json" <?php echo $bundled ? '' : 'required'; ?>></p>
-			<p><label><input type="checkbox" name="vfc_publish" value="1" checked> Publish now (still hidden from visitors while Free Courses is in preview mode)</label></p>
+			<p><label for="vfc-status">After import, the course is </label><select id="vfc-status" name="vfc_status"><option value="publish">Published (visitors can see it)</option><option value="private">Private (only logged-in admins and editors see it, at its real URLs)</option><option value="draft">Draft</option></select></p><p class="description">Use Private to check a new course on the live site first, then import again with Published to launch it.</p>
 			<p><label><input type="checkbox" name="vfc_quiz" value="1" <?php checked( vfc_pp_quiz_ready() ); ?> <?php disabled( ! vfc_pp_quiz_ready() ); ?>> Create the final assessment in PressPrimer Quiz<?php echo vfc_pp_quiz_ready() ? '' : ' (PressPrimer Quiz 3.2+ not active)'; ?></label></p>
 			<?php if ( vfc_pp_quiz_ready() ) : ?>
 				<p><label><input type="checkbox" name="vfc_replace_questions" value="1"> Replace the quiz questions with the ones in this file</label><br>
@@ -164,7 +164,7 @@ function vfc_set_seo( $post_id, $seo ) {
  */
 function vfc_import_course( array $d, array $opts ) {
 	$log    = array();
-	$status = 'publish' === $opts['status'] ? 'publish' : 'draft';
+	$status = in_array( $opts['status'], array( 'publish', 'private' ), true ) ? $opts['status'] : 'draft';
 	$c      = $d['course'] ?? array();
 	if ( empty( $c['title'] ) || empty( $c['slug'] ) || empty( $d['modules'] ) ) {
 		return new WP_Error( 'vfc_bad_course', 'The file needs course.title, course.slug and at least one module.' );
@@ -292,6 +292,9 @@ function vfc_import_course( array $d, array $opts ) {
 			vfc_set_seo( $fid, $f['seo'] ?? array() );
 			$log[] = ( $fnew ? 'Created' : 'Updated' ) . ' final assessment page.';
 		}
+	}
+	if ( ! vfc_meta( $cid, 'cert_template_id' ) && function_exists( 'vfc_cert_auto_template' ) ) {
+		$log[] = vfc_cert_auto_template( $cid );
 	}
 	if ( ! vfc_meta( $cid, 'cert_template_id' ) ) {
 		$log[] = 'Next: design and publish a certificate template, then put its ID in the course\'s "Certificate template ID" field.';

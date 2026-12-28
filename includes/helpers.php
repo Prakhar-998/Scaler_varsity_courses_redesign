@@ -48,7 +48,8 @@ function vfc_course_lessons( $course_id ) {
 	}
 	$lessons = get_posts( array(
 		'post_type'      => 'vfc_lesson',
-		'post_status'    => 'publish',
+		// A Private course (being checked before launch) shows its private lessons to admins and editors.
+		'post_status'    => current_user_can( 'read_private_posts' ) ? array( 'publish', 'private' ) : 'publish',
 		'posts_per_page' => 500,
 		'meta_key'       => '_vfc_course', // phpcs:ignore WordPress.DB.SlowDBQuery
 		'meta_value'     => (string) $course_id, // phpcs:ignore WordPress.DB.SlowDBQuery
@@ -168,8 +169,16 @@ function vfc_hub_coming( array $real_titles = array() ) {
 	}
 	foreach ( vfc_lines( $saved ) as $line ) {
 		$p = array_map( 'trim', explode( '|', $line ) );
-		if ( '' === $p[0] || in_array( strtolower( $p[0] ), $real, true ) ) {
+		if ( '' === $p[0] ) {
 			continue;
+		}
+		// Hidden once a published course carries the card's name inside its title or certificate title
+		// ("Forward Deployed Engineering" in "Introduction to AI Forward Deployed Engineering").
+		$name = strtolower( $p[0] );
+		foreach ( $real as $r ) {
+			if ( '' !== $r && false !== strpos( $r, $name ) ) {
+				continue 2;
+			}
 		}
 		$out[] = array( $p[0], isset( $p[1] ) && '' !== $p[1] ? $p[1] : 'More courses', sanitize_key( $p[2] ?? 'default' ), $p[3] ?? '' );
 	}
@@ -380,3 +389,8 @@ function vfc_parse_quick_check( $text ) {
 	}
 	return $out;
 }
+
+/** Private courses and lessons (checked before launch) keep their real titles, without "Private:". */
+add_filter( 'private_title_format', function ( $format, $post ) {
+	return $post && in_array( get_post_type( $post ), array( 'vfc_course', 'vfc_lesson' ), true ) ? '%s' : $format;
+}, 10, 2 );
