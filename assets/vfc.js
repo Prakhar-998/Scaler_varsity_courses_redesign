@@ -61,6 +61,12 @@
 	}
 	var lead = readJSON('vfc_lead', null);
 	setCertName(lead && lead.name);
+	/* Pages are cached (NitroPack), so the server's date freezes: show today's date in the visitor's browser. */
+	(function () {
+		var d;
+		try { d = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); } catch (e) { return; }
+		$$('.vfc-cert-date').forEach(function (el) { el.textContent = 'Issued on ' + d; });
+	})();
 
 	/* Share name + email with the server so the certificate can be issued without a login. */
 	function certCookies(l) {
