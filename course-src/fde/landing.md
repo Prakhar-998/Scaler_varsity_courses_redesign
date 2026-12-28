@@ -29,26 +29,26 @@ Modules 1 and 2 need no code. From module 3, basic Python helps.
 
 ## Frequently asked questions
 
-### Is this forward deployed engineer course really free?
+### Is this forward deployed engineer (FDE) course free with a certificate?
 
-Yes. Every lesson is free to read. You fill one short form before the first lesson, and there is no payment and no password.
+Yes. Every lesson and the certificate are free. Many platforms let you study for free and then charge for the certificate; this one doesn't. You fill in one short form to open the full lessons, and there is no payment and no password.
 
-### Is the certificate free too?
+### How do I get the free FDE certification?
 
-Yes. Pass the final assessment (20 questions, 30 minutes, pass mark 70%) and the certificate arrives by email with a credential ID and a verification link you can add to LinkedIn.
+Read the lessons, then pass the final assessment: 20 questions drawn from a bank of 40, 30 minutes, pass mark 70%. The certificate arrives by email with a credential ID and a verification link you can add to LinkedIn.
 
-### Do I need coding experience?
+### What is a forward deployed engineer?
 
-Not for modules 1 and 2. Module 3 has short Python examples. If you can write a simple function, you can follow them, and you can read them without running them.
+A forward deployed engineer (FDE) is a software engineer who works inside a customer's team to take a product, often an AI system, from a promising demo to something running in production. The work covers scoping the problem, connecting data and systems, building, evaluating and handing over. Lesson 1 explains the role, and lesson 2 compares it with software, solutions and consulting roles.
 
-### How long does the course take?
+### Can beginners take this FDE course without coding?
+
+Yes, for most of it. Modules 1 and 2 need no code. Module 3 has short Python examples: if you can write a simple function you can follow them, and you can read them without running them.
+
+### How long does this free forward deployed engineering course take to complete?
 
 About two hours, plus any time you spend on the exercises at the end of the lessons. You can stop and come back, and your progress is saved in your browser.
 
-### Is this the same as a paid FDE programme?
-
-No. This is a short, self-paced introduction made of text lessons and quizzes. It has no live classes or mentors, and its certificate shows that you passed this course's assessment. A paid programme is a longer commitment, so check its syllabus, projects and fees before you decide.
-
-### Will this FDE course get me a job?
+### Will this FDE course help me get a forward deployed engineer job?
 
 No course can promise that. It explains the work and gives you a plan for your first portfolio project. Employers will still want to see engineering ability, and many ask for experience of running software in production.

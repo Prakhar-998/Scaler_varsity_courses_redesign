@@ -18,23 +18,23 @@ No coding is needed. Lessons 5 and 7 each have a short Python snippet, and both 
 
 ### Is this AI evals course free with a certificate?
 
-Yes. Every lesson and the certificate are free. You fill in one short form to unlock the full lessons, and there is no payment and no password.
+Yes. Every lesson and the certificate are free. Many platforms let you study for free and then charge for the certificate; this one doesn't. You fill in one short form to open the full lessons, and there is no payment and no password.
 
-### How do I get the AI evals certificate?
+### How do I get the free AI evals certification?
 
-Pass the final assessment: 20 questions drawn from a bank of 40, with a 30-minute limit and a 70% pass mark. The certificate arrives by email with a credential ID and a verification link you can add to LinkedIn.
+Read the lessons, then pass the final assessment: 20 questions drawn from a bank of 40, 30 minutes, pass mark 70%. The certificate arrives by email with a credential ID and a verification link you can add to LinkedIn.
 
 ### What is LLM evaluation?
 
 LLM evaluation is checking how well a large language model, or a product built on one, does a given job. It uses code checks for fixed rules, people for judgements of meaning, and sometimes a second model as a grader. The test should use inputs like the ones your own users send.
 
-### Do I need coding to learn AI evals?
+### Can beginners learn AI evals and LLM evaluation without coding?
 
-No. Every idea is shown with examples and tables, and you can do the exercises with a chat model and a spreadsheet. The two Python snippets are for readers who code, and you can skip them.
+Yes. Every idea is shown with examples and tables, and you can do the exercises with a chat model and a spreadsheet. The two Python snippets are for readers who code, and you can skip them.
 
-### What is LLM-as-a-judge?
+### What is LLM-as-a-judge, and can you trust it?
 
-It means asking a language model to grade another model's answer against written criteria, for example whether every claim is supported by a policy document. It can grade far more answers than a person can, but it makes mistakes. You check its verdicts against human labels before you rely on them.
+It means asking a language model to grade another model's answer against written criteria, for example whether every claim is supported by a policy document. It can grade far more answers than a person can, but it makes mistakes, so you check its verdicts against human labels before you rely on them. Lesson 7 shows how.
 
 ### How are AI evals different from LLM benchmarks?
 

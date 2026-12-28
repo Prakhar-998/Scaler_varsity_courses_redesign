@@ -16,21 +16,21 @@ No coding is needed. Lessons 7 and 10 each have a short Python snippet, and both
 
 ### Is this prompt engineering course free with a certificate?
 
-Yes. Every lesson and the certificate are free. You fill in one short form to unlock the full lessons, and there is no payment and no password.
+Yes. Every lesson and the certificate are free. Many platforms let you study for free and then charge for the certificate; this one doesn't. You fill in one short form to open the full lessons, and there is no payment and no password.
 
-### How do I get the prompt engineering certificate?
+### How do I get the free prompt engineering certification?
 
-Pass the final assessment: 20 questions drawn from a bank of 40, with a 30-minute limit and a 70% pass mark. The certificate arrives by email with a credential ID and a verification link you can add to LinkedIn.
+Read the lessons, then pass the final assessment: 20 questions drawn from a bank of 40, 30 minutes, pass mark 70%. The certificate arrives by email with a credential ID and a verification link you can add to LinkedIn.
 
-### Do I need coding to learn prompt engineering?
+### Is this prompt engineering course good for beginners without coding?
 
-No. You can follow the course and try every exercise in an ordinary chat app. The two Python snippets are for developers, and you can skip them.
+Yes. It starts from how a model reads a prompt, and you can try every exercise in an ordinary chat app. The two Python snippets are for developers, and you can skip them.
 
-### How long does this prompt engineering course take?
+### How long does this free prompt engineering course take to complete?
 
 About two hours, plus any time you spend on the exercises at the end of the lessons. You can stop and come back, and your progress is saved in your browser.
 
-### Does the course cover ChatGPT, Claude and Gemini?
+### Does this prompt engineering course work with ChatGPT, Claude and Gemini?
 
 Yes. The techniques are vendor-neutral, so you can practise in ChatGPT, Claude, Gemini or another chat model. Answers will differ between models, which is why the course also teaches you to test your prompts.
 

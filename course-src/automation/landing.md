@@ -16,26 +16,26 @@ No coding is needed. Lesson 6 has a short Python snippet, and it is optional.
 
 ## Frequently asked questions
 
-### Is this AI automation course free with a certificate?
+### Is this AI automation and n8n course free with a certificate?
 
-Yes. Every lesson and the certificate are free. You fill in one short form to open the full lessons, and there is no payment and no password.
+Yes. Every lesson and the certificate are free. Many platforms let you study for free and then charge for the certificate; this one doesn't. You fill in one short form to open the full lessons, and there is no payment and no password.
 
-### How do I get the AI automation certificate?
+### Does this course give an n8n certification?
 
-Pass the final assessment: 20 questions drawn from a bank of 40, with a 30-minute limit and a 70% pass mark. The certificate arrives by email with a credential ID and a verification link you can add to LinkedIn.
+It gives a free Varsity certificate, "AI Automation with n8n", when you pass the final assessment: 20 questions from a bank of 40, 30 minutes, pass mark 70%. It arrives by email with a credential ID and a verification link for LinkedIn. It is not an official certification from n8n.
 
-### What is workflow automation?
+### Can beginners learn n8n in this course without coding?
 
-Workflow automation means writing down the steps of a repeated job so that software runs them each time something happens. A trigger, such as a new email or a set time, starts the run, and actions follow. AI automation adds steps where a model reads or writes text.
+Yes. Lesson 7 builds an inbox-sorting workflow in n8n node by node, and the lessons before it explain triggers, actions, data and AI steps in plain words. The one Python snippet is optional.
 
-### Do I need coding to learn AI automation?
+### n8n vs Zapier: which does this course use?
 
-No. Workflows are explained step by step with the data that passes through them, and you build them in no-code tools. The one Python snippet is for readers who code, and you can skip it.
+The hands-on build uses n8n, which you can use on its cloud or host yourself, and which counts usage in workflow executions. Lesson 3 compares it with Zapier, Make and Power Automate, so you can choose for your own job: Zapier, for example, is hosted only, counts tasks and suits quick, simple connections. Free plans and prices change, so check each tool's current pricing.
 
-### Which AI automation tools does the course use?
+### What is AI workflow automation?
 
-The hands-on build uses n8n. The course also compares it with Zapier, Make, Power Automate, RPA and scripts, so you can choose for your own job. You can practise on free plans or trials, but limits and prices change, so check each tool's current pricing. A chat model used through its API may cost money.
+Workflow automation means writing down the steps of a repeated job so that software runs them each time something happens. A trigger, such as a new email or a set time, starts the run, and actions follow. AI workflow automation adds steps where a model reads, sorts, extracts or drafts text, with a person checking what matters.
 
-### How is AI automation different from RPA?
+### How long does this free AI automation course take to complete?
 
-RPA uses software robots that click and type through screens the way a person would. AI automation adds models that work from the meaning of text or a document. RPA helps when a system gives you no other way in, and a redesigned screen can stop it.
+About two and a half hours of reading, plus the time you spend building the workflows yourself. You can stop and come back, and your progress is saved in your browser.

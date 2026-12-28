@@ -16,24 +16,24 @@ You need basic Python and an idea of what an API is. No AI experience is needed.
 
 ### Is this MCP course free with a certificate?
 
-Yes. Every lesson and the certificate are free. You fill in one short form to unlock the full lessons, and there is no payment and no password.
+Yes. Every lesson and the certificate are free. Many platforms let you study for free and then charge for the certificate; this one doesn't. You fill in one short form to open the full lessons, and there is no payment and no password.
 
-### How do I get the MCP certificate?
+### How do I get the free MCP certification?
 
-Pass the final assessment: 20 questions drawn from a bank of 40, with a 30-minute limit and a 70% pass mark. The certificate arrives by email with a verification link you can add to LinkedIn.
+Read the lessons, then pass the final assessment: 20 questions drawn from a bank of 40, 30 minutes, pass mark 70%. The certificate arrives by email with a credential ID and a verification link you can add to LinkedIn.
 
 ### What is an MCP server?
 
 An MCP server is a program that offers capabilities from one system to AI apps. It can offer tools the model may call, resources the app can attach and prompts the user can pick. A ticketing server, for example, might offer a tool that looks up one ticket.
 
+### What is the difference between MCP and an API?
+
+An API is how a program calls one particular service, and each service has its own. MCP is a standard way for AI apps to find and use tools and data: a server describes its tools once, and any app that supports MCP can use them. An MCP server often calls an ordinary API inside. Lesson 2 compares MCP with REST APIs, function calling and A2A.
+
+### Can I build an MCP server in Python in this course?
+
+Yes. You build a server and a client with version 2 of the official Python SDK, against the 2026-07-28 revision of the protocol, the latest when the course was written. You need basic Python for those lessons. The early lessons on what MCP is and how it works are readable without writing code.
+
 ### Is MCP only for Claude?
 
 No. Anthropic introduced MCP in November 2024 as an open standard, and products from OpenAI, Google and Microsoft have since added support, as have many developer tools. In December 2025 Anthropic donated it to the Agentic AI Foundation, a project of the Linux Foundation.
-
-### Do I need to know Python to learn MCP?
-
-You need basic Python to get the most from this course, because you build a server and a client with it. The early lessons on what MCP is and how it works are readable without writing code.
-
-### Does the course use the latest MCP version?
-
-Yes. It uses version 2 of the official Python SDK and the 2026-07-28 revision of the protocol, the latest when the course was written. It also explains the older `initialize` handshake, which many existing servers and tutorials still use.
