@@ -1,0 +1,111 @@
+{
+ "course": {
+  "title": "Free AI for Business Analysts Course with Certificate",
+  "slug": "ai-for-business-analysts",
+  "excerpt": "Learn how business analysts use AI at work: gathering requirements, writing user stories, mapping processes, analysing data in Excel and SQL, and turning findings into a clear story. Every lesson is free, and you earn a certificate when you pass the final assessment.",
+  "level": "Beginner",
+  "duration": "~2.5 hours",
+  "format": "Text lessons, examples and quizzes",
+  "badge": "NEW",
+  "category": "AI for Business",
+  "card_art": "data",
+  "cert_title": "AI for Business Analysts: Requirements, Data and Insights with AI",
+  "outcomes": [
+   "Explain how AI changes a business analyst's work, and which judgements stay with you.",
+   "Choose AI tools for analysis work and keep company and customer data safe while using them.",
+   "Use AI to prepare stakeholder interviews, summarise them and draft requirements and user stories.",
+   "Map a process and find gaps with AI, then check the output against how the work really happens.",
+   "Analyse data with AI in Excel and SQL, and catch wrong formulas, joins and invented trends.",
+   "Turn findings into a short, honest data story and plan your path into business analyst roles."
+  ],
+  "order": 8,
+  "skills": [
+   "Business analysis",
+   "Requirements gathering",
+   "User stories",
+   "Process mapping",
+   "AI for data analysis",
+   "AI in Excel",
+   "Text to SQL",
+   "Data storytelling"
+  ],
+  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ai-product-management/?utm_source=varsity_blog&utm_medium=free_course&utm_content=ai-for-business-analysts",
+  "programme_label": "Explore the IIT Delhi AI Product Management programme",
+  "programme_title": "Advanced Certification in AI Product Management and Leadership",
+  "programme_org": "IIT Delhi",
+  "programme_org_sub": "Continuing Education Programme",
+  "programme_monogram": "IITD",
+  "programme_badge": "New batch: register interest",
+  "programme_stats": [
+   "8|Months, weekends",
+   "130|Hours, online live",
+   "10|Practicals",
+   "CEP|Certificate, IIT Delhi"
+  ],
+  "programme_hook": "Liked this lesson? Go from analysis to deciding what AI ships, live with IIT Delhi faculty and industry experts, from product discovery to AI economics and governance.",
+  "programme_points": [
+   "Product craft from IIT Delhi faculty, the AI stack from industry experts",
+   "LLMs and RAG, evaluation and guardrails, AI UX and AI economics",
+   "10 practicals, plus an IIT Delhi campus immersion",
+   "8 months on weekends, 130 hours, online live",
+   "Certificate from CEP, IIT Delhi"
+  ],
+  "seo": {
+   "title": "Free AI for Business Analysts Course with Certificate | Varsity",
+   "description": "Learn how business analysts use AI for requirements, user stories, Excel, SQL and data storytelling. Free course with a certificate. No coding needed.",
+   "focus_keyword": "ai business analyst"
+  },
+  "card_title": "AI for Business Analysts"
+ },
+ "modules": [
+  {
+   "title": "AI and the business analyst",
+   "files": [
+    "01-ai-business-analyst.md",
+    "02-ai-tools-for-business-analysts.md",
+    "03-prompts-for-business-analysts.md"
+   ]
+  },
+  {
+   "title": "Requirements with AI",
+   "files": [
+    "04-requirements-gathering.md",
+    "05-user-stories.md",
+    "06-process-mapping.md"
+   ]
+  },
+  {
+   "title": "Data analysis with AI",
+   "files": [
+    "07-ai-for-data-analysis.md",
+    "08-ai-in-excel.md",
+    "09-text-to-sql.md"
+   ]
+  },
+  {
+   "title": "Insights and career",
+   "files": [
+    "10-data-storytelling.md",
+    "11-how-to-become-a-business-analyst.md"
+   ]
+  }
+ ],
+ "final": {
+  "title": "AI for Business Analysts Final Assessment and Free Certificate",
+  "slug": "final-assessment",
+  "read_time": "30 min",
+  "summary": "Answer 20 multiple-choice questions drawn from all four modules. Score 70% or more and your certificate is emailed to you with a verification link for LinkedIn.",
+  "seo": {
+   "title": "AI for Business Analysts Final Assessment and Certificate | Varsity",
+   "description": "Take the free AI for business analysts course final assessment: 20 questions, 30 minutes. Pass with 70% to get a verifiable certificate by email."
+  },
+  "content_md": "## Before you start\n\n- **20 questions**, drawn at random from a larger bank, so each attempt is different.\n- **30 minutes.** Your answers are submitted automatically when time runs out.\n- **Pass mark: 70%** (14 of 20).\n- Your certificate is issued in the name you gave in the course form and emailed to the same address.\n\n## What the assessment covers\n\nAll four modules: the business analyst's role with AI, choosing tools and keeping data safe, prompting, requirements gathering, user stories, process mapping, AI for data analysis, AI in Excel, text to SQL, data storytelling and business analyst careers.\n\nIf you have not finished the lessons yet, [go back to the course outline](../) and come back when you are ready.",
+  "quiz": {
+   "title": "AI for business analysts course final assessment",
+   "question_count": 20,
+   "pass_percent": 70,
+   "time_limit_minutes": 30,
+   "max_attempts": 0
+  }
+ }
+}
