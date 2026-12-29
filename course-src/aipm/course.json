@@ -1,0 +1,112 @@
+{
+ "course": {
+  "title": "Free AI Product Management Course with Certificate",
+  "slug": "ai-product-management",
+  "excerpt": "Learn how AI products are planned, built and launched: finding the right AI use cases, build-or-buy choices, writing an AI PRD, prototyping, AI UX, evals and metrics, costs and pricing, launch, responsible AI and how to become an AI product manager. Every lesson is free, and you earn a certificate when you pass the final assessment.",
+  "level": "Beginner to intermediate",
+  "duration": "~2.5 hours",
+  "format": "Text lessons, examples and quizzes",
+  "badge": "NEW",
+  "category": "Product Management",
+  "card_art": "product",
+  "cert_title": "AI Product Management: Plan, Build and Launch AI Features",
+  "outcomes": [
+   "Explain what an AI product manager does and how AI products differ from ordinary software.",
+   "Tell an AI-worthy problem from one that rules or plain software solve better.",
+   "Make build, buy or API choices and write a PRD for an AI feature, with examples and failure handling.",
+   "Prototype an AI feature cheaply and design UX that sets expectations and handles mistakes.",
+   "Choose quality, adoption and business metrics, and work out the cost per task of an AI feature.",
+   "Plan a staged launch, run a responsible AI review and map your path into AI product roles."
+  ],
+  "order": 7,
+  "skills": [
+   "AI product management",
+   "AI use cases",
+   "AI product strategy",
+   "AI PRD",
+   "AI prototyping",
+   "AI UX design",
+   "AI product metrics",
+   "AI unit economics",
+   "Responsible AI"
+  ],
+  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/ai-product-management/?utm_source=varsity_blog&utm_medium=free_course&utm_content=ai-product-management",
+  "programme_label": "Explore the IIT Delhi AI Product Management programme",
+  "programme_title": "Advanced Certification in AI Product Management and Leadership",
+  "programme_org": "IIT Delhi",
+  "programme_org_sub": "Continuing Education Programme",
+  "programme_monogram": "IITD",
+  "programme_badge": "New batch: register interest",
+  "programme_stats": [
+   "8|Months, weekends",
+   "130|Hours, online live",
+   "10|Practicals",
+   "CEP|Certificate, IIT Delhi"
+  ],
+  "programme_hook": "Liked this lesson? Learn to decide what AI ships, live with IIT Delhi faculty and industry experts, from product discovery to AI economics and governance.",
+  "programme_points": [
+   "Product craft from IIT Delhi faculty, the AI stack from industry experts",
+   "LLMs and RAG, evaluation and guardrails, AI UX and AI economics",
+   "10 practicals, plus an IIT Delhi campus immersion",
+   "8 months on weekends, 130 hours, online live",
+   "Certificate from CEP, IIT Delhi"
+  ],
+  "seo": {
+   "title": "Free AI Product Management Course with Certificate | Varsity",
+   "description": "Learn how AI products are planned, built and launched. Free AI product manager course with a certificate: use cases, PRDs, metrics and costs. No coding needed.",
+   "focus_keyword": "ai product manager course"
+  },
+  "card_title": "AI Product Management"
+ },
+ "modules": [
+  {
+   "title": "The AI product manager",
+   "files": [
+    "01-what-is-an-ai-product-manager.md",
+    "02-ai-use-cases.md",
+    "03-ai-product-strategy.md"
+   ]
+  },
+  {
+   "title": "Defining the AI product",
+   "files": [
+    "04-ai-prd.md",
+    "05-ai-prototyping.md",
+    "06-ai-ux-design.md"
+   ]
+  },
+  {
+   "title": "Shipping and measuring",
+   "files": [
+    "07-ai-product-metrics.md",
+    "08-ai-product-costs.md",
+    "09-ai-product-launch.md"
+   ]
+  },
+  {
+   "title": "Responsibility and career",
+   "files": [
+    "10-responsible-ai.md",
+    "11-how-to-become-an-ai-product-manager.md"
+   ]
+  }
+ ],
+ "final": {
+  "title": "AI Product Management Final Assessment and Free Certificate",
+  "slug": "final-assessment",
+  "read_time": "30 min",
+  "summary": "Answer 20 multiple-choice questions drawn from all four modules. Score 70% or more and your certificate is emailed to you with a verification link for LinkedIn.",
+  "seo": {
+   "title": "AI Product Management Final Assessment and Certificate | Varsity",
+   "description": "Take the free AI product management course final assessment: 20 questions, 30 minutes. Pass with 70% to get a verifiable certificate by email."
+  },
+  "content_md": "## Before you start\n\n- **20 questions**, drawn at random from a larger bank, so each attempt is different.\n- **30 minutes.** Your answers are submitted automatically when time runs out.\n- **Pass mark: 70%** (14 of 20).\n- Your certificate is issued in the name you gave in the course form and emailed to the same address.\n\n## What the assessment covers\n\nAll four modules: the AI product manager's role, AI use cases, product strategy, AI PRDs, prototyping, AI UX, metrics, costs and pricing, launch, responsible AI and AI product careers.\n\nIf you have not finished the lessons yet, [go back to the course outline](../) and come back when you are ready.",
+  "quiz": {
+   "title": "AI product management course final assessment",
+   "question_count": 20,
+   "pass_percent": 70,
+   "time_limit_minutes": 30,
+   "max_attempts": 0
+  }
+ }
+}
