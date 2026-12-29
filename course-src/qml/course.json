@@ -1,0 +1,112 @@
+{
+ "course": {
+  "title": "Free Quantum Machine Learning Course with Certificate",
+  "slug": "quantum-machine-learning",
+  "excerpt": "Learn quantum computing from the first qubit to quantum machine learning: superposition, entanglement, quantum gates and circuits in Qiskit, Grover's algorithm, variational quantum classifiers and quantum kernels, with an honest look at what quantum AI can and can't do today. Every lesson is free, and you earn a certificate when you pass the final assessment.",
+  "level": "Beginner to intermediate",
+  "duration": "~2.5 hours",
+  "format": "Text lessons, runnable Qiskit code and quizzes",
+  "badge": "NEW",
+  "category": "Emerging Tech",
+  "card_art": "quantum",
+  "cert_title": "Quantum Machine Learning: From Qubits to Quantum Classifiers",
+  "outcomes": [
+   "Explain what quantum computing is, what qubits and superposition mean, and what today's machines can and can't do.",
+   "Describe entanglement and measurement correctly, without the usual myths.",
+   "Build and run quantum circuits in Qiskit with the common quantum gates.",
+   "Explain Grover's and Shor's algorithms and what quantum advantage really means.",
+   "Train a variational quantum classifier and use a quantum kernel with a classical SVM on a small dataset.",
+   "Judge claims about quantum AI and plan how to learn quantum computing further."
+  ],
+  "order": 9,
+  "skills": [
+   "Quantum computing",
+   "Qubits",
+   "Quantum entanglement",
+   "Quantum gates",
+   "Qiskit",
+   "Grover's algorithm",
+   "Quantum machine learning",
+   "Variational quantum classifier",
+   "Quantum kernels"
+  ],
+  "programme_url": "https://www.interviewbit.com/varsity/iit-delhi/quantum-computing/?utm_source=varsity_blog&utm_medium=free_course&utm_content=quantum-machine-learning",
+  "programme_label": "Explore the IIT Delhi Applied Quantum Computing and AI programme",
+  "programme_title": "Certification in Applied Quantum Computing and AI",
+  "programme_org": "IIT Delhi",
+  "programme_org_sub": "Continuing Education Programme",
+  "programme_monogram": "IITD",
+  "programme_badge": "Batch 2 starts 27 Mar 2027",
+  "programme_stats": [
+   "19|Weeks, weekends",
+   "75|Hours, live",
+   "3+1|Mini-capstones and capstone",
+   "IBM|Quantum hardware access"
+  ],
+  "programme_hook": "Liked this lesson? Go further live with IIT Delhi faculty: quantum algorithms, quantum machine learning and hybrid systems, with your code run on real IBM Quantum hardware.",
+  "programme_points": [
+   "Live weekend classes with IIT Delhi faculty",
+   "Quantum ML, quantum kernels and hybrid quantum-classical systems",
+   "Run your code on real IBM Quantum hardware",
+   "19 weeks, 75 live hours, 3 mini-capstones and a final capstone",
+   "Certificate from CEP, IIT Delhi"
+  ],
+  "seo": {
+   "title": "Free Quantum Machine Learning Course with Certificate | Varsity",
+   "description": "Learn quantum computing and quantum machine learning in Qiskit: qubits, entanglement, gates, Grover's algorithm and quantum classifiers. Free certificate.",
+   "focus_keyword": "quantum machine learning"
+  },
+  "card_title": "Quantum Machine Learning"
+ },
+ "modules": [
+  {
+   "title": "Quantum computing basics",
+   "files": [
+    "01-what-is-quantum-computing.md",
+    "02-qubits-and-superposition.md",
+    "03-quantum-entanglement.md"
+   ]
+  },
+  {
+   "title": "Quantum circuits with Qiskit",
+   "files": [
+    "04-quantum-gates.md",
+    "05-qiskit-tutorial.md",
+    "06-quantum-algorithms.md"
+   ]
+  },
+  {
+   "title": "Quantum machine learning",
+   "files": [
+    "07-quantum-machine-learning.md",
+    "08-variational-quantum-classifier.md",
+    "09-quantum-kernels.md"
+   ]
+  },
+  {
+   "title": "Quantum AI today and your next steps",
+   "files": [
+    "10-quantum-ai.md",
+    "11-how-to-learn-quantum-computing.md"
+   ]
+  }
+ ],
+ "final": {
+  "title": "Quantum Machine Learning Final Assessment and Free Certificate",
+  "slug": "final-assessment",
+  "read_time": "30 min",
+  "summary": "Answer 20 multiple-choice questions drawn from all four modules. Score 70% or more and your certificate is emailed to you with a verification link for LinkedIn.",
+  "seo": {
+   "title": "Quantum Machine Learning Final Assessment and Certificate | Varsity",
+   "description": "Take the free quantum machine learning course final assessment: 20 questions, 30 minutes. Pass with 70% to get a verifiable certificate by email."
+  },
+  "content_md": "## Before you start\n\n- **20 questions**, drawn at random from a larger bank, so each attempt is different.\n- **30 minutes.** Your answers are submitted automatically when time runs out.\n- **Pass mark: 70%** (14 of 20).\n- Your certificate is issued in the name you gave in the course form and emailed to the same address.\n\n## What the assessment covers\n\nAll four modules: what quantum computing is, qubits and superposition, entanglement and measurement, quantum gates, circuits in Qiskit, Grover's and Shor's algorithms, quantum machine learning, variational quantum classifiers, quantum kernels, the limits of quantum AI today and how to learn quantum computing.\n\nIf you have not finished the lessons yet, [go back to the course outline](../) and come back when you are ready.",
+  "quiz": {
+   "title": "quantum machine learning course final assessment",
+   "question_count": 20,
+   "pass_percent": 70,
+   "time_limit_minutes": 30,
+   "max_attempts": 0
+  }
+ }
+}
