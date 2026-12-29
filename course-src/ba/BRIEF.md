@@ -1,4 +1,4 @@
-# Brief: write lessons for the free "AI for Business Analysts: Requirements, Data and Insights with AI" course
+# Brief: write lessons for the free "AI for Business Analysts: Turn Requirements and Data into Insights" course
 
 Repo: /Users/prakharjaiswal/varsity-free-courses (a WordPress plugin). This course lives in `course-src/ba/`.
 Publisher: Varsity by InterviewBit (Indian ed-tech). Readers: business analysts, students and freshers, data and

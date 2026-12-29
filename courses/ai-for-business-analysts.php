@@ -13,7 +13,7 @@ return <<<'VFC_COURSE_JSON'
   "badge": "NEW",
   "category": "AI for Business",
   "card_art": "data",
-  "cert_title": "AI for Business Analysts: Requirements, Data and Insights with AI",
+  "cert_title": "AI for Business Analysts: Turn Requirements and Data into Insights",
   "outcomes": [
    "Explain how AI changes a business analyst's work, and which judgements stay with you.",
    "Choose AI tools for analysis work and keep company and customer data safe while using them.",
@@ -55,8 +55,8 @@ return <<<'VFC_COURSE_JSON'
    "Certificate from CEP, IIT Delhi"
   ],
   "seo": {
-   "title": "Free AI for Business Analysts Course with Certificate | Varsity",
-   "description": "Learn how business analysts use AI for requirements, user stories, Excel, SQL and data storytelling. Free course with a certificate. No coding needed.",
+   "title": "Free AI Business Analyst Course with Certificate | Varsity",
+   "description": "Learn how business analysts use AI to write requirements and analyse data in Excel and SQL. Free AI business analyst course with a certificate.",
    "focus_keyword": "ai business analyst"
   },
   "card_title": "AI for Business Analysts",
